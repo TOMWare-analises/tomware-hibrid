@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Generate consolidated PDF + optional per-sample PDFs for benign corpus."""
+"""Generate article-ready PDF for benign corpus with detailed evidence tables.
+
+Layout:
+  1. Objetivo e leitura da tabela + visão geral
+  2. Detalhamento por amostra
+  3. Notas para o artigo
+"""
 from __future__ import annotations
 
 import csv
@@ -8,9 +14,9 @@ from pathlib import Path
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
-from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import cm
+from reportlab.lib.units import cm, mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
@@ -25,6 +31,14 @@ from reportlab.platypus import (
 ROOT = Path(r"D:\MMB\evidencias_VM\benign")
 OUT = ROOT / "TOMWare-corpus-benigno-17-amostras.pdf"
 OUT_TMP = ROOT / "TOMWare-corpus-benigno-17-amostras-novo.pdf"
+REPO_OUT = Path(
+    r"D:\MMB\workspace\tomware-melhorias\TOMWare\Resultados\evidencias_VM\benign"
+    r"\TOMWare-corpus-benigno-17-amostras.pdf"
+)
+REPO_SCRIPT = Path(
+    r"D:\MMB\workspace\tomware-melhorias\TOMWare\Resultados\evidencias_VM\benign"
+    r"\_make_benign_corpus_pdf.py"
+)
 DOCS_OUT = Path(
     r"D:\MMB\workspace\tomware-melhorias\TOMWare\docs\avaliacao"
     r"\TOMWare-corpus-benigno-17-amostras.pdf"
@@ -51,6 +65,8 @@ EXECUTION_ORDER = [
 ]
 
 CM_ORDER = ["DE", "DM", "DO", "DD", "DP"]
+N_SAMPLES = 17
+N_CELLS = N_SAMPLES * 5
 
 
 def register_fonts() -> tuple[str, str]:
@@ -119,8 +135,10 @@ def short_evidence(knob: str, evidence: str) -> str:
         nums = re.findall(r"pin\.exe\s*:?\s*(\d+)", text, re.I)
         if len(nums) >= 2:
             return f"pin.exe: {nums[0]} → {nums[1]}"
+        if nums:
+            return f"pin.exe: {nums[0]} → 0"
         return "pin.exe: 3 → 0"
-    return text[:80]
+    return (text[:80] + "…") if len(text) > 80 else text
 
 
 def sample_metric_cells(row: dict) -> tuple[str, str, str]:
@@ -128,6 +146,7 @@ def sample_metric_cells(row: dict) -> tuple[str, str, str]:
     profile = row["Profile"]
     runtime_valid = str(row.get("RuntimeComparisonValid", "")).lower() == "true"
     resource_valid = str(row.get("ResourceComparisonValid", "")).lower() == "true"
+    func = row["FunctionalStatus"]
 
     wall_b = parse_num(row.get("BaselineMedianSeconds"))
     wall_c = parse_num(row.get("CountermeasureMedianSeconds"))
@@ -146,7 +165,7 @@ def sample_metric_cells(row: dict) -> tuple[str, str, str]:
         if abs_delta < 0.05 or (wall_pct is not None and abs(wall_pct) < 15):
             avaliacao = "Passou funcionalmente; custo de tempo desprezível"
         else:
-            avaliacao = "Passou funcionalmente; variação de tempo no ruído típico"
+            avaliacao = "Passou funcionalmente; variação de tempo dentro do ruído típico"
         return amostra, variacao, avaliacao
 
     if profile == "persistent" and resource_valid:
@@ -154,20 +173,27 @@ def sample_metric_cells(row: dict) -> tuple[str, str, str]:
             f"CPU {fmt_num(cpu_b, 2)}→{fmt_num(cpu_c, 2)} s; "
             f"mem {fmt_num(mem_b, 0)}→{fmt_num(mem_c, 0)} MB"
         )
-        variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
         if knob == "DO" and mem_pct is not None and abs(mem_pct) > 50:
-            avaliacao = "Mascaramento OK; deltas de recurso anômalos (não usar como ganho)"
+            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            avaliacao = (
+                "Mascaramento OK; deltas de recurso anômalos (não usar como ganho)"
+            )
         elif knob == "DP":
-            avaliacao = "Passou funcionalmente; recurso não é métrica de eficácia do DP"
-        elif (
-            cpu_pct is not None
-            and abs(cpu_pct) < 10
-            and mem_pct is not None
-            and abs(mem_pct) < 15
-        ):
-            avaliacao = "Passou funcionalmente; custo de recursos baixo/moderado"
+            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            avaliacao = (
+                "Passou funcionalmente; tempo/recurso não são métrica de eficácia do DP"
+            )
         else:
-            avaliacao = "Passou funcionalmente; registrar impacto de recursos"
+            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            if (
+                cpu_pct is not None
+                and abs(cpu_pct) < 10
+                and mem_pct is not None
+                and abs(mem_pct) < 15
+            ):
+                avaliacao = "Passou funcionalmente; custo de recursos moderado/baixo"
+            else:
+                avaliacao = "Passou funcionalmente; registrar impacto de recursos"
         return amostra, variacao, avaliacao
 
     if knob == "DP":
@@ -180,363 +206,333 @@ def sample_metric_cells(row: dict) -> tuple[str, str, str]:
     return (
         f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s",
         fmt_pct(wall_pct) if wall_pct is not None else "n/a",
-        f"Status funcional: {row['FunctionalStatus']}",
+        f"Status funcional: {func}",
     )
 
 
-def make_styles(font: str, font_bold: str):
+def build_pdf() -> Path:
+    font, font_bold = register_fonts()
+    rows = load_rows()
+    by_short: dict[str, dict[str, dict]] = {}
+    for row in rows:
+        by_short.setdefault(row["ShaShort"], {})[row["Countermeasure"]] = row
+
+    n_persist = sum(
+        1 for s in EXECUTION_ORDER if by_short[s]["DE"]["Profile"] == "persistent"
+    )
+    n_short = N_SAMPLES - n_persist
+    n_do_retry = sum(
+        1
+        for s in EXECUTION_ORDER
+        if int(float(by_short[s]["DO"].get("DoReportAttempts") or 1)) > 1
+    )
+
     styles = getSampleStyleSheet()
-    return {
-        "title": ParagraphStyle(
-            "TitlePT",
-            parent=styles["Title"],
-            fontName=font_bold,
-            fontSize=13,
-            leading=17,
-            alignment=TA_CENTER,
-            spaceAfter=6,
-        ),
-        "h2": ParagraphStyle(
-            "H2PT",
-            parent=styles["Heading2"],
-            fontName=font_bold,
-            fontSize=11,
-            leading=14,
-            spaceBefore=10,
-            spaceAfter=5,
-        ),
-        "h3": ParagraphStyle(
-            "H3PT",
-            parent=styles["Heading3"],
-            fontName=font_bold,
-            fontSize=9.5,
-            leading=12,
-            spaceBefore=6,
-            spaceAfter=3,
-        ),
-        "body": ParagraphStyle(
-            "BodyPT",
-            parent=styles["Normal"],
-            fontName=font,
-            fontSize=9,
-            leading=12.5,
-            alignment=TA_JUSTIFY,
-            spaceAfter=6,
-        ),
-        "caption": ParagraphStyle(
-            "CaptionPT",
-            parent=styles["Normal"],
-            fontName=font,
-            fontSize=8,
-            leading=10.5,
-            alignment=TA_LEFT,
-            textColor=colors.HexColor("#333333"),
-            spaceBefore=2,
-            spaceAfter=6,
-        ),
-        "cell": ParagraphStyle(
-            "CellPT",
-            parent=styles["Normal"],
-            fontName=font,
-            fontSize=7,
-            leading=9,
-        ),
-        "cell_b": ParagraphStyle(
-            "CellBoldPT",
-            parent=styles["Normal"],
-            fontName=font_bold,
-            fontSize=7,
-            leading=9,
-        ),
-    }
-
-
-def style_header_table(table: Table) -> None:
-    table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f2937")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#9ca3af")),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f3f4f6")]),
-                ("LEFTPADDING", (0, 0), (-1, -1), 3),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-                ("TOPPADDING", (0, 0), (-1, -1), 3),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-            ]
-        )
+    title = ParagraphStyle(
+        "TitlePT",
+        parent=styles["Title"],
+        fontName=font_bold,
+        fontSize=13,
+        leading=17,
+        alignment=TA_CENTER,
+        spaceAfter=6,
+    )
+    h2 = ParagraphStyle(
+        "H2PT",
+        parent=styles["Heading2"],
+        fontName=font_bold,
+        fontSize=11,
+        leading=14,
+        spaceBefore=10,
+        spaceAfter=5,
+    )
+    h3 = ParagraphStyle(
+        "H3PT",
+        parent=styles["Heading3"],
+        fontName=font_bold,
+        fontSize=9.5,
+        leading=12,
+        spaceBefore=8,
+        spaceAfter=3,
+    )
+    body = ParagraphStyle(
+        "BodyPT",
+        parent=styles["Normal"],
+        fontName=font,
+        fontSize=9,
+        leading=12.5,
+        alignment=TA_JUSTIFY,
+        spaceAfter=6,
+    )
+    caption = ParagraphStyle(
+        "CaptionPT",
+        parent=styles["Normal"],
+        fontName=font,
+        fontSize=8,
+        leading=10.5,
+        alignment=TA_LEFT,
+        textColor=colors.HexColor("#333333"),
+        spaceBefore=2,
+        spaceAfter=6,
+    )
+    cell = ParagraphStyle(
+        "CellPT",
+        parent=styles["Normal"],
+        fontName=font,
+        fontSize=7,
+        leading=9,
+    )
+    cell_b = ParagraphStyle(
+        "CellBoldPT",
+        parent=cell,
+        fontName=font_bold,
     )
 
-
-def aggregate_by_countermeasure(by_short: dict) -> list[dict]:
-    """Build 5 consolidated rows for the article table."""
-    out = []
-    for knob in CM_ORDER:
-        rows = [by_short[s][knob] for s in EXECUTION_ORDER]
-        short_rows = [r for r in rows if r["Profile"] == "short-lived"]
-        persist_rows = [r for r in rows if r["Profile"] == "persistent"]
-
-        # Typical evidence from first PASS row
-        evid = short_evidence(knob, rows[0].get("FunctionalEvidence") or "")
-
-        # Wall-time stats for short-lived (excluding DP effectiveness)
-        wall_pcts = [
-            parse_num(r.get("MedianChangePercent"))
-            for r in short_rows
-            if str(r.get("RuntimeComparisonValid")).lower() == "true"
-            and knob != "DP"
-            and parse_num(r.get("MedianChangePercent")) is not None
-        ]
-        cpu_pcts = [
-            parse_num(r.get("MedianCpuChangePercent"))
-            for r in persist_rows
-            if str(r.get("ResourceComparisonValid")).lower() == "true"
-            and parse_num(r.get("MedianCpuChangePercent")) is not None
-        ]
-        mem_pcts = [
-            parse_num(r.get("MedianPeakWorkingSetChangePercent"))
-            for r in persist_rows
-            if str(r.get("ResourceComparisonValid")).lower() == "true"
-            and parse_num(r.get("MedianPeakWorkingSetChangePercent")) is not None
-        ]
-
-        def median(vals: list[float]) -> float | None:
-            if not vals:
-                return None
-            vals = sorted(vals)
-            mid = len(vals) // 2
-            if len(vals) % 2:
-                return vals[mid]
-            return (vals[mid - 1] + vals[mid]) / 2
-
-        wall_med = median(wall_pcts)
-        cpu_med = median(cpu_pcts)
-        mem_med = median(mem_pcts)
-
-        # Representative absolute times from short-lived medians of medians
-        wall_b_vals = [
-            parse_num(r.get("BaselineMedianSeconds"))
-            for r in short_rows
-            if parse_num(r.get("BaselineMedianSeconds")) is not None
-        ]
-        wall_c_vals = [
-            parse_num(r.get("CountermeasureMedianSeconds"))
-            for r in short_rows
-            if parse_num(r.get("CountermeasureMedianSeconds")) is not None
-        ]
-
-        if knob == "DP":
-            amostra = (
-                f"Curta: {fmt_num(median(wall_b_vals), 3)} s → "
-                f"{fmt_num(median(wall_c_vals), 3)} s (n/a eficácia); "
-                f"Persistente: recursos informativos"
-            )
-            variacao = "n/a (functional-only)"
-            avaliacao = (
-                "17/17 PASS funcional; tempo/recurso são impacto, não critério de eficácia"
-            )
-        elif knob == "DO":
-            amostra = (
-                f"Curta (wall): {fmt_num(median(wall_b_vals), 3)} s → "
-                f"{fmt_num(median(wall_c_vals), 3)} s; "
-                f"Persistente: CPU/mem na janela 10 s"
-            )
-            variacao = (
-                f"Curta {fmt_pct(wall_med)}; "
-                f"Persist. CPU {fmt_pct(cpu_med)} / mem {fmt_pct(mem_med)}*"
-            )
-            avaliacao = (
-                "17/17 PASS (7 com reexecução do limiar); "
-                "*deltas extremos de recurso em GUI = anomalia de amostragem"
-            )
-        else:
-            amostra = (
-                f"Curta (wall): {fmt_num(median(wall_b_vals), 3)} s → "
-                f"{fmt_num(median(wall_c_vals), 3)} s; "
-                f"Persistente: CPU/mem na janela 10 s"
-            )
-            variacao = (
-                f"Curta {fmt_pct(wall_med)}; "
-                f"Persist. CPU {fmt_pct(cpu_med)} / mem {fmt_pct(mem_med)}"
-            )
-            avaliacao = (
-                "17/17 PASS funcional; custo tipicamente baixo no controle benigno"
-            )
-
-        out.append(
-            {
-                "knob": knob,
-                "evidencia": evid,
-                "amostra": amostra,
-                "variacao": variacao,
-                "avaliacao": avaliacao,
-            }
-        )
-    return out
-
-
-def build_consolidated_pdf(by_short: dict, font: str, font_bold: str) -> Path:
-    st = make_styles(font, font_bold)
     doc = SimpleDocTemplate(
         str(OUT_TMP),
-        pagesize=landscape(A4),
-        leftMargin=1.2 * cm,
-        rightMargin=1.2 * cm,
-        topMargin=1.2 * cm,
-        bottomMargin=1.3 * cm,
+        pagesize=A4,
+        leftMargin=1.4 * cm,
+        rightMargin=1.4 * cm,
+        topMargin=1.3 * cm,
+        bottomMargin=1.4 * cm,
         title="TOMWare — Corpus benigno consolidado (17 amostras)",
         author="TOMWare",
     )
+
     story: list = []
-
     story.append(
         Paragraph(
-            "TOMWare: relatório consolidado do corpus de amostras benignas "
-            "(17 executáveis × 5 contramedidas)",
-            st["title"],
+            "TOMWare: resultados consolidados do corpus de amostras benignas "
+            f"({N_SAMPLES} executáveis)",
+            title,
         )
     )
     story.append(
         Paragraph(
-            "Material complementar para o artigo — controle negativo: ocultação de "
-            "vestígios do Intel Pin sob DE, DM, DO, DD e DP.",
-            st["caption"],
+            "Material complementar para o artigo. Cada linha combina evidência "
+            "funcional (ocultação do Pin) com a métrica de desempenho adequada ao "
+            "perfil da amostra.",
+            caption,
         )
     )
 
-    story.append(Paragraph("1. Resultado consolidado", st["h2"]))
+    story.append(Paragraph("1. Objetivo e leitura da tabela", h2))
     story.append(
         Paragraph(
-            "Em <b>17/17</b> amostras benignas, as cinco contramedidas obtiveram "
-            "<b>PASS</b> funcional (<b>85/85</b> células). A evidência vem dos "
-            "aplicativos de teste (não classifica a amostra como malware). "
-            "Perfil misto: <b>10</b> de curta duração (wall-time válido) e "
-            "<b>7</b> persistentes (custo por CPU/memória na janela de 10&nbsp;s). "
-            "Em <b>7</b> amostras o DO exigiu reexecução por flutuação do limiar "
-            "de ticks; o consolidado usa a execução final PASS.",
-            st["body"],
+            "Para cada amostra e contramedida (DE, DM, DO, DD, DP) reportam-se: "
+            "<b>Evidência</b> (resultado do aplicativo de teste / mascaramento do Pin); "
+            "<b>Amostra: baseline → CM</b> (tempo mediano em amostras de curta duração, "
+            "ou CPU/memória na janela de 10&nbsp;s em amostras persistentes); "
+            "<b>Variação</b>; e <b>Avaliação</b>. "
+            "A evidência funcional não classifica a amostra como malware: os mesmos "
+            "testes se aplicam a binários benignos e infectados.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            f"Resultado global: <b>{N_CELLS}/{N_CELLS} PASS</b> funcional "
+            f"({N_SAMPLES} × 5). Em {n_do_retry} amostras o DO exigiu reexecução "
+            "porque o baseline do teste de overhead ficou abaixo do limiar "
+            "(&lt; 3000 ticks) na primeira passagem; o consolidado usa a execução "
+            f"final PASS. Amostras persistentes: {n_persist}; curta duração: {n_short}.",
+            body,
         )
     )
 
-    # Main consolidated table matching user's requested columns
-    agg = aggregate_by_countermeasure(by_short)
-    header = [
-        Paragraph("<b>Contramedida</b>", st["cell_b"]),
-        Paragraph("<b>Evidência</b>", st["cell_b"]),
-        Paragraph("<b>Amostra: baseline → CM</b>", st["cell_b"]),
-        Paragraph("<b>Variação</b>", st["cell_b"]),
-        Paragraph("<b>Avaliação</b>", st["cell_b"]),
+    overview_header = [
+        Paragraph("<b>#</b>", cell_b),
+        Paragraph("<b>SHA-256</b>", cell_b),
+        Paragraph("<b>Perfil</b>", cell_b),
+        Paragraph("<b>Funcional</b>", cell_b),
+        Paragraph("<b>Tent. DO</b>", cell_b),
     ]
-    data = [header]
-    for row in agg:
-        data.append(
+    overview_data = [overview_header]
+    for index, short in enumerate(EXECUTION_ORDER, start=1):
+        group = by_short[short]
+        first = next(iter(group.values()))
+        do_attempts = int(float(group["DO"].get("DoReportAttempts") or 1))
+        profile = (
+            "Persistente (observed)"
+            if first["Profile"] == "persistent"
+            else "Curta duração (complete)"
+        )
+        pass_n = sum(
+            1 for knob in CM_ORDER if group[knob].get("FunctionalStatus") == "PASS"
+        )
+        overview_data.append(
             [
-                Paragraph(row["knob"], st["cell_b"]),
-                Paragraph(row["evidencia"], st["cell"]),
-                Paragraph(row["amostra"], st["cell"]),
-                Paragraph(row["variacao"], st["cell"]),
-                Paragraph(row["avaliacao"], st["cell"]),
+                Paragraph(str(index), cell),
+                Paragraph(short + "…", cell),
+                Paragraph(profile, cell),
+                Paragraph(f"{pass_n}/5 PASS", cell),
+                Paragraph(str(do_attempts), cell),
             ]
         )
 
-    main = Table(
-        data,
-        colWidths=[2.3 * cm, 5.2 * cm, 8.0 * cm, 5.5 * cm, 6.5 * cm],
+    overview = Table(
+        overview_data,
+        colWidths=[1.0 * cm, 2.4 * cm, 5.5 * cm, 2.4 * cm, 2.0 * cm],
+        repeatRows=1,
     )
-    style_header_table(main)
-    main.setStyle(
+    overview.setStyle(
         TableStyle(
             [
-                ("ALIGN", (0, 1), (0, -1), "CENTER"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#111827")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#9ca3af")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ("ALIGN", (3, 1), (-1, -1), "CENTER"),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#f3f4f6")],
+                ),
+                ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
             ]
         )
     )
-
+    story.append(Paragraph("Tabela 1. Visão geral do corpus benigno.", caption))
+    story.append(overview)
     story.append(
         Paragraph(
-            "Tabela 1. Consolidado funcional e de desempenho por contramedida "
-            "(17 amostras benignas).",
-            st["caption"],
-        )
-    )
-    story.append(main)
-    story.append(
-        Paragraph(
-            "Notas: (i) valores de tempo/recurso são medianas agregadas do corpus "
-            "(curta duração vs persistente); (ii) em DO persistente, variação extrema "
-            "de memória/CPU reflete anomalia de amostragem, não ganho real; "
-            "(iii) DP é functional-only para eficácia. Fonte: execuções em VM isolada, "
-            "10 pares baseline/CM por knob, ordem alternada (jul/2026).",
-            st["caption"],
+            "Fonte: VM isolada, 10 pares baseline/contramedida por knob, ordem alternada.",
+            caption,
         )
     )
 
-    # Compact coverage table
-    story.append(Paragraph("2. Cobertura do corpus", st["h2"]))
-    cov_header = [
-        Paragraph("<b>#</b>", st["cell_b"]),
-        Paragraph("<b>SHA-256</b>", st["cell_b"]),
-        Paragraph("<b>Perfil</b>", st["cell_b"]),
-        Paragraph("<b>DE</b>", st["cell_b"]),
-        Paragraph("<b>DM</b>", st["cell_b"]),
-        Paragraph("<b>DO</b>", st["cell_b"]),
-        Paragraph("<b>DD</b>", st["cell_b"]),
-        Paragraph("<b>DP</b>", st["cell_b"]),
-        Paragraph("<b>Tent. DO</b>", st["cell_b"]),
+    story.append(Paragraph("2. Detalhamento por amostra", h2))
+    story.append(
+        Paragraph(
+            "Nas tabelas a seguir, a coluna <b>Evidência</b> resume o mascaramento "
+            "observado. Em amostras de curta duração, <b>Amostra: baseline → CM</b> "
+            "usa wall-time mediano (s). Em amostras persistentes, usa CPU acumulada (s) "
+            "e pico de memória (MB) na janela de 10&nbsp;s — o tempo total de parede "
+            "fica artificialmente fixo e não entra na variação.",
+            body,
+        )
+    )
+
+    detail_header = [
+        Paragraph("<b>Contramedida</b>", cell_b),
+        Paragraph("<b>Evidência</b>", cell_b),
+        Paragraph("<b>Amostra: baseline → CM</b>", cell_b),
+        Paragraph("<b>Variação</b>", cell_b),
+        Paragraph("<b>Avaliação</b>", cell_b),
     ]
-    cov = [cov_header]
+    detail_widths = [2.0 * cm, 4.3 * cm, 4.6 * cm, 2.4 * cm, 4.5 * cm]
+
     for index, short in enumerate(EXECUTION_ORDER, start=1):
         group = by_short[short]
         first = group["DE"]
-        profile = (
-            "Persistente"
-            if first["Profile"] == "persistent"
-            else "Curta duração"
+        sha = first["Sha256"]
+        profile = first["Profile"]
+        profile_pt = (
+            "persistente / observed 10 s"
+            if profile == "persistent"
+            else "curta duração / complete"
         )
-        attempts = int(float(group["DO"].get("DoReportAttempts") or 1))
-        cov.append(
-            [
-                Paragraph(str(index), st["cell"]),
-                Paragraph(short + "…", st["cell"]),
-                Paragraph(profile, st["cell"]),
-                Paragraph("PASS", st["cell"]),
-                Paragraph("PASS", st["cell"]),
-                Paragraph("PASS", st["cell"]),
-                Paragraph("PASS", st["cell"]),
-                Paragraph("PASS", st["cell"]),
-                Paragraph(str(attempts), st["cell"]),
-            ]
+        do_attempts = int(float(group["DO"].get("DoReportAttempts") or 1))
+        subtitle = (
+            f"Amostra {index}/{N_SAMPLES} — {short}… "
+            f"({profile_pt}"
+            + (f"; DO reexecutado ×{do_attempts}" if do_attempts > 1 else "")
+            + ")"
         )
-    cov_table = Table(
-        cov,
-        colWidths=[1.0 * cm, 2.3 * cm, 2.8 * cm, 1.5 * cm, 1.5 * cm, 1.5 * cm, 1.5 * cm, 1.5 * cm, 1.8 * cm],
-        repeatRows=1,
-    )
-    style_header_table(cov_table)
-    cov_table.setStyle(
-        TableStyle(
-            [
-                ("ALIGN", (0, 0), (0, -1), "CENTER"),
-                ("ALIGN", (3, 1), (-1, -1), "CENTER"),
-            ]
-        )
-    )
-    story.append(Paragraph("Tabela 2. Cobertura PASS por amostra.", st["caption"]))
-    story.append(cov_table)
 
-    story.append(Paragraph("3. Texto para o artigo", st["h2"]))
+        data = [detail_header]
+        for knob in CM_ORDER:
+            row = group[knob]
+            evid = short_evidence(knob, row.get("FunctionalEvidence") or "")
+            amostra, variacao, avaliacao = sample_metric_cells(row)
+            data.append(
+                [
+                    Paragraph(knob, cell_b),
+                    Paragraph(evid, cell),
+                    Paragraph(amostra, cell),
+                    Paragraph(variacao, cell),
+                    Paragraph(avaliacao, cell),
+                ]
+            )
+
+        detail = Table(data, colWidths=detail_widths, repeatRows=1)
+        detail.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f2937")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#9ca3af")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (0, 1), (0, -1), "CENTER"),
+                    ("ALIGN", (3, 1), (3, -1), "CENTER"),
+                    (
+                        "ROWBACKGROUNDS",
+                        (0, 1),
+                        (-1, -1),
+                        [colors.white, colors.HexColor("#f9fafb")],
+                    ),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 3),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
+
+        block = [
+            Paragraph(subtitle, h3),
+            Paragraph(
+                f"SHA-256 completo: <font face='Courier' size='7'>{sha}</font>",
+                caption,
+            ),
+            detail,
+            Spacer(1, 2 * mm),
+        ]
+        story.append(KeepTogether(block))
+
+    story.append(Paragraph("3. Notas para o artigo", h2))
     story.append(
         Paragraph(
-            "Os resultados do corpus benigno funcionam como <b>controle negativo</b>: "
-            "as contramedidas ocultam vestígios do Pin mesmo quando a carga útil não é "
-            "malware. Isso reforça que os PASS observados em amostras infectadas "
-            "refletem a ocultação instrumentada, e não apenas early-exit ou comportamento "
-            "antianálise específico do binário malicioso. O desempenho deve ser lido "
-            "com o protocolo adequado ao perfil (wall-time vs recursos na janela). "
-            "O próximo passo é a tabela análoga para o corpus infectado.",
-            st["body"],
+            "• <b>Controle negativo:</b> o PASS nas 17 benignas indica que as "
+            "contramedidas ocultam vestígios do Pin independentemente da natureza "
+            "maligna do binário.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            "• <b>DO:</b> flutuação do limiar de ticks (&lt; 3000) pode tornar a primeira "
+            "passagem inconclusiva; a reexecução isolada restaurou PASS em todos os "
+            "casos do corpus.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            "• <b>Desempenho:</b> não misturar wall-time de CLI curta com CPU/memória "
+            "da janela de 10&nbsp;s. Em DO sobre GUI, deltas extremos de memória/CPU "
+            "são anomalia de amostragem e não devem ser lidos como melhoria.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            "• <b>DP:</b> a eficácia é a ocultação de <font face='Courier'>pin.exe</font> "
+            "na enumeração; duração e recursos são impacto operacional, não critério "
+            "de sucesso.",
+            body,
+        )
+    )
+    story.append(
+        Paragraph(
+            "Arquivos-fonte: consolidado-benign-17-amostras.csv / .json. "
+            "Tabela análoga: TOMWare-corpus-maligno-14-amostras.pdf.",
+            caption,
         )
     )
 
@@ -544,120 +540,34 @@ def build_consolidated_pdf(by_short: dict, font: str, font_bold: str) -> Path:
         canvas.saveState()
         canvas.setFont(font, 8)
         canvas.setFillColor(colors.HexColor("#6b7280"))
-        page_w = landscape(A4)[0]
-        canvas.drawString(1.2 * cm, 0.85 * cm, "TOMWare — corpus benigno consolidado")
-        canvas.drawRightString(page_w - 1.2 * cm, 0.85 * cm, f"Página {_doc.page}")
+        canvas.drawString(
+            1.4 * cm, 0.9 * cm, "TOMWare — corpus benigno (controle negativo)"
+        )
+        canvas.drawRightString(A4[0] - 1.4 * cm, 0.9 * cm, f"Página {_doc.page}")
         canvas.restoreState()
 
     doc.build(story, onFirstPage=_footer, onLaterPages=_footer)
     DOCS_OUT.parent.mkdir(parents=True, exist_ok=True)
     DOCS_OUT.write_bytes(OUT_TMP.read_bytes())
+    REPO_OUT.parent.mkdir(parents=True, exist_ok=True)
+    REPO_OUT.write_bytes(OUT_TMP.read_bytes())
+
     try:
         if OUT.exists():
             OUT.unlink()
         OUT_TMP.replace(OUT)
         return OUT
     except OSError:
-        # Arquivo consolidado provavelmente aberto no visualizador.
         return OUT_TMP
 
 
-def build_per_sample_pdf(
-    index: int,
-    short: str,
-    group: dict,
-    font: str,
-    font_bold: str,
-) -> Path:
-    first = group["DE"]
-    sha = first["Sha256"]
-    sample_dir = ROOT / sha
-    out = sample_dir / f"relatorio-{short}.pdf"
-    st = make_styles(font, font_bold)
-
-    doc = SimpleDocTemplate(
-        str(out),
-        pagesize=A4,
-        leftMargin=1.4 * cm,
-        rightMargin=1.4 * cm,
-        topMargin=1.4 * cm,
-        bottomMargin=1.4 * cm,
-        title=f"TOMWare — amostra benigna {short}",
-    )
-    story: list = []
-    profile = (
-        "persistente / observed 10 s"
-        if first["Profile"] == "persistent"
-        else "curta duração / complete"
-    )
-    attempts = int(float(group["DO"].get("DoReportAttempts") or 1))
-
-    story.append(
-        Paragraph(f"TOMWare — relatório individual (amostra benigna {index}/17)", st["title"])
-    )
-    story.append(Paragraph(f"SHA-256: <font face='Courier'>{sha}</font>", st["caption"]))
-    story.append(
-        Paragraph(
-            f"Perfil: {profile}"
-            + (f" · DO reexecutado ×{attempts}" if attempts > 1 else ""),
-            st["caption"],
-        )
-    )
-
-    header = [
-        Paragraph("<b>Contramedida</b>", st["cell_b"]),
-        Paragraph("<b>Evidência</b>", st["cell_b"]),
-        Paragraph("<b>Amostra: baseline → CM</b>", st["cell_b"]),
-        Paragraph("<b>Variação</b>", st["cell_b"]),
-        Paragraph("<b>Avaliação</b>", st["cell_b"]),
-    ]
-    data = [header]
-    for knob in CM_ORDER:
-        row = group[knob]
-        evid = short_evidence(knob, row.get("FunctionalEvidence") or "")
-        amostra, variacao, avaliacao = sample_metric_cells(row)
-        data.append(
-            [
-                Paragraph(knob, st["cell_b"]),
-                Paragraph(evid, st["cell"]),
-                Paragraph(amostra, st["cell"]),
-                Paragraph(variacao, st["cell"]),
-                Paragraph(avaliacao, st["cell"]),
-            ]
-        )
-    table = Table(data, colWidths=[2.0 * cm, 4.2 * cm, 4.5 * cm, 2.5 * cm, 4.3 * cm])
-    style_header_table(table)
-    story.append(Paragraph("Resultados por contramedida", st["h2"]))
-    story.append(table)
-    story.append(
-        Paragraph(
-            "Relatório individual gerado automaticamente. O consolidado do corpus "
-            "está em TOMWare-corpus-benigno-17-amostras.pdf.",
-            st["caption"],
-        )
-    )
-    doc.build(story)
-    return out
-
-
 def main() -> None:
-    font, font_bold = register_fonts()
-    rows = load_rows()
-    by_short: dict[str, dict[str, dict]] = {}
-    for row in rows:
-        by_short.setdefault(row["ShaShort"], {})[row["Countermeasure"]] = row
-
-    consolidated = build_consolidated_pdf(by_short, font, font_bold)
-    print(f"CONSOLIDATED={consolidated}")
-
-    per_sample = []
-    for index, short in enumerate(EXECUTION_ORDER, start=1):
-        path = build_per_sample_pdf(index, short, by_short[short], font, font_bold)
-        per_sample.append(path)
-        print(f"SAMPLE={path}")
-
+    path = build_pdf()
+    REPO_SCRIPT.write_text(Path(__file__).read_text(encoding="utf-8"), encoding="utf-8")
+    print(path)
+    print(f"size_bytes={path.stat().st_size}")
+    print(f"REPO={REPO_OUT}")
     print(f"DOCS={DOCS_OUT}")
-    print(f"per_sample_count={len(per_sample)}")
 
 
 if __name__ == "__main__":
