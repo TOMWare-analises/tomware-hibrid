@@ -57,6 +57,10 @@ jobs:
         shell: pwsh
         run: |
           msbuild TOMWare\TOMWare.vcxproj /p:Configuration=Release /p:Platform=x64 /m /nologo /v:minimal
+          if (Test-Path ".\TOMWare\x64\Release\TOMWare.dll") {
+            New-Item -ItemType Directory -Force -Path ".\x64\Release" | Out-Null
+            Copy-Item ".\TOMWare\x64\Release\TOMWare.dll" ".\x64\Release\TOMWare.dll" -Force
+          }
           if (-not (Test-Path ".\x64\Release\TOMWare.dll")) {
             throw "TOMWare.dll was not produced!"
           }
