@@ -1,223 +1,907 @@
+/********************************************************************************
+ *  SkewMask.cpp — TOMWare v2 Unified Monotonic Virtual Clock & Resource Mask   *
+ *  Taxonomy coverage:                                                          *
+ *    - Execution Time   (Overhead — RDTSC/RDTSCP, QPC, GTC64, Sleep, FileTime) *
+ *    - Compiling Time   (Overhead — Pin JIT trace-translation accounting)      *
+ *    - Loading Time     (Overhead — LoadLibrary/image-load latency accounting) *
+ *    - CPU Time         (Overhead — GetProcessTimes/ThreadTimes/CycleTime)     *
+ *    - Ram Usage        (Transparency-Temporal — VmCounters/ProcessMemoryInfo) *
+ ********************************************************************************/
 #include "SkewMask.h"
+#include "DbiArtifactRegistry.h"
+#include "SyscallDispatcher.h"
 #include "TomwareLog.h"
 #include "ModuleCounters.h"
+#include "utils.h"
 
+#include <cstdint>
+#include <cstring>
+#include <intrin.h>
 #include <string>
 
-/*──────────────── Estado global ────────────────*/
-static volatile WindowsAPI::LONG g_qpcSkewTicks = 0;   // excesso acumulado (ticks QPC)
-static double g_qpcFreqHz = 0.0; // frequência do QPC
-static INT cGTCCalls = 0;
-static INT cGTC64Calls = 0;
+// -----------------------------------------------------------------------------
+// Global Virtual Clock state (64-bit thread-safe & strictly monotonic)
+// -----------------------------------------------------------------------------
 
-static inline void AccumulateSkewTicks(WindowsAPI::LONG d)
-{
-#if defined (WIN32)
-    InterlockedExchangeAdd(&g_qpcSkewTicks, d);
-#else
-    InterlockedExchangeAdd64(&g_qpcSkewTicks, d);
-#endif
-}
+static PIN_LOCK g_clockLock;
+static bool g_clockInit = false;
 
-static inline WindowsAPI::LONG CurrentSkewTicks()
-{
-#if defined (WIN32)
-    return InterlockedCompareExchange(&g_qpcSkewTicks, 0, 0);
-#else
-    return InterlockedCompareExchange64(&g_qpcSkewTicks, 0, 0);
-#endif
+static int64_t g_qpcSkewTicks = 0;       // Accumulated overhead in QPC ticks
+static double g_qpcFreqHz = 0.0;         // QueryPerformanceFrequency
+static double g_tscPerQpcTick = 100.0;   // Calibrated TSC cycles per QPC tick
+static bool g_tscCalibrated = false;
 
-}
+// Monotonic guards per clock domain (ensures virtual time NEVER goes backward)
+static int64_t g_lastQpc = 0;
+static int64_t g_lastRdtsc = 0;
+static int64_t g_lastGtc64 = 0;
+static int64_t g_lastFileTime = 0;
+static int64_t g_lastInterruptTime = 0;
+static int64_t g_lastSysTime = 0;
 
-static inline ULONGLONG Skew100ns()
-{
-    /* 100 ns  = 10 000 000 × (1 s)             */
-    /* offset  = ticks * 1e7 / freq             */
-    return (ULONGLONG)(CurrentSkewTicks() * 10'000'000.0 / g_qpcFreqHz);
-}
+// Thread-local reentrancy guard so Sleep -> SleepEx -> NtDelayExecution never double-counts
+static TLS_KEY g_delayDepthKey = INVALID_TLS_KEY;
 
-/*────────────── Ponteiros originais ─────────────*/
-static BOOL(WINAPI* pQPC)(WindowsAPI::LARGE_INTEGER*) = nullptr;
-static VOID(WINAPI* pSleep)(DWORD) = nullptr;
-static DWORD(WINAPI* pSleepEx)(DWORD, BOOL) = nullptr;
-static DWORD(WINAPI* pGTC)(void) = nullptr;
-static ULONGLONG(WINAPI* pGTC64)(void) = nullptr;
+// Estimated Pin JIT compilation overhead per cold translated instruction (nanoseconds).
+// Accounted only once per cold trace in TRACE_AddInstrumentFunction.
+static const double TOMWARE_JIT_NS_PER_INS = 250.0;
 
-static VOID(WINAPI* pGSTPFT)(WindowsAPI::LPFILETIME) = nullptr;    // GetSystemTimePreciseAsFileTime
-static ULONGLONG(WINAPI* pQITP)(void) = nullptr;    // QueryInterruptTimePrecise (Win10+)
+// -----------------------------------------------------------------------------
+// Original WinAPI / NT pointers (each patched at most once!)
+// -----------------------------------------------------------------------------
 
-using NtDelayExecutionFn = NTSTATUS(NTAPI*)(WindowsAPI::BOOLEAN, WindowsAPI::PLARGE_INTEGER);
-static NtDelayExecutionFn pNtDelayExecution = nullptr;
+static WindowsAPI::BOOL(WINAPI* pQPC)(WindowsAPI::LARGE_INTEGER*) = nullptr;
+static void(WINAPI* pSleep)(WindowsAPI::DWORD) = nullptr;
+static WindowsAPI::DWORD(WINAPI* pSleepEx)(WindowsAPI::DWORD, WindowsAPI::BOOL) = nullptr;
+static WindowsAPI::DWORD(WINAPI* pGTC)(void) = nullptr;
+static uint64_t(WINAPI* pGTC64)(void) = nullptr;
+static void(WINAPI* pGSTPFT)(WindowsAPI::LPFILETIME) = nullptr;
+static void(WINAPI* pGSTAFT)(WindowsAPI::LPFILETIME) = nullptr;
+static void(WINAPI* pQITP)(uint64_t*) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pQUIT)(uint64_t*) = nullptr;
+static WindowsAPI::DWORD(WINAPI* pTimeGetTime)(void) = nullptr;
 
-using RtlQueryPerformanceCounterFn = ULONG(NTAPI*)(WindowsAPI::PLARGE_INTEGER, WindowsAPI::PLARGE_INTEGER);
+static WindowsAPI::BOOL(WINAPI* pGetProcessTimes)(
+    WindowsAPI::HANDLE, WindowsAPI::LPFILETIME, WindowsAPI::LPFILETIME,
+    WindowsAPI::LPFILETIME, WindowsAPI::LPFILETIME) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pGetThreadTimes)(
+    WindowsAPI::HANDLE, WindowsAPI::LPFILETIME, WindowsAPI::LPFILETIME,
+    WindowsAPI::LPFILETIME, WindowsAPI::LPFILETIME) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pQueryProcessCycleTime)(WindowsAPI::HANDLE, uint64_t*) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pQueryThreadCycleTime)(WindowsAPI::HANDLE, uint64_t*) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pGetProcessMemoryInfo)(
+    WindowsAPI::HANDLE, WindowsAPI::PPROCESS_MEMORY_COUNTERS, WindowsAPI::DWORD) = nullptr;
+
+static WindowsAPI::HMODULE(WINAPI* pLoadLibraryA)(WindowsAPI::LPCSTR) = nullptr;
+static WindowsAPI::HMODULE(WINAPI* pLoadLibraryW)(WindowsAPI::LPCWSTR) = nullptr;
+static WindowsAPI::HMODULE(WINAPI* pLoadLibraryExA)(WindowsAPI::LPCSTR, WindowsAPI::HANDLE, WindowsAPI::DWORD) = nullptr;
+static WindowsAPI::HMODULE(WINAPI* pLoadLibraryExW)(WindowsAPI::LPCWSTR, WindowsAPI::HANDLE, WindowsAPI::DWORD) = nullptr;
+
+using RtlQueryPerformanceCounterFn = WindowsAPI::BOOL(NTAPI*)(WindowsAPI::PLARGE_INTEGER);
 static RtlQueryPerformanceCounterFn pRtlQueryPerformanceCounter = nullptr;
 
+// -----------------------------------------------------------------------------
+// Raw QPC helper & clock calibration
+// -----------------------------------------------------------------------------
 
-static inline void EnsureQpcFrequency()
+static inline int64_t RawQpcNow()
+{
+    WindowsAPI::LARGE_INTEGER v;
+    v.QuadPart = 0;
+    if (pQPC)
+        pQPC(&v);
+    else
+        WindowsAPI::QueryPerformanceCounter(&v);
+    return static_cast<int64_t>(v.QuadPart);
+}
+
+static void EnsureClockCalibration()
 {
     if (g_qpcFreqHz <= 0.0)
     {
         WindowsAPI::LARGE_INTEGER fq;
-        WindowsAPI::QueryPerformanceFrequency(&fq);
-        g_qpcFreqHz = static_cast<double>(fq.QuadPart);
+        fq.QuadPart = 0;
+        if (WindowsAPI::QueryPerformanceFrequency(&fq) && fq.QuadPart > 0)
+            g_qpcFreqHz = static_cast<double>(fq.QuadPart);
+        else
+            g_qpcFreqHz = 10000000.0;
+    }
+
+    if (!g_tscCalibrated)
+    {
+        g_tscCalibrated = true;
+        const int64_t q0 = RawQpcNow();
+        const uint64_t t0 = __rdtsc();
+        // Short spin (~2 ms) to calibrate TSC-to-QPC frequency ratio cleanly.
+        const int64_t targetDelta = static_cast<int64_t>(g_qpcFreqHz * 0.002);
+        int64_t q1 = q0;
+        while ((q1 - q0) < targetDelta)
+            q1 = RawQpcNow();
+        const uint64_t t1 = __rdtsc();
+        if (q1 > q0 && t1 > t0)
+        {
+            double ratio = static_cast<double>(t1 - t0) / static_cast<double>(q1 - q0);
+            if (ratio >= 1.0 && ratio <= 4000.0)
+                g_tscPerQpcTick = ratio;
+        }
     }
 }
 
-static inline void MeasureAndAccumulateSkew(const WindowsAPI::LARGE_INTEGER& t0,
-    const WindowsAPI::LARGE_INTEGER& t1,
-    double expectedMs)
+static inline void AccumulateSkewTicks(int64_t deltaTicks)
 {
-    if (g_qpcFreqHz <= 0.0)
+    if (deltaTicks <= 0)
+        return;
+    PIN_GetLock(&g_clockLock, 1);
+    g_qpcSkewTicks += deltaTicks;
+    PIN_ReleaseLock(&g_clockLock);
+}
+
+static inline int64_t CurrentSkewTicks()
+{
+    PIN_GetLock(&g_clockLock, 1);
+    const int64_t val = g_qpcSkewTicks;
+    PIN_ReleaseLock(&g_clockLock);
+    return val;
+}
+
+static inline int64_t SkewTo100ns(int64_t skewTicks)
+{
+    if (g_qpcFreqHz <= 0.0 || skewTicks <= 0)
+        return 0;
+    return static_cast<int64_t>(static_cast<double>(skewTicks) * 10000000.0 / g_qpcFreqHz);
+}
+
+static inline int64_t SkewToMs(int64_t skewTicks)
+{
+    if (g_qpcFreqHz <= 0.0 || skewTicks <= 0)
+        return 0;
+    return static_cast<int64_t>(static_cast<double>(skewTicks) * 1000.0 / g_qpcFreqHz);
+}
+
+static inline int64_t SkewToTsc(int64_t skewTicks)
+{
+    if (skewTicks <= 0)
+        return 0;
+    return static_cast<int64_t>(static_cast<double>(skewTicks) * g_tscPerQpcTick);
+}
+
+static int64_t ApplyMonotonicOffset(int64_t rawVal, int64_t offset, int64_t* lastGuard)
+{
+    int64_t virt = (rawVal > offset) ? (rawVal - offset) : 0;
+    bool regressed = false;
+
+    PIN_GetLock(&g_clockLock, 1);
+    if (*lastGuard != 0 && virt < *lastGuard)
+    {
+        virt = *lastGuard + 1;
+        regressed = true;
+    }
+    *lastGuard = virt;
+    PIN_ReleaseLock(&g_clockLock);
+
+    if (regressed)
+        ModuleCounters_Skew_OnRegression();
+    return virt;
+}
+
+// -----------------------------------------------------------------------------
+// Thread-local reentrancy helper for delay APIs
+// -----------------------------------------------------------------------------
+
+static intptr_t GetDelayDepth()
+{
+    if (g_delayDepthKey == INVALID_TLS_KEY)
+        return 0;
+    return reinterpret_cast<intptr_t>(PIN_GetThreadData(g_delayDepthKey, PIN_ThreadId()));
+}
+
+static void SetDelayDepth(intptr_t depth)
+{
+    if (g_delayDepthKey == INVALID_TLS_KEY)
+        return;
+    PIN_SetThreadData(g_delayDepthKey, reinterpret_cast<void*>(depth), PIN_ThreadId());
+}
+
+static void RecordDelaySkew(int64_t t0, int64_t t1, double expectedMs)
+{
+    if (g_qpcFreqHz <= 0.0 || t1 <= t0)
         return;
 
-    const WindowsAPI::LONG64 ticksExpected =
-        static_cast<WindowsAPI::LONG64>(expectedMs * (g_qpcFreqHz / 1000.0));
-    const WindowsAPI::LONG64 ticksReal = t1.QuadPart - t0.QuadPart;
+    const int64_t ticksExpected = static_cast<int64_t>(expectedMs * (g_qpcFreqHz / 1000.0));
+    const int64_t ticksReal = t1 - t0;
     if (ticksReal > ticksExpected)
-        AccumulateSkewTicks(static_cast<WindowsAPI::LONG>(ticksReal - ticksExpected));
+        AccumulateSkewTicks(ticksReal - ticksExpected);
+
+    const double observedMs = static_cast<double>(ticksReal) * 1000.0 / g_qpcFreqHz;
+    ModuleCounters_Skew_OnSleep(expectedMs, observedMs);
 }
 
-/*──────────– núcleo de calibração ───────────────*/
-static DWORD CalibratedSleep(DWORD ms, BOOL alertable)
+// -----------------------------------------------------------------------------
+// Layer 2: Execution Time hooks (Sleep / SleepEx / QPC / GTC / FileTime / timeGetTime)
+// -----------------------------------------------------------------------------
+
+static void WINAPI Hook_Sleep(WindowsAPI::DWORD ms)
 {
-    EnsureQpcFrequency();
+    EnsureClockCalibration();
+    if (!pSleep)
+        return;
 
-    WindowsAPI::LARGE_INTEGER t0, t1;
-    if (pQPC)
-        pQPC(&t0);
-
-    DWORD rv = alertable ? pSleepEx(ms, alertable)
-        : (pSleep(ms), 0);
-
-    if (pQPC)
+    if (ms == INFINITE || ms == 0 || GetDelayDepth() > 0)
     {
-        pQPC(&t1);
-        MeasureAndAccumulateSkew(t0, t1, static_cast<double>(ms));
-        double observedMs = 0.0;
-        if (g_qpcFreqHz > 0.0)
-            observedMs = (t1.QuadPart - t0.QuadPart) * 1000.0 / g_qpcFreqHz;
-        ModuleCounters_Skew_OnSleep(static_cast<double>(ms), observedMs);
+        pSleep(ms);
+        return;
     }
 
+    SetDelayDepth(1);
+    const int64_t t0 = RawQpcNow();
+    pSleep(ms);
+    const int64_t t1 = RawQpcNow();
+    SetDelayDepth(0);
+
+    RecordDelaySkew(t0, t1, static_cast<double>(ms));
+}
+
+static WindowsAPI::DWORD WINAPI Hook_SleepEx(WindowsAPI::DWORD ms, WindowsAPI::BOOL alertable)
+{
+    EnsureClockCalibration();
+    if (!pSleepEx)
+        return 0;
+
+    // Never compute expectedMs for INFINITE or reentrant calls (fixes v1 SleepEx hang/corruption).
+    if (ms == INFINITE || ms == 0 || GetDelayDepth() > 0)
+        return pSleepEx(ms, alertable);
+
+    SetDelayDepth(1);
+    const int64_t t0 = RawQpcNow();
+    const WindowsAPI::DWORD rv = pSleepEx(ms, alertable);
+    const int64_t t1 = RawQpcNow();
+    SetDelayDepth(0);
+
+    // Only accumulate skew if wait completed normally (not interrupted early by APC/IO completion).
+    if (rv == 0)
+        RecordDelaySkew(t0, t1, static_cast<double>(ms));
     return rv;
 }
 
-/*──────────── wrappers de suspensão ─────────────*/
-static VOID  WINAPI Hook_Sleep(DWORD ms) {
-    CalibratedSleep(ms, FALSE);
-}
-static DWORD WINAPI Hook_SleepEx(DWORD ms, BOOL alert) {
-    return CalibratedSleep(ms, alert);
-}
-
-/*──────────── wrappers de leitura de tempo ───────*/
-static BOOL WINAPI Hook_QPC(WindowsAPI::LARGE_INTEGER* out)
+static WindowsAPI::BOOL WINAPI Hook_QPC(WindowsAPI::LARGE_INTEGER* out)
 {
-    BOOL ok = pQPC(out);
-    WindowsAPI::LONG skew = CurrentSkewTicks();
-    out->QuadPart -= skew;
-    ModuleCounters_Skew_OnTimeQuery(skew);
+    EnsureClockCalibration();
+    if (!pQPC)
+        return FALSE;
+    const WindowsAPI::BOOL ok = pQPC(out);
+    if (ok && out)
+    {
+        const int64_t skew = CurrentSkewTicks();
+        out->QuadPart = ApplyMonotonicOffset(static_cast<int64_t>(out->QuadPart), skew, &g_lastQpc);
+        ModuleCounters_Skew_OnTimeQuery(skew);
+    }
     return ok;
 }
-static DWORD WINAPI Hook_GTC()
+
+static WindowsAPI::BOOL NTAPI Hook_RtlQueryPerformanceCounter(WindowsAPI::PLARGE_INTEGER out)
 {
-    cGTCCalls++;
-    double msOff = CurrentSkewTicks() * 1000.0 / g_qpcFreqHz;
-    TomwareLogInfo("Overhead GTC[" + std::to_string(cGTCCalls) + "]: " + std::to_string((DWORD)msOff));
-    return pGTC() - (DWORD)msOff;
-}
-static ULONGLONG WINAPI Hook_GTC64()
-{
-    cGTC64Calls++;
-    double msOff = CurrentSkewTicks() * 1000.0 / g_qpcFreqHz;
-    return pGTC64() - (ULONGLONG)(msOff);
-}
-
-static VOID WINAPI Hook_GSTPFT(WindowsAPI::LPFILETIME ft)
-{
-    pGSTPFT(ft);                                     // chama original
-    WindowsAPI::ULARGE_INTEGER t; t.LowPart = ft->dwLowDateTime;
-    t.HighPart = ft->dwHighDateTime;
-    t.QuadPart -= Skew100ns();                       // compensa
-    ft->dwLowDateTime = t.LowPart;
-    ft->dwHighDateTime = t.HighPart;
-}
-
-static ULONGLONG WINAPI Hook_QITP()
-{
-    return pQITP() - Skew100ns();
-}
-
-static ULONG NTAPI Hook_RtlQueryPerformanceCounter(
-    WindowsAPI::PLARGE_INTEGER performanceCounter,
-    WindowsAPI::PLARGE_INTEGER performanceFrequency)
-{
-    ULONG result = pRtlQueryPerformanceCounter(performanceCounter, performanceFrequency);
-    if (performanceCounter)
-        performanceCounter->QuadPart -= CurrentSkewTicks();
-    return result;
-}
-
-static NTSTATUS NTAPI Hook_NtDelayExecution(
-    WindowsAPI::BOOLEAN alertable,
-    WindowsAPI::PLARGE_INTEGER delayInterval)
-{
-    EnsureQpcFrequency();
-
-    double expectedMs = 0.0;
-    if (delayInterval && delayInterval->QuadPart < 0)
-        expectedMs = static_cast<double>(-delayInterval->QuadPart) / 10000.0;
-
-    WindowsAPI::LARGE_INTEGER t0 = {}, t1 = {};
-    const BOOL measure = (expectedMs > 0.0 && pQPC != nullptr);
-    if (measure)
-        pQPC(&t0);
-
-    const NTSTATUS status = pNtDelayExecution(alertable, delayInterval);
-
-    if (measure)
+    EnsureClockCalibration();
+    if (!pRtlQueryPerformanceCounter)
+        return FALSE;
+    const WindowsAPI::BOOL ok = pRtlQueryPerformanceCounter(out);
+    if (ok && out)
     {
-        pQPC(&t1);
-        MeasureAndAccumulateSkew(t0, t1, expectedMs);
+        const int64_t skew = CurrentSkewTicks();
+        out->QuadPart = ApplyMonotonicOffset(static_cast<int64_t>(out->QuadPart), skew, &g_lastQpc);
+        ModuleCounters_Skew_OnTimeQuery(skew);
+    }
+    return ok;
+}
+
+static uint64_t WINAPI Hook_GTC64()
+{
+    EnsureClockCalibration();
+    if (!pGTC64)
+        return 0;
+    const uint64_t raw = pGTC64();
+    const int64_t skew = CurrentSkewTicks();
+    const int64_t msOff = SkewToMs(skew);
+    const int64_t virt = ApplyMonotonicOffset(static_cast<int64_t>(raw), msOff, &g_lastGtc64);
+    ModuleCounters_Skew_OnTimeQuery(skew);
+    return static_cast<uint64_t>(virt);
+}
+
+static WindowsAPI::DWORD WINAPI Hook_GTC()
+{
+    EnsureClockCalibration();
+    if (pGTC64)
+        return static_cast<WindowsAPI::DWORD>(Hook_GTC64() & 0xFFFFFFFFULL);
+    if (!pGTC)
+        return 0;
+    const WindowsAPI::DWORD raw = pGTC();
+    const int64_t skew = CurrentSkewTicks();
+    const int64_t msOff = SkewToMs(skew);
+    ModuleCounters_Skew_OnTimeQuery(skew);
+    return (raw > static_cast<WindowsAPI::DWORD>(msOff))
+        ? (raw - static_cast<WindowsAPI::DWORD>(msOff))
+        : 0;
+}
+
+static WindowsAPI::DWORD WINAPI Hook_TimeGetTime()
+{
+    EnsureClockCalibration();
+    if (!pTimeGetTime)
+        return 0;
+    const WindowsAPI::DWORD raw = pTimeGetTime();
+    const int64_t skew = CurrentSkewTicks();
+    const int64_t msOff = SkewToMs(skew);
+    ModuleCounters_Skew_OnTimeQuery(skew);
+    return (raw > static_cast<WindowsAPI::DWORD>(msOff))
+        ? (raw - static_cast<WindowsAPI::DWORD>(msOff))
+        : 0;
+}
+
+static void CompensateFileTime(WindowsAPI::LPFILETIME ft, int64_t* guard)
+{
+    if (!ft)
+        return;
+    const int64_t skew = CurrentSkewTicks();
+    const int64_t off100ns = SkewTo100ns(skew);
+    int64_t raw = (static_cast<int64_t>(ft->dwHighDateTime) << 32)
+        | static_cast<uint64_t>(ft->dwLowDateTime);
+    int64_t virt = ApplyMonotonicOffset(raw, off100ns, guard);
+    ft->dwLowDateTime = static_cast<WindowsAPI::DWORD>(virt & 0xFFFFFFFFULL);
+    ft->dwHighDateTime = static_cast<WindowsAPI::DWORD>((static_cast<uint64_t>(virt) >> 32) & 0xFFFFFFFFULL);
+    ModuleCounters_Skew_OnTimeQuery(skew);
+}
+
+static void WINAPI Hook_GSTPFT(WindowsAPI::LPFILETIME ft)
+{
+    EnsureClockCalibration();
+    if (!pGSTPFT)
+        return;
+    pGSTPFT(ft);
+    CompensateFileTime(ft, &g_lastFileTime);
+}
+
+static void WINAPI Hook_GSTAFT(WindowsAPI::LPFILETIME ft)
+{
+    EnsureClockCalibration();
+    if (!pGSTAFT)
+        return;
+    pGSTAFT(ft);
+    CompensateFileTime(ft, &g_lastFileTime);
+}
+
+static void WINAPI Hook_QITP(uint64_t* interruptTime)
+{
+    EnsureClockCalibration();
+    if (!pQITP)
+        return;
+    pQITP(interruptTime);
+    if (interruptTime)
+    {
+        const int64_t skew = CurrentSkewTicks();
+        const int64_t virt = ApplyMonotonicOffset(
+            static_cast<int64_t>(*interruptTime), SkewTo100ns(skew), &g_lastInterruptTime);
+        *interruptTime = static_cast<uint64_t>(virt);
+        ModuleCounters_Skew_OnTimeQuery(skew);
+    }
+}
+
+static WindowsAPI::BOOL WINAPI Hook_QUIT(uint64_t* unbiasedTime)
+{
+    EnsureClockCalibration();
+    if (!pQUIT)
+        return FALSE;
+    const WindowsAPI::BOOL ok = pQUIT(unbiasedTime);
+    if (ok && unbiasedTime)
+    {
+        const int64_t skew = CurrentSkewTicks();
+        const int64_t virt = ApplyMonotonicOffset(
+            static_cast<int64_t>(*unbiasedTime), SkewTo100ns(skew), &g_lastInterruptTime);
+        *unbiasedTime = static_cast<uint64_t>(virt);
+        ModuleCounters_Skew_OnTimeQuery(skew);
+    }
+    return ok;
+}
+
+// -----------------------------------------------------------------------------
+// Layer 2: Loading Time hooks (LoadLibraryA/W/ExA/ExW)
+// -----------------------------------------------------------------------------
+
+static void RecordDllLoadOverhead(int64_t t0, int64_t t1)
+{
+    if (g_qpcFreqHz <= 0.0 || t1 <= t0)
+        return;
+    const int64_t elapsed = t1 - t0;
+    // Subtract typical ~0.5 ms native LoadLibrary baseline; fold Pin's symbol-parsing
+    // and JIT-init latency (~80% of excess) into the virtual clock.
+    const int64_t nativeBaselineTicks = static_cast<int64_t>(g_qpcFreqHz * 0.0005);
+    if (elapsed > nativeBaselineTicks)
+    {
+        const int64_t excess = static_cast<int64_t>((elapsed - nativeBaselineTicks) * 0.80);
+        if (excess > 0)
+        {
+            AccumulateSkewTicks(excess);
+            ModuleCounters_Skew_OnImageLoadTicks(excess);
+        }
+    }
+}
+
+static WindowsAPI::HMODULE WINAPI Hook_LoadLibraryA(WindowsAPI::LPCSTR libName)
+{
+    EnsureClockCalibration();
+    if (!pLoadLibraryA)
+        return nullptr;
+    const int64_t t0 = RawQpcNow();
+    WindowsAPI::HMODULE h = pLoadLibraryA(libName);
+    const int64_t t1 = RawQpcNow();
+    if (h)
+        RecordDllLoadOverhead(t0, t1);
+    return h;
+}
+
+static WindowsAPI::HMODULE WINAPI Hook_LoadLibraryW(WindowsAPI::LPCWSTR libName)
+{
+    EnsureClockCalibration();
+    if (!pLoadLibraryW)
+        return nullptr;
+    const int64_t t0 = RawQpcNow();
+    WindowsAPI::HMODULE h = pLoadLibraryW(libName);
+    const int64_t t1 = RawQpcNow();
+    if (h)
+        RecordDllLoadOverhead(t0, t1);
+    return h;
+}
+
+static WindowsAPI::HMODULE WINAPI Hook_LoadLibraryExA(
+    WindowsAPI::LPCSTR libName, WindowsAPI::HANDLE hFile, WindowsAPI::DWORD flags)
+{
+    EnsureClockCalibration();
+    if (!pLoadLibraryExA)
+        return nullptr;
+    const int64_t t0 = RawQpcNow();
+    WindowsAPI::HMODULE h = pLoadLibraryExA(libName, hFile, flags);
+    const int64_t t1 = RawQpcNow();
+    if (h)
+        RecordDllLoadOverhead(t0, t1);
+    return h;
+}
+
+static WindowsAPI::HMODULE WINAPI Hook_LoadLibraryExW(
+    WindowsAPI::LPCWSTR libName, WindowsAPI::HANDLE hFile, WindowsAPI::DWORD flags)
+{
+    EnsureClockCalibration();
+    if (!pLoadLibraryExW)
+        return nullptr;
+    const int64_t t0 = RawQpcNow();
+    WindowsAPI::HMODULE h = pLoadLibraryExW(libName, hFile, flags);
+    const int64_t t1 = RawQpcNow();
+    if (h)
+        RecordDllLoadOverhead(t0, t1);
+    return h;
+}
+
+// -----------------------------------------------------------------------------
+// Layer 2: CPU Time & RAM Usage hooks
+// -----------------------------------------------------------------------------
+
+static void ScaleCpuFileTime(WindowsAPI::LPFILETIME ft, int64_t subtract100ns)
+{
+    if (!ft || subtract100ns <= 0)
+        return;
+    int64_t val = (static_cast<int64_t>(ft->dwHighDateTime) << 32)
+        | static_cast<uint64_t>(ft->dwLowDateTime);
+    if (val > subtract100ns + 10000)
+        val -= subtract100ns;
+    else if (val > 10000)
+        val = val / 4;
+    ft->dwLowDateTime = static_cast<WindowsAPI::DWORD>(val & 0xFFFFFFFFULL);
+    ft->dwHighDateTime = static_cast<WindowsAPI::DWORD>((static_cast<uint64_t>(val) >> 32) & 0xFFFFFFFFULL);
+}
+
+static WindowsAPI::BOOL WINAPI Hook_GetProcessTimes(
+    WindowsAPI::HANDLE hProcess,
+    WindowsAPI::LPFILETIME lpCreationTime,
+    WindowsAPI::LPFILETIME lpExitTime,
+    WindowsAPI::LPFILETIME lpKernelTime,
+    WindowsAPI::LPFILETIME lpUserTime)
+{
+    if (!pGetProcessTimes || !pGetProcessTimes(hProcess, lpCreationTime, lpExitTime, lpKernelTime, lpUserTime))
+        return FALSE;
+
+    // Avoid double-subtraction when NtQueryInformationProcess(ProcessTimes) is active at syscall layer.
+    if (!SyscallDispatcher_HasSsn(SYSCALL_NT_QUERY_INFORMATION_PROCESS)
+        && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    {
+        const int64_t sub100ns = SkewTo100ns(CurrentSkewTicks());
+        ScaleCpuFileTime(lpUserTime, sub100ns);
+        ModuleCounters_Skew_OnCpuTimeCompensated();
+    }
+    return TRUE;
+}
+
+static WindowsAPI::BOOL WINAPI Hook_GetThreadTimes(
+    WindowsAPI::HANDLE hThread,
+    WindowsAPI::LPFILETIME lpCreationTime,
+    WindowsAPI::LPFILETIME lpExitTime,
+    WindowsAPI::LPFILETIME lpKernelTime,
+    WindowsAPI::LPFILETIME lpUserTime)
+{
+    if (!pGetThreadTimes || !pGetThreadTimes(hThread, lpCreationTime, lpExitTime, lpKernelTime, lpUserTime))
+        return FALSE;
+
+    const int64_t sub100ns = SkewTo100ns(CurrentSkewTicks());
+    ScaleCpuFileTime(lpUserTime, sub100ns);
+    ModuleCounters_Skew_OnCpuTimeCompensated();
+    return TRUE;
+}
+
+static WindowsAPI::BOOL WINAPI Hook_QueryProcessCycleTime(WindowsAPI::HANDLE hProcess, uint64_t* cycleTime)
+{
+    if (!pQueryProcessCycleTime || !pQueryProcessCycleTime(hProcess, cycleTime))
+        return FALSE;
+
+    if (cycleTime && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    {
+        const uint64_t sub = static_cast<uint64_t>(SkewToTsc(CurrentSkewTicks()));
+        if (*cycleTime > sub + 100000ULL)
+            *cycleTime -= sub;
+        else
+            *cycleTime /= 4;
+        ModuleCounters_Skew_OnCpuTimeCompensated();
+    }
+    return TRUE;
+}
+
+static WindowsAPI::BOOL WINAPI Hook_QueryThreadCycleTime(WindowsAPI::HANDLE hThread, uint64_t* cycleTime)
+{
+    if (!pQueryThreadCycleTime || !pQueryThreadCycleTime(hThread, cycleTime))
+        return FALSE;
+
+    if (cycleTime)
+    {
+        const uint64_t sub = static_cast<uint64_t>(SkewToTsc(CurrentSkewTicks()));
+        if (*cycleTime > sub + 100000ULL)
+            *cycleTime -= sub;
+        else
+            *cycleTime /= 4;
+        ModuleCounters_Skew_OnCpuTimeCompensated();
+    }
+    return TRUE;
+}
+
+static SIZE_T SubtractRamDelta(SIZE_T rawBytes, SIZE_T delta)
+{
+    const SIZE_T floorBytes = 2 * 1024 * 1024; // 2 MB realistic floor
+    if (delta == 0 || rawBytes <= floorBytes)
+        return rawBytes;
+    if (rawBytes > delta + floorBytes)
+        return rawBytes - delta;
+    return floorBytes;
+}
+
+static WindowsAPI::BOOL WINAPI Hook_GetProcessMemoryInfo(
+    WindowsAPI::HANDLE hProcess,
+    WindowsAPI::PPROCESS_MEMORY_COUNTERS ppsmemCounters,
+    WindowsAPI::DWORD cb)
+{
+    if (!pGetProcessMemoryInfo || !pGetProcessMemoryInfo(hProcess, ppsmemCounters, cb))
+        return FALSE;
+
+    // Avoid double-subtraction when NtQueryInformationProcess(ProcessVmCounters) is active at syscall layer.
+    if (!SyscallDispatcher_HasSsn(SYSCALL_NT_QUERY_INFORMATION_PROCESS)
+        && ppsmemCounters && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    {
+        const SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
+        if (delta > 0)
+        {
+            ppsmemCounters->WorkingSetSize = SubtractRamDelta(ppsmemCounters->WorkingSetSize, delta);
+            ppsmemCounters->PeakWorkingSetSize = SubtractRamDelta(ppsmemCounters->PeakWorkingSetSize, delta);
+            ppsmemCounters->PagefileUsage = SubtractRamDelta(ppsmemCounters->PagefileUsage, delta);
+            ppsmemCounters->PeakPagefileUsage = SubtractRamDelta(ppsmemCounters->PeakPagefileUsage, delta);
+
+            if (cb >= sizeof(WindowsAPI::PROCESS_MEMORY_COUNTERS_EX))
+            {
+                auto* ex = reinterpret_cast<WindowsAPI::PPROCESS_MEMORY_COUNTERS_EX>(ppsmemCounters);
+                ex->PrivateUsage = SubtractRamDelta(ex->PrivateUsage, delta);
+            }
+            ModuleCounters_Skew_OnRamCompensated();
+        }
+    }
+    return TRUE;
+}
+
+// -----------------------------------------------------------------------------
+// Layer 3: Syscall-level Timing, CPU Time & RAM Usage interception
+// -----------------------------------------------------------------------------
+
+static void OnNtDelayExecutionEntry(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state)
+{
+    if (GetDelayDepth() > 0)
+        return; // Already accounted by Hook_Sleep / Hook_SleepEx
+
+    WindowsAPI::PLARGE_INTEGER interval =
+        reinterpret_cast<WindowsAPI::PLARGE_INTEGER>(state->args[1]);
+    if (!interval)
+        return;
+
+    WindowsAPI::LARGE_INTEGER localInterval;
+    if (PIN_SafeCopy(&localInterval, interval, sizeof(localInterval)) != sizeof(localInterval))
+        return;
+
+    // Only relative negative intervals up to 300 seconds are measured.
+    if (localInterval.QuadPart < 0 && localInterval.QuadPart > -3000000000LL)
+    {
+        EnsureClockCalibration();
+        state->userData[0] = 1;
+        state->userData[1] = static_cast<uint64_t>(-localInterval.QuadPart); // 100ns units
+        state->userData[2] = static_cast<uint64_t>(RawQpcNow());
+    }
+}
+
+static void OnNtDelayExecutionExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (state->userData[0] == 1 && static_cast<NTSTATUS>(retVal) == STATUS_SUCCESS)
+    {
+        const int64_t t0 = static_cast<int64_t>(state->userData[2]);
+        const int64_t t1 = RawQpcNow();
+        const double expectedMs = static_cast<double>(state->userData[1]) / 10000.0;
+        RecordDelaySkew(t0, t1, expectedMs);
+    }
+}
+
+static void OnNtQueryPerformanceCounterExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    WindowsAPI::PLARGE_INTEGER pCounter =
+        reinterpret_cast<WindowsAPI::PLARGE_INTEGER>(state->args[0]);
+    if (!pCounter)
+        return;
+
+    WindowsAPI::LARGE_INTEGER val;
+    if (PIN_SafeCopy(&val, pCounter, sizeof(val)) == sizeof(val))
+    {
+        EnsureClockCalibration();
+        const int64_t skew = CurrentSkewTicks();
+        val.QuadPart = ApplyMonotonicOffset(static_cast<int64_t>(val.QuadPart), skew, &g_lastQpc);
+        PIN_SafeCopy(pCounter, &val, sizeof(val));
+        ModuleCounters_Skew_OnTimeQuery(skew);
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_EXECUTION_TIME,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
+    }
+}
+
+static void OnNtQuerySystemTimeExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    int64_t* pTime = reinterpret_cast<int64_t*>(state->args[0]);
+    if (!pTime)
+        return;
+
+    int64_t raw = 0;
+    if (PIN_SafeCopy(&raw, pTime, sizeof(raw)) == sizeof(raw))
+    {
+        EnsureClockCalibration();
+        const int64_t skew = CurrentSkewTicks();
+        const int64_t virt = ApplyMonotonicOffset(raw, SkewTo100ns(skew), &g_lastSysTime);
+        PIN_SafeCopy(pTime, &virt, sizeof(virt));
+        ModuleCounters_Skew_OnTimeQuery(skew);
+    }
+}
+
+static void OnNtQueryInformationProcessExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    const ULONG infoClass = static_cast<ULONG>(state->args[1]);
+    void* infoBuf = reinterpret_cast<void*>(state->args[2]);
+    const ULONG infoLen = static_cast<ULONG>(state->args[3]);
+
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc) || !infoBuf)
+        return;
+
+    if (infoClass == static_cast<ULONG>(ProcessTimes)
+        && infoLen >= sizeof(TOMWARE_KERNEL_USER_TIMES))
+    {
+        TOMWARE_KERNEL_USER_TIMES times;
+        if (PIN_SafeCopy(&times, infoBuf, sizeof(times)) == sizeof(times))
+        {
+            const int64_t sub100ns = SkewTo100ns(CurrentSkewTicks());
+            if (times.UserTime > sub100ns + 10000)
+                times.UserTime -= sub100ns;
+            else if (times.UserTime > 10000)
+                times.UserTime /= 4;
+            PIN_SafeCopy(infoBuf, &times, sizeof(times));
+            ModuleCounters_Skew_OnCpuTimeCompensated();
+        }
+    }
+    else if (infoClass == static_cast<ULONG>(ProcessVmCounters)
+        && infoLen >= sizeof(TOMWARE_VM_COUNTERS_EX) - sizeof(SIZE_T))
+    {
+        const SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
+        if (delta > 0)
+        {
+            TOMWARE_VM_COUNTERS_EX vm;
+            std::memset(&vm, 0, sizeof(vm));
+            const SIZE_T copyLen = (infoLen < sizeof(vm)) ? infoLen : sizeof(vm);
+            if (PIN_SafeCopy(&vm, infoBuf, copyLen) == copyLen)
+            {
+                vm.WorkingSetSize = SubtractRamDelta(vm.WorkingSetSize, delta);
+                vm.PeakWorkingSetSize = SubtractRamDelta(vm.PeakWorkingSetSize, delta);
+                vm.PagefileUsage = SubtractRamDelta(vm.PagefileUsage, delta);
+                vm.PeakPagefileUsage = SubtractRamDelta(vm.PeakPagefileUsage, delta);
+                if (copyLen >= sizeof(TOMWARE_VM_COUNTERS_EX))
+                    vm.PrivateUsage = SubtractRamDelta(vm.PrivateUsage, delta);
+                PIN_SafeCopy(infoBuf, &vm, copyLen);
+                ModuleCounters_Skew_OnRamCompensated();
+            }
+        }
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Layer 4: Instruction-level RDTSC/RDTSCP virtualization & JIT Compiling Time
+// -----------------------------------------------------------------------------
+
+static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
+{
+    const uint64_t rawTsc =
+        ((static_cast<uint64_t>(*pGdx) & 0xFFFFFFFFULL) << 32)
+        | (static_cast<uint64_t>(*pGax) & 0xFFFFFFFFULL);
+
+    const int64_t skewTsc = SkewToTsc(CurrentSkewTicks());
+    const int64_t virtTsc = ApplyMonotonicOffset(static_cast<int64_t>(rawTsc), skewTsc, &g_lastRdtsc);
+
+    *pGax = static_cast<ADDRINT>(static_cast<uint64_t>(virtTsc) & 0xFFFFFFFFULL);
+    *pGdx = static_cast<ADDRINT>((static_cast<uint64_t>(virtTsc) >> 32) & 0xFFFFFFFFULL);
+    ModuleCounters_Skew_OnRdtscVirtualized();
+}
+
+static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
+{
+    EnsureClockCalibration();
+    const int64_t t0 = RawQpcNow();
+
+    uint32_t insCount = 0;
+    for (BBL bbl = TRACE_BblHead(trace); BBL_Valid(bbl); bbl = BBL_Next(bbl))
+    {
+        for (INS ins = BBL_InsHead(bbl); INS_Valid(ins); ins = INS_Next(ins))
+        {
+            ++insCount;
+            const OPCODE op = INS_Opcode(ins);
+            if ((op == XED_ICLASS_RDTSC || op == XED_ICLASS_RDTSCP) && INS_IsValidForIpointAfter(ins))
+            {
+                INS_InsertCall(
+                    ins, IPOINT_AFTER,
+                    AFUNPTR(AdjustRdtscRegisters),
+                    IARG_REG_REFERENCE, REG_GAX,
+                    IARG_REG_REFERENCE, REG_GDX,
+                    IARG_END);
+            }
+        }
     }
 
-    return status;
+    const int64_t t1 = RawQpcNow();
+    const int64_t callbackTicks = (t1 > t0) ? (t1 - t0) : 0;
+    const int64_t jitModelTicks = static_cast<int64_t>(
+        (static_cast<double>(insCount) * TOMWARE_JIT_NS_PER_INS * g_qpcFreqHz) / 1e9);
+    const int64_t totalCompileTicks = callbackTicks + jitModelTicks;
+
+    if (totalCompileTicks > 0)
+    {
+        AccumulateSkewTicks(totalCompileTicks);
+        ModuleCounters_Skew_OnJitCompileTicks(totalCompileTicks);
+    }
 }
 
+// -----------------------------------------------------------------------------
+// Image hook installation (strictly single-hooked per API)
+// -----------------------------------------------------------------------------
 
-/*──────────── helper de patch ───────────────────*/
-static void PatchApi(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
+static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
 {
+    if (!save || *save != nullptr)
+        return;
     RTN rtn = RTN_FindByName(img, name);
-    if (!RTN_Valid(rtn)) return;
+    if (!RTN_Valid(rtn))
+        return;
     *save = RTN_Replace(rtn, hook);
 }
 
-/*──────────── callback principal ────────────────*/
-VOID SkewMask_ImageLoad(IMG img, VOID*)
+static VOID SkewMask_ImageLoad(IMG img, VOID*)
 {
-    EnsureQpcFrequency();
+    EnsureClockCalibration();
+    const int64_t t0 = RawQpcNow();
 
-    PatchApi(img, "Sleep", AFUNPTR(Hook_Sleep), (AFUNPTR*)&pSleep);
-    PatchApi(img, "SleepEx", AFUNPTR(Hook_SleepEx), (AFUNPTR*)&pSleepEx);
-    PatchApi(img, "QueryPerformanceCounter", AFUNPTR(Hook_QPC), (AFUNPTR*)&pQPC);
-    PatchApi(img, "GetTickCount", AFUNPTR(Hook_GTC), (AFUNPTR*)&pGTC);
-    PatchApi(img, "GetTickCount64", AFUNPTR(Hook_GTC64), (AFUNPTR*)&pGTC64);
-    PatchApi(img, "GetSystemTimePreciseAsFileTime", AFUNPTR(Hook_GSTPFT), (AFUNPTR*)&pGSTPFT);
-    PatchApi(img, "QueryInterruptTimePrecise", AFUNPTR(Hook_QITP), (AFUNPTR*)&pQITP);
+    const std::string low = DbiRegistry_ToLowerA(IMG_Name(img).c_str());
+    const bool isKernelBase = (low.find("kernelbase.dll") != std::string::npos);
+    const bool isKernel32 = (low.find("kernel32.dll") != std::string::npos);
+    const bool isNtdll = (low.find("ntdll.dll") != std::string::npos);
+    const bool isWinmm = (low.find("winmm.dll") != std::string::npos || low.find("winmmbase.dll") != std::string::npos);
+    const bool isPsapi = (low.find("psapi.dll") != std::string::npos);
 
-    const std::string& imgName = IMG_Name(img);
-    if (imgName.find("ntdll") != std::string::npos
-        || imgName.find("NTDLL") != std::string::npos
-        || imgName.find("Ntdll") != std::string::npos)
+    if (isKernelBase || isKernel32)
     {
-        PatchApi(img, "RtlQueryPerformanceCounter", AFUNPTR(Hook_RtlQueryPerformanceCounter),
-            (AFUNPTR*)&pRtlQueryPerformanceCounter);
-        PatchApi(img, "NtDelayExecution", AFUNPTR(Hook_NtDelayExecution),
-            (AFUNPTR*)&pNtDelayExecution);
+        PatchApiSafe(img, "Sleep", AFUNPTR(Hook_Sleep), reinterpret_cast<AFUNPTR*>(&pSleep));
+        PatchApiSafe(img, "SleepEx", AFUNPTR(Hook_SleepEx), reinterpret_cast<AFUNPTR*>(&pSleepEx));
+        PatchApiSafe(img, "QueryPerformanceCounter", AFUNPTR(Hook_QPC), reinterpret_cast<AFUNPTR*>(&pQPC));
+        PatchApiSafe(img, "GetTickCount", AFUNPTR(Hook_GTC), reinterpret_cast<AFUNPTR*>(&pGTC));
+        PatchApiSafe(img, "GetTickCount64", AFUNPTR(Hook_GTC64), reinterpret_cast<AFUNPTR*>(&pGTC64));
+        PatchApiSafe(img, "GetSystemTimePreciseAsFileTime", AFUNPTR(Hook_GSTPFT), reinterpret_cast<AFUNPTR*>(&pGSTPFT));
+        PatchApiSafe(img, "GetSystemTimeAsFileTime", AFUNPTR(Hook_GSTAFT), reinterpret_cast<AFUNPTR*>(&pGSTAFT));
+        PatchApiSafe(img, "QueryInterruptTimePrecise", AFUNPTR(Hook_QITP), reinterpret_cast<AFUNPTR*>(&pQITP));
+        PatchApiSafe(img, "QueryUnbiasedInterruptTime", AFUNPTR(Hook_QUIT), reinterpret_cast<AFUNPTR*>(&pQUIT));
+        PatchApiSafe(img, "GetProcessTimes", AFUNPTR(Hook_GetProcessTimes), reinterpret_cast<AFUNPTR*>(&pGetProcessTimes));
+        PatchApiSafe(img, "GetThreadTimes", AFUNPTR(Hook_GetThreadTimes), reinterpret_cast<AFUNPTR*>(&pGetThreadTimes));
+        PatchApiSafe(img, "QueryProcessCycleTime", AFUNPTR(Hook_QueryProcessCycleTime), reinterpret_cast<AFUNPTR*>(&pQueryProcessCycleTime));
+        PatchApiSafe(img, "QueryThreadCycleTime", AFUNPTR(Hook_QueryThreadCycleTime), reinterpret_cast<AFUNPTR*>(&pQueryThreadCycleTime));
+        PatchApiSafe(img, "LoadLibraryA", AFUNPTR(Hook_LoadLibraryA), reinterpret_cast<AFUNPTR*>(&pLoadLibraryA));
+        PatchApiSafe(img, "LoadLibraryW", AFUNPTR(Hook_LoadLibraryW), reinterpret_cast<AFUNPTR*>(&pLoadLibraryW));
+        PatchApiSafe(img, "LoadLibraryExA", AFUNPTR(Hook_LoadLibraryExA), reinterpret_cast<AFUNPTR*>(&pLoadLibraryExA));
+        PatchApiSafe(img, "LoadLibraryExW", AFUNPTR(Hook_LoadLibraryExW), reinterpret_cast<AFUNPTR*>(&pLoadLibraryExW));
+    }
+
+    if (isKernel32)
+    {
+        PatchApiSafe(img, "K32GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
+            reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
+    }
+    else if (isPsapi)
+    {
+        PatchApiSafe(img, "GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
+            reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
+    }
+
+    if (isNtdll)
+    {
+        PatchApiSafe(img, "RtlQueryPerformanceCounter", AFUNPTR(Hook_RtlQueryPerformanceCounter),
+            reinterpret_cast<AFUNPTR*>(&pRtlQueryPerformanceCounter));
+    }
+
+    if (isWinmm)
+    {
+        PatchApiSafe(img, "timeGetTime", AFUNPTR(Hook_TimeGetTime),
+            reinterpret_cast<AFUNPTR*>(&pTimeGetTime));
+    }
+
+    const int64_t t1 = RawQpcNow();
+    if (t1 > t0)
+    {
+        AccumulateSkewTicks(t1 - t0);
+        ModuleCounters_Skew_OnImageLoadTicks(t1 - t0);
     }
 }
 
-VOID SkewMask_Init() {
+VOID SkewMask_Init()
+{
+    if (!g_clockInit)
+    {
+        PIN_InitLock(&g_clockLock);
+        g_delayDepthKey = PIN_CreateThreadDataKey(nullptr);
+        g_clockInit = true;
+    }
+
+    EnsureClockCalibration();
     IMG_AddInstrumentFunction(SkewMask_ImageLoad, 0);
+    TRACE_AddInstrumentFunction(SkewMask_OnTraceCompile, 0);
+
+    SyscallDispatcher_Register(
+        SYSCALL_NT_DELAY_EXECUTION, OnNtDelayExecutionEntry, OnNtDelayExecutionExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_PERFORMANCE_COUNTER, nullptr, OnNtQueryPerformanceCounterExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_SYSTEM_TIME, nullptr, OnNtQuerySystemTimeExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
 }

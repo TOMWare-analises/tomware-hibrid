@@ -5,36 +5,34 @@
 
 #include "pin.H"
 
-#include <set>
 #include <cctype>
-#include <map>
-#include <iostream>
+#include <cstdint>
+#include <cwctype>
+#include <deque>
 #include <fstream>
+#include <iostream>
+#include <map>
+#include <set>
 #include <sstream>
 #include <string>
-#include <deque>
-#include <cwctype> // Para fun��es de verifica��o de caracteres wide, como iswalnum
-#include <cstdint>
 
 #include "NtStructures.h"
 #include "Utils.h"
 #include "InstrumentationUtils.h"
 #include "regvalue_utils.h"
-
 #include "InstMemcmpMask.h"
-
-extern KNOB<bool> KnobDetailLevel; // Assume que KnobDetailLevel est� definido em params.h
 
 typedef void (*RTNFunction)(RTN, VOID*);
 
-struct CallContext {
+struct CallContext
+{
     ADDRINT rtnAddress;
     std::stringstream stringStream;
     VOID* functionArgs;
-    THREADID threadId; // Identificador da thread
+    THREADID threadId;
 
-    // Construtor para inicializar o contexto com IDs
-    CallContext(THREADID tid, ADDRINT rtnAddr, VOID* args) : threadId(tid), rtnAddress(rtnAddr), functionArgs(args) {}
+    CallContext(THREADID tid, ADDRINT rtnAddr, VOID* args)
+        : rtnAddress(rtnAddr), functionArgs(args), threadId(tid) {}
 };
 
 BOOL IsMainExecutable(ADDRINT address);

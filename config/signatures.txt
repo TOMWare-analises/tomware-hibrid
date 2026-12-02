@@ -1,7 +1,19 @@
-# Assinaturas adicionais para InstMemcmpMask (-dm).
-# Uma assinatura por linha. Linhas vazias e comentarios (#) sao ignorados.
-# As assinaturas padrao (PIN_, pin.exe, pinvm.dll, pinipc.dll) sao sempre carregadas.
+# Additional in-memory DBI signatures for InstMemcmpMask (-dm).
+# One signature per line. Blank lines and comments (#) are ignored.
+# Built-in defaults (PIN_, pin.exe, pinvm.dll, pinipc.dll, pincrt.dll, xed.dll,
+# pintool, TOMWare, Intel(R) Pin, Pin 3., CodeCache) are always loaded.
 
 pintool
 PIN_StartProgram
 PIN_VM
+PIN_APP
+PIN_CRT
+PIN_INJECTOR
+pin-3.28
+Intel Pin
+pinvm
+pinipc
+pincrt
+TOMWare.dll
+EmptyPinTool
+FidelityProbe

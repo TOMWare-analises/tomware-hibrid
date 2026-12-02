@@ -1,4 +1,6 @@
 .vs/
+*.aps
+*.vcxproj.user
 tomware.out*
 tmp/*
 pin.log
