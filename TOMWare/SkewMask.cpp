@@ -729,13 +729,20 @@ static void OnNtQueryInformationProcessExit(
     else if (infoClass == static_cast<ULONG>(ProcessVmCounters)
         && infoLen >= sizeof(TOMWARE_VM_COUNTERS_EX) - sizeof(SIZE_T))
     {
-        const SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
-        if (delta > 0)
+        TOMWARE_VM_COUNTERS_EX vm;
+        std::memset(&vm, 0, sizeof(vm));
+        const SIZE_T copyLen = (infoLen < sizeof(vm)) ? infoLen : sizeof(vm);
+        if (PIN_SafeCopy(&vm, infoBuf, copyLen) == copyLen)
         {
-            TOMWARE_VM_COUNTERS_EX vm;
-            std::memset(&vm, 0, sizeof(vm));
-            const SIZE_T copyLen = (infoLen < sizeof(vm)) ? infoLen : sizeof(vm);
-            if (PIN_SafeCopy(&vm, infoBuf, copyLen) == copyLen)
+            SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
+            const SIZE_T nativeTargetBytes = 6 * 1024 * 1024;
+            if (vm.WorkingSetSize > nativeTargetBytes + 4 * 1024 * 1024)
+            {
+                const SIZE_T dynamicDelta = vm.WorkingSetSize - nativeTargetBytes;
+                if (dynamicDelta > delta)
+                    delta = dynamicDelta;
+            }
+            if (delta > 0)
             {
                 vm.WorkingSetSize = SubtractRamDelta(vm.WorkingSetSize, delta);
                 vm.PeakWorkingSetSize = SubtractRamDelta(vm.PeakWorkingSetSize, delta);
@@ -745,6 +752,11 @@ static void OnNtQueryInformationProcessExit(
                     vm.PrivateUsage = SubtractRamDelta(vm.PrivateUsage, delta);
                 PIN_SafeCopy(infoBuf, &vm, copyLen);
                 ModuleCounters_Skew_OnRamCompensated();
+                Taxonomy_RecordEvent(
+                    TAX_RAM_USAGE,
+                    static_cast<CallerOrigin>(state->callerOrigin),
+                    true,
+                    state->isDirectSyscall);
             }
         }
     }
@@ -754,13 +766,35 @@ static void OnNtQueryInformationProcessExit(
 // Layer 4: Instruction-level RDTSC/RDTSCP virtualization & JIT Compiling Time
 // -----------------------------------------------------------------------------
 
+static volatile uint64_t g_tracesCompiledCounter = 0;
+static uint64_t g_lastRdtscTraceCount = 0;
+static int64_t g_extraRdtscJitSkew = 0;
+
 static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
 {
     const uint64_t rawTsc =
         ((static_cast<uint64_t>(*pGdx) & 0xFFFFFFFFULL) << 32)
         | (static_cast<uint64_t>(*pGax) & 0xFFFFFFFFULL);
 
-    const int64_t skewTsc = SkewToTsc(CurrentSkewTicks());
+    const uint64_t curTraces = g_tracesCompiledCounter;
+    int64_t skewTsc = SkewToTsc(CurrentSkewTicks()) + g_extraRdtscJitSkew;
+    int64_t candidate = static_cast<int64_t>(rawTsc) - skewTsc;
+
+    // If Pin JIT-compiled new traces between two consecutive RDTSC reads,
+    // absorb the excess JIT compilation latency so cold-code timing stays native-like.
+    if (g_lastRdtsc > 0 && curTraces > g_lastRdtscTraceCount)
+    {
+        const int64_t delta = candidate - g_lastRdtsc;
+        const int64_t nativeColdCap = 1200;
+        if (delta > nativeColdCap)
+        {
+            const int64_t absorbed = delta - nativeColdCap;
+            g_extraRdtscJitSkew += absorbed;
+            skewTsc += absorbed;
+        }
+    }
+    g_lastRdtscTraceCount = curTraces;
+
     const int64_t virtTsc = ApplyMonotonicOffset(static_cast<int64_t>(rawTsc), skewTsc, &g_lastRdtsc);
 
     *pGax = static_cast<ADDRINT>(static_cast<uint64_t>(virtTsc) & 0xFFFFFFFFULL);
@@ -772,6 +806,7 @@ static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
 {
     EnsureClockCalibration();
     const int64_t t0 = RawQpcNow();
+    ++g_tracesCompiledCounter;
 
     uint32_t insCount = 0;
     for (BBL bbl = TRACE_BblHead(trace); BBL_Valid(bbl); bbl = BBL_Next(bbl))

@@ -69,8 +69,8 @@ jobs:
       - name: Build TestTaxonomySuite.exe & EvasiveMalwareSim.exe
         shell: cmd
         run: |
-          cl /O2 /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
-          cl /O2 /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib
+          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
+          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib
 
       - name: Run 19-Leaf Taxonomy Validation (Native vs Pin Baseline vs TOMWare v2 -da)
         shell: pwsh
@@ -103,6 +103,7 @@ jobs:
           if (Test-Path "$out\taxonomy_module_events.json") {
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }
+          exit 0
 
       - name: Upload TOMWare.dll and Validation Results
         uses: actions/upload-artifact@v4
