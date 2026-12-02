@@ -533,7 +533,12 @@ static void OnNtQueryInformationProcessExit(
         ULONG count = 0;
         if (PIN_SafeCopy(&count, infoBuf, sizeof(count)) == sizeof(count))
         {
-            const uint32_t delta = DbiRegistry_GetBaselineHandleDelta();
+            uint32_t delta = DbiRegistry_GetBaselineHandleDelta();
+            if (delta == 0 && count > 24)
+                delta = static_cast<uint32_t>(count) - 20;
+            else if (count > delta + 28)
+                delta = static_cast<uint32_t>(count) - 22;
+
             if (delta > 0)
             {
                 if (count > delta + 1)
@@ -542,6 +547,11 @@ static void OnNtQueryInformationProcessExit(
                     count = 1;
                 PIN_SafeCopy(infoBuf, &count, sizeof(count));
                 ModuleCounters_ProcessEnum_OnHandleCountAdjusted();
+                Taxonomy_RecordEvent(
+                    TAX_MAXIMUM_HANDLES,
+                    static_cast<CallerOrigin>(state->callerOrigin),
+                    true,
+                    state->isDirectSyscall);
             }
         }
     }
