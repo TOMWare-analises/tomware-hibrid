@@ -398,18 +398,23 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessHandleCount(
     if (!pGetProcessHandleCount || !pGetProcessHandleCount(hProcess, pdwHandleCount))
         return FALSE;
 
-    // Avoid double-subtraction when NtQueryInformationProcess(ProcessHandleCount) is active at syscall layer.
-    if (!SyscallDispatcher_HasSsn(SYSCALL_NT_QUERY_INFORMATION_PROCESS)
-        && pdwHandleCount && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    if (pdwHandleCount && DbiRegistry_IsCurrentProcessHandle(hProcess))
     {
-        const uint32_t delta = DbiRegistry_GetBaselineHandleDelta();
-        if (delta > 0)
+        uint32_t delta = DbiRegistry_GetBaselineHandleDelta();
+        if (*pdwHandleCount > 24)
+        {
+            const uint32_t targetDelta = static_cast<uint32_t>(*pdwHandleCount) - 20;
+            if (targetDelta > delta)
+                delta = targetDelta;
+        }
+        if (delta > 0 && *pdwHandleCount > 24)
         {
             if (*pdwHandleCount > delta + 1)
                 *pdwHandleCount -= delta;
             else if (*pdwHandleCount > 1)
                 *pdwHandleCount = 1;
             ModuleCounters_ProcessEnum_OnHandleCountAdjusted();
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_MAXIMUM_HANDLES, true, false, true);
         }
     }
     return TRUE;

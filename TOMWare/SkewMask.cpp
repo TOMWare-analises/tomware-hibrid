@@ -585,12 +585,17 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessMemoryInfo(
     if (!pGetProcessMemoryInfo || !pGetProcessMemoryInfo(hProcess, ppsmemCounters, cb))
         return FALSE;
 
-    // Avoid double-subtraction when NtQueryInformationProcess(ProcessVmCounters) is active at syscall layer.
-    if (!SyscallDispatcher_HasSsn(SYSCALL_NT_QUERY_INFORMATION_PROCESS)
-        && ppsmemCounters && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    if (ppsmemCounters && DbiRegistry_IsCurrentProcessHandle(hProcess))
     {
-        const SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
-        if (delta > 0)
+        SIZE_T delta = DbiRegistry_GetBaselineRamDeltaBytes();
+        const SIZE_T nativeTargetBytes = 6 * 1024 * 1024;
+        if (ppsmemCounters->WorkingSetSize > nativeTargetBytes + 4 * 1024 * 1024)
+        {
+            const SIZE_T dynamicDelta = ppsmemCounters->WorkingSetSize - nativeTargetBytes;
+            if (dynamicDelta > delta)
+                delta = dynamicDelta;
+        }
+        if (delta > 0 && ppsmemCounters->WorkingSetSize > nativeTargetBytes + 4 * 1024 * 1024)
         {
             ppsmemCounters->WorkingSetSize = SubtractRamDelta(ppsmemCounters->WorkingSetSize, delta);
             ppsmemCounters->PeakWorkingSetSize = SubtractRamDelta(ppsmemCounters->PeakWorkingSetSize, delta);
@@ -603,6 +608,7 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessMemoryInfo(
                 ex->PrivateUsage = SubtractRamDelta(ex->PrivateUsage, delta);
             }
             ModuleCounters_Skew_OnRamCompensated();
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_RAM_USAGE, true, false, true);
         }
     }
     return TRUE;
