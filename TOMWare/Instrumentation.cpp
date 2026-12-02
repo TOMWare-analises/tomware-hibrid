@@ -185,8 +185,10 @@ EXCEPT_HANDLING_RESULT ExceptionHandler(
 
 static VOID InstOverheadGen(THREADID, CONTEXT*)
 {
+    volatile int sink = 0;
     for (int i = 0; i < 10000; ++i)
-        __nop();
+        sink += i;
+    (void)sink;
 }
 
 VOID SimulateOverhead(INS ins, VOID*)
