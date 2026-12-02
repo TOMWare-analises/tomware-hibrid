@@ -1,72 +1,114 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Arquivos de Origem">
+    <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
-    <Filter Include="Arquivos de Cabeçalho">
+    <Filter Include="Header Files">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Arquivos de Recurso">
+    <Filter Include="Resource Files">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Arquivos de Cabeçalho\Strategies">
+    <Filter Include="Header Files\Strategies">
       <UniqueIdentifier>{ed99f67c-209a-4e24-a553-ff3d36dce24f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Arquivos de Origem\Strategies">
+    <Filter Include="Source Files\Strategies">
       <UniqueIdentifier>{bda5f75d-e8e8-49f9-82e0-63372fca7bb2}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TOMWare.cpp">
-      <Filter>Arquivos de Origem</Filter>
+      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Utils.cpp">
-      <Filter>Arquivos de Origem</Filter>
+      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Instrumentation.cpp">
-      <Filter>Arquivos de Origem</Filter>
+      <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="InstrumentationUtils.cpp">
-      <Filter>Arquivos de Origem</Filter>
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="DbiArtifactRegistry.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CallerAttribution.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SyscallDispatcher.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ModuleCounters.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="TomwareLog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AntiDebugMask.cpp">
+      <Filter>Source Files\Strategies</Filter>
+    </ClCompile>
+    <ClCompile Include="ProcessEnumMask.cpp">
+      <Filter>Source Files\Strategies</Filter>
     </ClCompile>
     <ClCompile Include="SanitizePinEnvVars.cpp">
-      <Filter>Arquivos de Origem\Strategies</Filter>
+      <Filter>Source Files\Strategies</Filter>
     </ClCompile>
     <ClCompile Include="InstMemcmpMask.cpp">
-      <Filter>Arquivos de Origem\Strategies</Filter>
+      <Filter>Source Files\Strategies</Filter>
     </ClCompile>
     <ClCompile Include="SkewMask.cpp">
-      <Filter>Arquivos de Origem\Strategies</Filter>
+      <Filter>Source Files\Strategies</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="InstrumentationStrategy.h">
-      <Filter>Arquivos de Cabeçalho</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="NtStructures.h">
-      <Filter>Arquivos de Cabeçalho</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Utils.h">
-      <Filter>Arquivos de Cabeçalho</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Instrumentation.h">
-      <Filter>Arquivos de Cabeçalho</Filter>
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="InstrumentationUtils.h">
-      <Filter>Arquivos de Cabeçalho</Filter>
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="DbiArtifactRegistry.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="CallerAttribution.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="SyscallDispatcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ModuleCounters.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="TomwareLog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AntiDebugMask.h">
+      <Filter>Header Files\Strategies</Filter>
+    </ClInclude>
+    <ClInclude Include="ProcessEnumMask.h">
+      <Filter>Header Files\Strategies</Filter>
     </ClInclude>
     <ClInclude Include="SanitizePinEnvVars.h">
-      <Filter>Arquivos de Cabeçalho\Strategies</Filter>
+      <Filter>Header Files\Strategies</Filter>
     </ClInclude>
     <ClInclude Include="InstMemcmpMask.h">
-      <Filter>Arquivos de Cabeçalho\Strategies</Filter>
+      <Filter>Header Files\Strategies</Filter>
     </ClInclude>
     <ClInclude Include="SkewMask.h">
-      <Filter>Arquivos de Cabeçalho\Strategies</Filter>
+      <Filter>Header Files\Strategies</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

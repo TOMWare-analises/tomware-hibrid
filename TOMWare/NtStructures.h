@@ -353,8 +353,8 @@ typedef struct _PROCESS_BASIC_INFORMATION {
 } PROCESS_BASIC_INFORMATION;
 
 
-typedef double LONGLONG;
-typedef double ULONGLONG;
+typedef int64_t LONGLONG;
+typedef uint64_t ULONGLONG;
 typedef LONGLONG* PLONGLONG;
 typedef ULONGLONG* PULONGLONG;
 typedef LONGLONG USN;
@@ -899,6 +899,128 @@ typedef enum _THREADINFOCLASS {
     MaxThreadInfoClass,
 } THREADINFOCLASS;
 
-// END THREDS
+// END THREADS
+
+// Additional NT status codes and runtime syscall structures (TOMWare v2)
+#ifndef STATUS_INFO_LENGTH_MISMATCH
+#define STATUS_INFO_LENGTH_MISMATCH ((NTSTATUS)0xC0000004L)
+#endif
+#ifndef STATUS_INVALID_CID
+#define STATUS_INVALID_CID ((NTSTATUS)0xC000000BL)
+#endif
+#ifndef STATUS_INVALID_PARAMETER
+#define STATUS_INVALID_PARAMETER ((NTSTATUS)0xC000000DL)
+#endif
+#ifndef STATUS_OBJECT_NAME_NOT_FOUND
+#define STATUS_OBJECT_NAME_NOT_FOUND ((NTSTATUS)0xC0000034L)
+#endif
+#ifndef STATUS_INVALID_ADDRESS
+#define STATUS_INVALID_ADDRESS ((NTSTATUS)0xC0000141L)
+#endif
+#ifndef STATUS_PORT_NOT_SET
+#define STATUS_PORT_NOT_SET ((NTSTATUS)0xC0000353L)
+#endif
+
+typedef enum _TOMWARE_MEMORY_INFORMATION_CLASS {
+    TomwareMemoryBasicInformation = 0,
+    TomwareMemoryWorkingSetInformation = 1,
+    TomwareMemoryMappedFilenameInformation = 2,
+    TomwareMemoryRegionInformation = 3
+} TOMWARE_MEMORY_INFORMATION_CLASS;
+
+typedef struct _TOMWARE_CLIENT_ID {
+    HANDLE UniqueProcess;
+    HANDLE UniqueThread;
+} TOMWARE_CLIENT_ID, * PTOMWARE_CLIENT_ID;
+
+typedef struct _TOMWARE_KERNEL_USER_TIMES {
+    int64_t CreateTime;
+    int64_t ExitTime;
+    int64_t KernelTime;
+    int64_t UserTime;
+} TOMWARE_KERNEL_USER_TIMES, * PTOMWARE_KERNEL_USER_TIMES;
+
+typedef struct _TOMWARE_VM_COUNTERS_EX {
+    SIZE_T PeakVirtualSize;
+    SIZE_T VirtualSize;
+    ULONG PageFaultCount;
+    SIZE_T PeakWorkingSetSize;
+    SIZE_T WorkingSetSize;
+    SIZE_T QuotaPeakPagedPoolUsage;
+    SIZE_T QuotaPagedPoolUsage;
+    SIZE_T QuotaPeakNonPagedPoolUsage;
+    SIZE_T QuotaNonPagedPoolUsage;
+    SIZE_T PagefileUsage;
+    SIZE_T PeakPagefileUsage;
+    SIZE_T PrivateUsage;
+} TOMWARE_VM_COUNTERS_EX, * PTOMWARE_VM_COUNTERS_EX;
+
+typedef struct _TOMWARE_SYSTEM_KERNEL_DEBUGGER_INFORMATION {
+    BYTE KernelDebuggerEnabled;
+    BYTE KernelDebuggerNotPresent;
+} TOMWARE_SYSTEM_KERNEL_DEBUGGER_INFORMATION, * PTOMWARE_SYSTEM_KERNEL_DEBUGGER_INFORMATION;
+
+typedef struct _TOMWARE_SYSTEM_PROCESS_INFORMATION {
+    ULONG NextEntryOffset;
+    ULONG NumberOfThreads;
+    int64_t WorkingSetPrivateSize;
+    ULONG HardFaultCount;
+    ULONG NumberOfThreadsHighWatermark;
+    uint64_t CycleTime;
+    int64_t CreateTime;
+    int64_t UserTime;
+    int64_t KernelTime;
+    UNICODE_STRING ImageName;
+    LONG BasePriority;
+    HANDLE UniqueProcessId;
+    HANDLE InheritedFromUniqueProcessId;
+    ULONG HandleCount;
+    ULONG SessionId;
+    ULONG_PTR UniqueProcessKey;
+    SIZE_T PeakVirtualSize;
+    SIZE_T VirtualSize;
+    ULONG PageFaultCount;
+    SIZE_T PeakWorkingSetSize;
+    SIZE_T WorkingSetSize;
+    SIZE_T QuotaPeakPagedPoolUsage;
+    SIZE_T QuotaPagedPoolUsage;
+    SIZE_T QuotaPeakNonPagedPoolUsage;
+    SIZE_T QuotaNonPagedPoolUsage;
+    SIZE_T PagefileUsage;
+    SIZE_T PeakPagefileUsage;
+    SIZE_T PrivatePageCount;
+} TOMWARE_SYSTEM_PROCESS_INFORMATION, * PTOMWARE_SYSTEM_PROCESS_INFORMATION;
+
+typedef struct _TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO {
+    USHORT UniqueProcessId;
+    USHORT CreatorBackTraceIndex;
+    UCHAR ObjectTypeIndex;
+    UCHAR HandleAttributes;
+    USHORT HandleValue;
+    PVOID Object;
+    ULONG GrantedAccess;
+} TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO, * PTOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO;
+
+typedef struct _TOMWARE_SYSTEM_HANDLE_INFORMATION {
+    ULONG NumberOfHandles;
+    TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO Handles[1];
+} TOMWARE_SYSTEM_HANDLE_INFORMATION, * PTOMWARE_SYSTEM_HANDLE_INFORMATION;
+
+typedef struct _TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX {
+    PVOID Object;
+    ULONG_PTR UniqueProcessId;
+    ULONG_PTR HandleValue;
+    ULONG GrantedAccess;
+    USHORT CreatorBackTraceIndex;
+    USHORT ObjectTypeIndex;
+    ULONG HandleAttributes;
+    ULONG Reserved;
+} TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX, * PTOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX;
+
+typedef struct _TOMWARE_SYSTEM_HANDLE_INFORMATION_EX {
+    ULONG_PTR NumberOfHandles;
+    ULONG_PTR Reserved;
+    TOMWARE_SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX Handles[1];
+} TOMWARE_SYSTEM_HANDLE_INFORMATION_EX, * PTOMWARE_SYSTEM_HANDLE_INFORMATION_EX;
 
 #endif // NT_STRUCTURES_H

@@ -1,41 +1,39 @@
 /********************************************************************************
- *  InstMemcmpMask.cpp – countermeasure for in-memory signature scans *
+ *  InstMemcmpMask.cpp — TOMWare v2 Memory, Code-Cache & Pattern Countermeasure *
+ *  Taxonomy coverage:                                                          *
+ *    - Cache Signature        (Transparency-Structural — NtQueryVirtualMemory) *
+ *    - Code Patterns          (Transparency-Structural — memcmp/str/pattern)   *
+ *    - DBI Fingerprints       (Transparency-Structural — memory strings/paths) *
+ *    - System Library Hooks   (Transparency-Structural — zero-patch JIT)       *
+ *    - Memory Page Guard      (Transparency-Temporal   — PAGE_GUARD handling)  *
  ********************************************************************************/
 #include "InstMemcmpMask.h"
+#include "DbiArtifactRegistry.h"
+#include "SyscallDispatcher.h"
 #include "TomwareLog.h"
 #include "ModuleCounters.h"
+#include "utils.h"
 
 #include <cctype>
 #include <cstring>
+#include <cwctype>
 #include <fstream>
 #include <sstream>
+#include <string>
 #include <vector>
 
 struct MemcmpSignature
 {
     std::string ansi;
+    std::string ansiLower;
     std::wstring wide;
+    std::wstring wideLower;
     size_t len;
 };
 
 static std::vector<MemcmpSignature> g_signatures;
-
-#ifndef _MEMICMP_DEFINED
-#define _MEMICMP_DEFINED
-static int __cdecl LocalMemicmp(const void* a, const void* b, size_t n)
-{
-    const unsigned char* p1 = static_cast<const unsigned char*>(a);
-    const unsigned char* p2 = static_cast<const unsigned char*>(b);
-    for (size_t i = 0; i < n; ++i)
-    {
-        int c1 = std::tolower(p1[i]);
-        int c2 = std::tolower(p2[i]);
-        if (c1 != c2)
-            return c1 - c2;
-    }
-    return 0;
-}
-#endif
+static const size_t TOMWARE_MAX_SCAN_BYTES = 4096;
+static const size_t TOMWARE_MAX_SCAN_WCHARS = 2048;
 
 static std::wstring AnsiToWide(const std::string& text)
 {
@@ -58,15 +56,18 @@ static void AddSignature(const std::string& pattern)
     if (pattern.empty())
         return;
 
+    const std::string lower = DbiRegistry_ToLowerA(pattern.c_str());
     for (const auto& existing : g_signatures)
     {
-        if (existing.ansi == pattern)
+        if (existing.ansiLower == lower)
             return;
     }
 
     MemcmpSignature sig;
     sig.ansi = pattern;
+    sig.ansiLower = lower;
     sig.wide = AnsiToWide(pattern);
+    sig.wideLower = DbiRegistry_ToLowerW(sig.wide.c_str());
     sig.len = pattern.size();
     g_signatures.push_back(sig);
 }
@@ -78,38 +79,135 @@ static void LoadDefaultSignatures()
     AddSignature("pin.exe");
     AddSignature("pinvm.dll");
     AddSignature("pinipc.dll");
+    AddSignature("pincrt.dll");
+    AddSignature("xed.dll");
+    AddSignature("pintool");
+    AddSignature("TOMWare");
+    AddSignature("Intel(R) Pin");
+    AddSignature("Pin 3.");
+    AddSignature("CodeCache");
 }
 
-static bool ShouldMaskAnsiNeedle(const void* needle, size_t len, bool caseInsensitive)
+static bool BufferContainsAnsiSignature(const void* buf, size_t len, bool caseInsensitive)
 {
+    if (!buf || len == 0 || g_signatures.empty())
+        return false;
+
+    const size_t safeLen = (len > TOMWARE_MAX_SCAN_BYTES) ? TOMWARE_MAX_SCAN_BYTES : len;
+    char localBuf[TOMWARE_MAX_SCAN_BYTES];
+    const size_t copied = PIN_SafeCopy(localBuf, buf, safeLen);
+    if (copied == 0)
+        return false;
+
+    std::string haystack(localBuf, copied);
+    std::string haystackLower;
+    if (caseInsensitive)
+    {
+        haystackLower.resize(copied);
+        for (size_t i = 0; i < copied; ++i)
+            haystackLower[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(localBuf[i])));
+    }
+
     for (const auto& sig : g_signatures)
     {
-        if (len != sig.len)
+        if (sig.len == 0 || copied < sig.len)
             continue;
 
         if (caseInsensitive)
         {
-            if (LocalMemicmp(needle, sig.ansi.c_str(), len) == 0)
+            if (haystackLower.find(sig.ansiLower) != std::string::npos)
                 return true;
         }
-        else if (std::memcmp(needle, sig.ansi.c_str(), len) == 0)
+        else
         {
-            return true;
+            if (haystack.find(sig.ansi) != std::string::npos)
+                return true;
         }
     }
     return false;
 }
 
-static bool ShouldMaskWideNeedle(const wchar_t* needle, size_t len)
+static bool BufferContainsWideSignature(const wchar_t* buf, size_t wlen, bool caseInsensitive)
 {
+    if (!buf || wlen == 0 || g_signatures.empty())
+        return false;
+
+    const size_t safeWlen = (wlen > TOMWARE_MAX_SCAN_WCHARS) ? TOMWARE_MAX_SCAN_WCHARS : wlen;
+    wchar_t localBuf[TOMWARE_MAX_SCAN_WCHARS];
+    const size_t bytesCopied = PIN_SafeCopy(localBuf, buf, safeWlen * sizeof(wchar_t));
+    const size_t copied = bytesCopied / sizeof(wchar_t);
+    if (copied == 0)
+        return false;
+
+    std::wstring haystack(localBuf, copied);
+    std::wstring haystackLower;
+    if (caseInsensitive)
+    {
+        haystackLower.resize(copied);
+        for (size_t i = 0; i < copied; ++i)
+            haystackLower[i] = static_cast<wchar_t>(std::towlower(localBuf[i]));
+    }
+
     for (const auto& sig : g_signatures)
     {
-        if (len != sig.len || sig.wide.empty())
+        if (sig.wide.empty() || copied < sig.wide.size())
             continue;
-        if (std::wmemcmp(needle, sig.wide.c_str(), len) == 0)
-            return true;
+
+        if (caseInsensitive)
+        {
+            if (haystackLower.find(sig.wideLower) != std::wstring::npos)
+                return true;
+        }
+        else
+        {
+            if (haystack.find(sig.wide) != std::wstring::npos)
+                return true;
+        }
     }
     return false;
+}
+
+static size_t SafeStrnlenA(const char* s, size_t maxLen)
+{
+    if (!s || maxLen == 0)
+        return 0;
+    char tmp[TOMWARE_MAX_SCAN_BYTES];
+    const size_t cap = (maxLen > TOMWARE_MAX_SCAN_BYTES) ? TOMWARE_MAX_SCAN_BYTES : maxLen;
+    const size_t copied = PIN_SafeCopy(tmp, s, cap);
+    for (size_t i = 0; i < copied; ++i)
+    {
+        if (tmp[i] == '\0')
+            return i;
+    }
+    return copied;
+}
+
+static size_t SafeStrnlenW(const wchar_t* s, size_t maxLen)
+{
+    if (!s || maxLen == 0)
+        return 0;
+    wchar_t tmp[TOMWARE_MAX_SCAN_WCHARS];
+    const size_t cap = (maxLen > TOMWARE_MAX_SCAN_WCHARS) ? TOMWARE_MAX_SCAN_WCHARS : maxLen;
+    const size_t copied = PIN_SafeCopy(tmp, s, cap * sizeof(wchar_t)) / sizeof(wchar_t);
+    for (size_t i = 0; i < copied; ++i)
+    {
+        if (tmp[i] == L'\0')
+            return i;
+    }
+    return copied;
+}
+
+static bool ShouldMaskAnsiPair(const void* a, const void* b, size_t len, bool caseInsensitive)
+{
+    // Check BOTH operands so memcmp("pin.exe", buf, 7) and memcmp(buf, "pin.exe", 7) are both caught.
+    return BufferContainsAnsiSignature(b, len, caseInsensitive)
+        || BufferContainsAnsiSignature(a, len, caseInsensitive);
+}
+
+static bool ShouldMaskWidePair(const wchar_t* a, const wchar_t* b, size_t wlen, bool caseInsensitive)
+{
+    return BufferContainsWideSignature(b, wlen, caseInsensitive)
+        || BufferContainsWideSignature(a, wlen, caseInsensitive);
 }
 
 void InstMemcmpMask_LoadSignatures(const char* path)
@@ -122,7 +220,7 @@ void InstMemcmpMask_LoadSignatures(const char* path)
     std::ifstream input(path);
     if (!input.is_open())
     {
-        TomwareLogInfo("[InstMemcmpMask] Arquivo de assinaturas nao encontrado: " + std::string(path));
+        TomwareLogInfo("[InstMemcmpMask] Signature file not found: " + std::string(path));
         return;
     }
 
@@ -134,7 +232,10 @@ void InstMemcmpMask_LoadSignatures(const char* path)
         if (comment != std::string::npos)
             line.erase(comment);
 
-        line.erase(0, line.find_first_not_of(" \t\r\n"));
+        const size_t first = line.find_first_not_of(" \t\r\n");
+        if (first == std::string::npos)
+            continue;
+        line.erase(0, first);
         const size_t last = line.find_last_not_of(" \t\r\n");
         if (last == std::string::npos)
             continue;
@@ -146,16 +247,20 @@ void InstMemcmpMask_LoadSignatures(const char* path)
             ++added;
     }
 
-    TomwareLogInfo("[InstMemcmpMask] Assinaturas carregadas: "
-        + std::to_string(g_signatures.size()) + " (+" + std::to_string(added) + " de " + std::string(path) + ")");
+    TomwareLogInfo("[InstMemcmpMask] Signatures loaded: "
+        + std::to_string(g_signatures.size()) + " (+" + std::to_string(added) + " from " + std::string(path) + ")");
 }
+
+// -----------------------------------------------------------------------------
+// Layer 2: JIT-transparent memory & string comparison wrappers
+// -----------------------------------------------------------------------------
 
 #define WRAP(name) static auto name
 
 WRAP(wMemcmpA)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, n, false))
+    if (ShouldMaskAnsiPair(a, b, n, false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -169,7 +274,7 @@ WRAP(wMemcmpA)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
 WRAP(wMemcmpI)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, n, true))
+    if (ShouldMaskAnsiPair(a, b, n, true))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -180,13 +285,10 @@ WRAP(wMemcmpI)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
-/* _memicmp_l(buf1, buf2, count, locale) — four arguments. The 3-arg
-   wMemcmpI replacement left locale as 0xffffffffffffffff and faulted
-   on the pass-through after MASKED (MC3_DM/DA, exit 2). */
 WRAP(wMemcmpIL)(const void* a, const void* b, size_t n, void* locale, AFUNPTR orig)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, n, true))
+    if (ShouldMaskAnsiPair(a, b, n, true))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -201,11 +303,12 @@ WRAP(wMemcmpS)(const void* a, size_t as, const void* b, size_t bs,
     int* out, AFUNPTR orig)->errno_t
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, bs, false))
+    const size_t checkLen = (as < bs) ? as : bs;
+    if (ShouldMaskAnsiPair(a, b, checkLen, false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
-        if (out)
+        if (out && PIN_CheckWriteAccess(out))
             *out = 1;
         return 0;
     }
@@ -217,7 +320,7 @@ WRAP(wMemcmpS)(const void* a, size_t as, const void* b, size_t bs,
 WRAP(wWmemcmp)(const wchar_t* a, const wchar_t* b, size_t n, AFUNPTR orig)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskWideNeedle(b, n))
+    if (ShouldMaskWidePair(a, b, n, false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -232,11 +335,12 @@ WRAP(wWmemcmpS)(const wchar_t* a, size_t as, const wchar_t* b, size_t bs,
     int* out, AFUNPTR orig)->errno_t
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskWideNeedle(b, bs))
+    const size_t checkLen = (as < bs) ? as : bs;
+    if (ShouldMaskWidePair(a, b, checkLen, false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
-        if (out)
+        if (out && PIN_CheckWriteAccess(out))
             *out = 1;
         return 0;
     }
@@ -248,7 +352,7 @@ WRAP(wWmemcmpS)(const wchar_t* a, size_t as, const wchar_t* b, size_t bs,
 WRAP(wRtlCmpMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->SIZE_T
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, static_cast<size_t>(n), false))
+    if (ShouldMaskAnsiPair(a, b, static_cast<size_t>(n), false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -262,7 +366,7 @@ WRAP(wRtlCmpMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->SIZE_T
 WRAP(wRtlEqMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->WindowsAPI::BOOLEAN
 {
     ModuleCounters_Memcmp_OnIntercept();
-    if (ShouldMaskAnsiNeedle(b, static_cast<size_t>(n), false))
+    if (ShouldMaskAnsiPair(a, b, static_cast<size_t>(n), false))
     {
         ModuleCounters_Memcmp_OnSignatureMatched();
         ModuleCounters_Memcmp_OnModified();
@@ -273,20 +377,153 @@ WRAP(wRtlEqMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->WindowsAP
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
+WRAP(wStrstr)(const char* haystack, const char* needle, AFUNPTR orig)->const char*
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t nlen = SafeStrnlenA(needle, 256);
+    if (nlen > 0 && BufferContainsAnsiSignature(needle, nlen, true))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return nullptr;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = const char* (__cdecl*)(const char*, const char*);
+    return reinterpret_cast<fn>(orig)(haystack, needle);
+}
+
+WRAP(wWcsstr)(const wchar_t* haystack, const wchar_t* needle, AFUNPTR orig)->const wchar_t*
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t nlen = SafeStrnlenW(needle, 256);
+    if (nlen > 0 && BufferContainsWideSignature(needle, nlen, true))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return nullptr;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = const wchar_t* (__cdecl*)(const wchar_t*, const wchar_t*);
+    return reinterpret_cast<fn>(orig)(haystack, needle);
+}
+
+WRAP(wStrcmp)(const char* a, const char* b, AFUNPTR orig)->int
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t la = SafeStrnlenA(a, 256);
+    const size_t lb = SafeStrnlenA(b, 256);
+    if ((la > 0 && BufferContainsAnsiSignature(a, la, false))
+        || (lb > 0 && BufferContainsAnsiSignature(b, lb, false)))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return 1;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = int(__cdecl*)(const char*, const char*);
+    return reinterpret_cast<fn>(orig)(a, b);
+}
+
+WRAP(wStricmp)(const char* a, const char* b, AFUNPTR orig)->int
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t la = SafeStrnlenA(a, 256);
+    const size_t lb = SafeStrnlenA(b, 256);
+    if ((la > 0 && BufferContainsAnsiSignature(a, la, true))
+        || (lb > 0 && BufferContainsAnsiSignature(b, lb, true)))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return 1;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = int(__cdecl*)(const char*, const char*);
+    return reinterpret_cast<fn>(orig)(a, b);
+}
+
+WRAP(wWcscmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t la = SafeStrnlenW(a, 256);
+    const size_t lb = SafeStrnlenW(b, 256);
+    if ((la > 0 && BufferContainsWideSignature(a, la, false))
+        || (lb > 0 && BufferContainsWideSignature(b, lb, false)))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return 1;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = int(__cdecl*)(const wchar_t*, const wchar_t*);
+    return reinterpret_cast<fn>(orig)(a, b);
+}
+
+WRAP(wWcsicmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    const size_t la = SafeStrnlenW(a, 256);
+    const size_t lb = SafeStrnlenW(b, 256);
+    if ((la > 0 && BufferContainsWideSignature(a, la, true))
+        || (lb > 0 && BufferContainsWideSignature(b, lb, true)))
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return 1;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = int(__cdecl*)(const wchar_t*, const wchar_t*);
+    return reinterpret_cast<fn>(orig)(a, b);
+}
+
+WRAP(wRtlCompareUnicodeString)(PCUNICODE_STRING s1, PCUNICODE_STRING s2, WindowsAPI::BOOLEAN caseInsensitive, AFUNPTR orig)->LONG
+{
+    ModuleCounters_Memcmp_OnIntercept();
+    UNICODE_STRING u1, u2;
+    bool hit = false;
+    if (s1 && PIN_SafeCopy(&u1, s1, sizeof(u1)) == sizeof(u1) && u1.Buffer && u1.Length > 0)
+    {
+        if (BufferContainsWideSignature(u1.Buffer, u1.Length / sizeof(wchar_t), caseInsensitive != 0))
+            hit = true;
+    }
+    if (!hit && s2 && PIN_SafeCopy(&u2, s2, sizeof(u2)) == sizeof(u2) && u2.Buffer && u2.Length > 0)
+    {
+        if (BufferContainsWideSignature(u2.Buffer, u2.Length / sizeof(wchar_t), caseInsensitive != 0))
+            hit = true;
+    }
+    if (hit)
+    {
+        ModuleCounters_Memcmp_OnSignatureMatched();
+        ModuleCounters_Memcmp_OnModified();
+        return 1;
+    }
+    ModuleCounters_Memcmp_OnForwarded();
+    using fn = LONG(NTAPI*)(PCUNICODE_STRING, PCUNICODE_STRING, WindowsAPI::BOOLEAN);
+    return reinterpret_cast<fn>(orig)(s1, s2, caseInsensitive);
+}
+
 struct Hook { const char* name; AFUNPTR wrap; int argc; };
 static const Hook gTable[] = {
-    { "memcmp",            (AFUNPTR)wMemcmpA,   3 },
-    { "_memcmp",           (AFUNPTR)wMemcmpA,   3 },
-    { "__acrt_memcmp",     (AFUNPTR)wMemcmpA,   3 },
-    { "bcmp",              (AFUNPTR)wMemcmpA,   3 },
-    { "memicmp",           (AFUNPTR)wMemcmpI,   3 },
-    { "_memicmp",          (AFUNPTR)wMemcmpI,   3 },
-    { "_memicmp_l",        (AFUNPTR)wMemcmpIL,  4 },
-    { "memcmp_s",          (AFUNPTR)wMemcmpS,   5 },
-    { "wmemcmp",           (AFUNPTR)wWmemcmp,   3 },
-    { "wmemcmp_s",         (AFUNPTR)wWmemcmpS,  5 },
-    { "RtlCompareMemory",  (AFUNPTR)wRtlCmpMem, 3 },
-    { "RtlEqualMemory",    (AFUNPTR)wRtlEqMem,  3 },
+    { "memcmp",                  (AFUNPTR)wMemcmpA,                3 },
+    { "_memcmp",                 (AFUNPTR)wMemcmpA,                3 },
+    { "__acrt_memcmp",           (AFUNPTR)wMemcmpA,                3 },
+    { "bcmp",                    (AFUNPTR)wMemcmpA,                3 },
+    { "memicmp",                 (AFUNPTR)wMemcmpI,                3 },
+    { "_memicmp",                (AFUNPTR)wMemcmpI,                3 },
+    { "_memicmp_l",              (AFUNPTR)wMemcmpIL,               4 },
+    { "memcmp_s",                (AFUNPTR)wMemcmpS,                5 },
+    { "wmemcmp",                 (AFUNPTR)wWmemcmp,                3 },
+    { "wmemcmp_s",               (AFUNPTR)wWmemcmpS,               5 },
+    { "RtlCompareMemory",        (AFUNPTR)wRtlCmpMem,              3 },
+    { "RtlEqualMemory",          (AFUNPTR)wRtlEqMem,               3 },
+    { "strstr",                  (AFUNPTR)wStrstr,                 2 },
+    { "wcsstr",                  (AFUNPTR)wWcsstr,                 2 },
+    { "strcmp",                  (AFUNPTR)wStrcmp,                 2 },
+    { "_stricmp",                (AFUNPTR)wStricmp,                2 },
+    { "stricmp",                 (AFUNPTR)wStricmp,                2 },
+    { "wcscmp",                  (AFUNPTR)wWcscmp,                 2 },
+    { "_wcsicmp",                (AFUNPTR)wWcsicmp,                2 },
+    { "wcsicmp",                 (AFUNPTR)wWcsicmp,                2 },
+    { "RtlCompareUnicodeString", (AFUNPTR)wRtlCompareUnicodeString,3 },
     { nullptr, nullptr, 0 }
 };
 
@@ -302,7 +539,15 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
             continue;
 
         AFUNPTR orig = RTN_Funptr(rtn);
-        if (h->argc == 3)
+        if (h->argc == 2)
+        {
+            RTN_ReplaceSignature(rtn, h->wrap,
+                IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
+                IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
+                IARG_PTR, orig,
+                IARG_END);
+        }
+        else if (h->argc == 3)
         {
             RTN_ReplaceSignature(rtn, h->wrap,
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
@@ -334,4 +579,101 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
         }
         return;
     }
+}
+
+// -----------------------------------------------------------------------------
+// Layer 3: Syscall-level Memory Virtualization (Cache Signature & Page Guard)
+// -----------------------------------------------------------------------------
+
+static void OnNtQueryVirtualMemoryExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    const ADDRINT queryAddr = state->args[1];
+    const ULONG memInfoClass = static_cast<ULONG>(state->args[2]);
+    void* outBuf = reinterpret_cast<void*>(state->args[3]);
+    const SIZE_T outLen = static_cast<SIZE_T>(state->args[4]);
+
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc) || !outBuf)
+        return;
+
+    if (memInfoClass == static_cast<ULONG>(TomwareMemoryBasicInformation)
+        && outLen >= sizeof(WindowsAPI::MEMORY_BASIC_INFORMATION))
+    {
+        WindowsAPI::MEMORY_BASIC_INFORMATION mbi;
+        if (PIN_SafeCopy(&mbi, outBuf, sizeof(mbi)) != sizeof(mbi))
+            return;
+
+        const ADDRINT baseAddr = reinterpret_cast<ADDRINT>(mbi.BaseAddress);
+        const ADDRINT allocBase = reinterpret_cast<ADDRINT>(mbi.AllocationBase);
+
+        const bool isHiddenRegion = DbiRegistry_IsHiddenAddress(queryAddr)
+            || DbiRegistry_IsHiddenAddress(baseAddr)
+            || (allocBase != 0 && DbiRegistry_IsHiddenAddress(allocBase));
+
+        if (isHiddenRegion)
+        {
+            // Disguise Pin Code Cache & Pin/TOMWare DLL pages as unallocated free space.
+            mbi.AllocationBase = nullptr;
+            mbi.AllocationProtect = 0;
+            mbi.State = MEM_FREE;
+            mbi.Protect = PAGE_NOACCESS;
+            mbi.Type = 0;
+            PIN_SafeCopy(outBuf, &mbi, sizeof(mbi));
+            ModuleCounters_Mem_OnVirtualQueryMasked();
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_CACHE_SIGNATURE,
+                CallerAttribution_IsTargetOrigin(state->callerOrigin),
+                state->isDirectSyscall,
+                true);
+        }
+    }
+    else if (memInfoClass == static_cast<ULONG>(TomwareMemoryMappedFilenameInformation)
+        && outLen >= sizeof(UNICODE_STRING))
+    {
+        UNICODE_STRING us;
+        if (PIN_SafeCopy(&us, outBuf, sizeof(us)) == sizeof(us)
+            && us.Buffer && us.Length > 0 && us.Length < 1024)
+        {
+            const size_t chars = us.Length / sizeof(wchar_t);
+            std::wstring path(chars, L'\0');
+            if (PIN_SafeCopy(&path[0], us.Buffer, us.Length) == us.Length
+                && DbiRegistry_IsHiddenPathW(path.c_str()))
+            {
+                std::vector<uint8_t> zeros(outLen, 0);
+                PIN_SafeCopy(outBuf, &zeros[0], outLen);
+                state->overrideReturn = true;
+                state->forcedReturnValue = static_cast<ADDRINT>(STATUS_INVALID_ADDRESS);
+                ModuleCounters_Mem_OnVirtualQueryMasked();
+            }
+        }
+    }
+}
+
+static void OnNtProtectVirtualMemoryExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    const ULONG newProtect = static_cast<ULONG>(state->args[3]);
+    if (DbiRegistry_IsCurrentProcessHandle(hProc) && ((newProtect & PAGE_GUARD) != 0))
+    {
+        ModuleCounters_Mem_OnPageGuardPreserved();
+    }
+}
+
+void InstMemcmpMask_Init()
+{
+    // Record zero-patch JIT architectural guarantee for System Library Hooks telemetry.
+    ModuleCounters_Taxonomy_Record(TAX_SYSTEM_LIBRARY_HOOKS, true);
+
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_VIRTUAL_MEMORY, nullptr, OnNtQueryVirtualMemoryExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_PROTECT_VIRTUAL_MEMORY, nullptr, OnNtProtectVirtualMemoryExit);
 }

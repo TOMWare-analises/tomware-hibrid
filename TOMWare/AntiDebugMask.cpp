@@ -1,17 +1,68 @@
 #include "AntiDebugMask.h"
+#include "DbiArtifactRegistry.h"
+#include "SyscallDispatcher.h"
 #include "TomwareLog.h"
 #include "utils.h"
 #include "ModuleCounters.h"
 
+#include <cstring>
+#include <string>
+
 #if defined(TARGET_IA32E) || defined(_WIN64)
-#define TOMWARE_PEB_OFFSET_NTGLOBALFLAG 0xBC
+#define TOMWARE_PEB_OFFSET_PROCESSHEAP   0x30
+#define TOMWARE_PEB_OFFSET_NTGLOBALFLAG  0xBC
+#define TOMWARE_HEAP_OFFSET_FLAGS        0x70
+#define TOMWARE_HEAP_OFFSET_FORCEFLAGS   0x74
 #else
-#define TOMWARE_PEB_OFFSET_NTGLOBALFLAG 0x68
+#define TOMWARE_PEB_OFFSET_PROCESSHEAP   0x18
+#define TOMWARE_PEB_OFFSET_NTGLOBALFLAG  0x68
+#define TOMWARE_HEAP_OFFSET_FLAGS        0x40
+#define TOMWARE_HEAP_OFFSET_FORCEFLAGS   0x44
 #endif
+
+static WindowsAPI::BOOL(WINAPI* pIsDebuggerPresent)(void) = nullptr;
+static WindowsAPI::BOOL(WINAPI* pCheckRemoteDebuggerPresent)(WindowsAPI::HANDLE, WindowsAPI::PBOOL) = nullptr;
+static void(WINAPI* pOutputDebugStringA)(WindowsAPI::LPCSTR) = nullptr;
+static void(WINAPI* pOutputDebugStringW)(WindowsAPI::LPCWSTR) = nullptr;
+static WindowsAPI::DWORD(WINAPI* pTlsAlloc)(void) = nullptr;
 
 static PPEB TomwareCurrentPeb()
 {
     return reinterpret_cast<PPEB>(WindowsAPI::NtCurrentTeb()->ProcessEnvironmentBlock);
+}
+
+static void SanitizeProcessHeapFlags(PPEB peb)
+{
+    if (!peb)
+        return;
+
+    PUCHAR pebBytes = reinterpret_cast<PUCHAR>(peb);
+    void* processHeap = nullptr;
+    if (PIN_SafeCopy(&processHeap, pebBytes + TOMWARE_PEB_OFFSET_PROCESSHEAP, sizeof(processHeap)) != sizeof(processHeap))
+        return;
+    if (!processHeap)
+        return;
+
+    PUCHAR heapBytes = reinterpret_cast<PUCHAR>(processHeap);
+    PULONG pFlags = reinterpret_cast<PULONG>(heapBytes + TOMWARE_HEAP_OFFSET_FLAGS);
+    PULONG pForceFlags = reinterpret_cast<PULONG>(heapBytes + TOMWARE_HEAP_OFFSET_FORCEFLAGS);
+
+    // Clear debug heap bits:
+    //   HEAP_TAIL_CHECKING_ENABLED (0x20)
+    //   HEAP_FREE_CHECKING_ENABLED (0x40)
+    //   HEAP_VALIDATE_PARAMETERS_ENABLED (0x40000000)
+    const ULONG debugHeapMask = 0x40000060UL;
+    if (PIN_CheckWriteAccess(pFlags))
+    {
+        ULONG cur = *pFlags;
+        if ((cur & debugHeapMask) != 0)
+            *pFlags = (cur & ~debugHeapMask) | 0x2UL; // preserve HEAP_GROWABLE
+    }
+    if (PIN_CheckWriteAccess(pForceFlags))
+    {
+        if (*pForceFlags != 0)
+            *pForceFlags = 0;
+    }
 }
 
 static void SanitizePeb(PPEB peb)
@@ -40,6 +91,7 @@ static void SanitizePeb(PPEB peb)
         fault = true;
     }
 
+    SanitizeProcessHeapFlags(peb);
     ModuleCounters_AntiDebug_OnSanitize(bdBefore, bdAfter, ntgBefore, ntgAfter, fault);
 }
 
@@ -56,28 +108,281 @@ static void SimulateDebugPeb(PPEB peb)
         *ntGlobalFlag |= 0x70;
 }
 
+// -----------------------------------------------------------------------------
+// Layer 2: WinAPI hooks (JIT-transparent — no inline byte patching)
+// -----------------------------------------------------------------------------
+
+static WindowsAPI::BOOL WINAPI Hook_IsDebuggerPresent()
+{
+    ModuleCounters_AntiDebug_OnSyscallMasked();
+    return FALSE;
+}
+
+static WindowsAPI::BOOL WINAPI Hook_CheckRemoteDebuggerPresent(
+    WindowsAPI::HANDLE hProcess,
+    WindowsAPI::PBOOL pbDebuggerPresent)
+{
+    if (pbDebuggerPresent && DbiRegistry_IsCurrentProcessHandle(hProcess))
+    {
+        if (PIN_CheckWriteAccess(pbDebuggerPresent))
+            *pbDebuggerPresent = FALSE;
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        return TRUE;
+    }
+    return pCheckRemoteDebuggerPresent ? pCheckRemoteDebuggerPresent(hProcess, pbDebuggerPresent) : FALSE;
+}
+
+static void WINAPI Hook_OutputDebugStringA(WindowsAPI::LPCSTR lpOutputString)
+{
+    const WindowsAPI::DWORD savedErr = WindowsAPI::GetLastError();
+    if (pOutputDebugStringA)
+        pOutputDebugStringA(lpOutputString);
+    // Preserve last-error state to defeat OutputDebugString + GetLastError anti-debug checks.
+    WindowsAPI::SetLastError(savedErr);
+    ModuleCounters_AntiDebug_OnSyscallMasked();
+}
+
+static void WINAPI Hook_OutputDebugStringW(WindowsAPI::LPCWSTR lpOutputString)
+{
+    const WindowsAPI::DWORD savedErr = WindowsAPI::GetLastError();
+    if (pOutputDebugStringW)
+        pOutputDebugStringW(lpOutputString);
+    WindowsAPI::SetLastError(savedErr);
+    ModuleCounters_AntiDebug_OnSyscallMasked();
+}
+
+static WindowsAPI::DWORD WINAPI Hook_TlsAlloc()
+{
+    WindowsAPI::DWORD slot = pTlsAlloc ? pTlsAlloc() : TLS_OUT_OF_INDEXES;
+    ModuleCounters_Taxonomy_Record(TAX_THREAD_LOCAL_STORAGE, slot != TLS_OUT_OF_INDEXES);
+    return slot;
+}
+
+static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
+{
+    if (!save || *save != nullptr)
+        return;
+    RTN rtn = RTN_FindByName(img, name);
+    if (!RTN_Valid(rtn))
+        return;
+    *save = RTN_Replace(rtn, hook);
+}
+
+static VOID AntiDebugMask_ImageLoad(IMG img, VOID*)
+{
+    const std::string low = DbiRegistry_ToLowerA(IMG_Name(img).c_str());
+    const bool isKernelBase = (low.find("kernelbase.dll") != std::string::npos);
+    const bool isKernel32 = (low.find("kernel32.dll") != std::string::npos);
+    if (!isKernelBase && !isKernel32)
+        return;
+
+    PatchApiSafe(img, "IsDebuggerPresent", AFUNPTR(Hook_IsDebuggerPresent),
+        reinterpret_cast<AFUNPTR*>(&pIsDebuggerPresent));
+    PatchApiSafe(img, "CheckRemoteDebuggerPresent", AFUNPTR(Hook_CheckRemoteDebuggerPresent),
+        reinterpret_cast<AFUNPTR*>(&pCheckRemoteDebuggerPresent));
+    PatchApiSafe(img, "OutputDebugStringA", AFUNPTR(Hook_OutputDebugStringA),
+        reinterpret_cast<AFUNPTR*>(&pOutputDebugStringA));
+    PatchApiSafe(img, "OutputDebugStringW", AFUNPTR(Hook_OutputDebugStringW),
+        reinterpret_cast<AFUNPTR*>(&pOutputDebugStringW));
+    PatchApiSafe(img, "TlsAlloc", AFUNPTR(Hook_TlsAlloc),
+        reinterpret_cast<AFUNPTR*>(&pTlsAlloc));
+}
+
+// -----------------------------------------------------------------------------
+// Layer 3: Syscall-level interception (defeats direct syscalls / ntdll unhooking)
+// -----------------------------------------------------------------------------
+
+static void OnNtQueryInformationProcessExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    const ULONG infoClass = static_cast<ULONG>(state->args[1]);
+    void* infoBuf = reinterpret_cast<void*>(state->args[2]);
+    const ULONG infoLen = static_cast<ULONG>(state->args[3]);
+    ULONG* retLen = reinterpret_cast<ULONG*>(state->args[4]);
+
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc) || !infoBuf)
+        return;
+
+    const bool isTarget = CallerAttribution_IsTargetOrigin(state->callerOrigin);
+
+    if (infoClass == static_cast<ULONG>(ProcessDebugPort) && infoLen >= sizeof(ULONG_PTR))
+    {
+        ULONG_PTR zero = 0;
+        PIN_SafeCopy(infoBuf, &zero, sizeof(zero));
+        if (retLen && PIN_CheckWriteAccess(retLen))
+            *retLen = static_cast<ULONG>(sizeof(zero));
+        state->overrideReturn = true;
+        state->forcedReturnValue = static_cast<ADDRINT>(STATUS_SUCCESS);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, state->isDirectSyscall, true);
+    }
+    else if (infoClass == static_cast<ULONG>(ProcessDebugObjectHandle) && infoLen >= sizeof(HANDLE))
+    {
+        HANDLE zero = nullptr;
+        PIN_SafeCopy(infoBuf, &zero, sizeof(zero));
+        if (retLen && PIN_CheckWriteAccess(retLen))
+            *retLen = 0;
+        state->overrideReturn = true;
+        state->forcedReturnValue = static_cast<ADDRINT>(STATUS_PORT_NOT_SET);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, state->isDirectSyscall, true);
+    }
+    else if (infoClass == static_cast<ULONG>(ProcessDebugFlags) && infoLen >= sizeof(ULONG))
+    {
+        // ProcessDebugFlags == 1 means NoDebugInherit (process is NOT being debugged).
+        ULONG noDebug = 1;
+        PIN_SafeCopy(infoBuf, &noDebug, sizeof(noDebug));
+        if (retLen && PIN_CheckWriteAccess(retLen))
+            *retLen = static_cast<ULONG>(sizeof(noDebug));
+        state->overrideReturn = true;
+        state->forcedReturnValue = static_cast<ADDRINT>(STATUS_SUCCESS);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, state->isDirectSyscall, true);
+    }
+    (void)retVal;
+}
+
+static void OnNtSetInformationThreadEntry(
+    THREADID, CONTEXT* ctxt, SYSCALL_STANDARD std, SyscallCallState* state)
+{
+    const ULONG infoClass = static_cast<ULONG>(state->args[1]);
+    if (infoClass == static_cast<ULONG>(ThreadHideFromDebugger))
+    {
+        // Neutralize ThreadHideFromDebugger before kernel execution by passing an
+        // invalid handle, then spoof STATUS_SUCCESS on exit so the target believes
+        // the call succeeded while Pin retains full control.
+        state->userData[0] = 1;
+        PIN_SetSyscallArgument(ctxt, std, 0, static_cast<ADDRINT>(0));
+    }
+}
+
+static void OnNtSetInformationThreadExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT)
+{
+    if (state->userData[0] == 1)
+    {
+        state->overrideReturn = true;
+        state->forcedReturnValue = static_cast<ADDRINT>(STATUS_SUCCESS);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+    }
+}
+
+static void OnNtQuerySystemInformationExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    const ULONG infoClass = static_cast<ULONG>(state->args[0]);
+    void* buf = reinterpret_cast<void*>(state->args[1]);
+    const ULONG len = static_cast<ULONG>(state->args[2]);
+
+    if (infoClass == static_cast<ULONG>(SystemKernelDebuggerInformation)
+        && buf && len >= sizeof(TOMWARE_SYSTEM_KERNEL_DEBUGGER_INFORMATION))
+    {
+        TOMWARE_SYSTEM_KERNEL_DEBUGGER_INFORMATION kdInfo;
+        kdInfo.KernelDebuggerEnabled = 0;
+        kdInfo.KernelDebuggerNotPresent = 1;
+        PIN_SafeCopy(buf, &kdInfo, sizeof(kdInfo));
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+    }
+}
+
+static void OnNtGetContextThreadExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    WindowsAPI::PCONTEXT pCtx = reinterpret_cast<WindowsAPI::PCONTEXT>(state->args[1]);
+    if (!pCtx)
+        return;
+
+    WindowsAPI::CONTEXT localCtx;
+    if (PIN_SafeCopy(&localCtx, pCtx, sizeof(localCtx)) != sizeof(localCtx))
+        return;
+
+    if ((localCtx.ContextFlags & CONTEXT_DEBUG_REGISTERS) != 0)
+    {
+        localCtx.Dr0 = 0;
+        localCtx.Dr1 = 0;
+        localCtx.Dr2 = 0;
+        localCtx.Dr3 = 0;
+        localCtx.Dr6 = 0;
+        localCtx.Dr7 = 0;
+        PIN_SafeCopy(pCtx, &localCtx, sizeof(localCtx));
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Layer 4: Instruction-level trap interception (Unsupported Behaviors: INT 2D / ICEBP)
+// -----------------------------------------------------------------------------
+
+static VOID OnAntiDebugTrapHit()
+{
+    ModuleCounters_AntiDebug_OnTrapNeutralized();
+}
+
+static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
+{
+    const OPCODE op = INS_Opcode(ins);
+    if (op == XED_ICLASS_INT)
+    {
+        // INT 2D (0xCD 0x2D) is a classic anti-debug/anti-DBI trap.
+        if (INS_OperandCount(ins) > 0 && INS_OperandIsImmediate(ins, 0))
+        {
+            if (INS_OperandImmediate(ins, 0) == 0x2D)
+            {
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit), IARG_END);
+            }
+        }
+    }
+    else if (op == XED_ICLASS_INT1)
+    {
+        // ICEBP (0xF1) anti-debug / anti-DBI single-step trap.
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit), IARG_END);
+    }
+}
+
+// -----------------------------------------------------------------------------
+// Lifecycle callbacks
+// -----------------------------------------------------------------------------
+
 static VOID AntiDebugMask_ApplicationStart(VOID*)
 {
     SanitizePeb(TomwareCurrentPeb());
-    TomwareLogInfo("[AntiDebugMask] ApplicationStart: PEB sanitizado");
+    TomwareLogInfo("[AntiDebugMask] ApplicationStart: PEB and ProcessHeap debug flags sanitized.");
 }
 
 static VOID AntiDebugMask_SimulateDebug_ApplicationStart(VOID*)
 {
     SimulateDebugPeb(TomwareCurrentPeb());
-    TomwareLogInfo("[AntiDebugMask] ApplicationStart: indicadores de debug simulados no PEB");
+    TomwareLogInfo("[AntiDebugMask] ApplicationStart: simulated debug indicators set in PEB.");
 }
 
 VOID AntiDebugMask_OnMainExecutable()
 {
     SanitizePeb(TomwareCurrentPeb());
-    TomwareLogInfo("[AntiDebugMask] PEB do processo alvo sanitizado na carga");
+    TomwareLogInfo("[AntiDebugMask] Main executable PEB sanitized on load.");
 }
 
 VOID AntiDebugMask_Init()
 {
     ModuleCounters_AntiDebug_OnInit();
     PIN_AddApplicationStartFunction(AntiDebugMask_ApplicationStart, 0);
+    IMG_AddInstrumentFunction(AntiDebugMask_ImageLoad, 0);
+    INS_AddInstrumentFunction(AntiDebugMask_InstrumentInstruction, 0);
+
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_SET_INFORMATION_THREAD, OnNtSetInformationThreadEntry, OnNtSetInformationThreadExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_QUERY_SYSTEM_INFORMATION, nullptr, OnNtQuerySystemInformationExit);
+    SyscallDispatcher_Register(
+        SYSCALL_NT_GET_CONTEXT_THREAD, nullptr, OnNtGetContextThreadExit);
 }
 
 VOID AntiDebugMask_SimulateDebug_Init()

@@ -232,10 +232,13 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AntiDebugMask.cpp" />
+    <ClCompile Include="CallerAttribution.cpp" />
+    <ClCompile Include="DbiArtifactRegistry.cpp" />
     <ClCompile Include="ProcessEnumMask.cpp" />
     <ClCompile Include="SanitizePinEnvVars.cpp" />
     <ClCompile Include="InstMemcmpMask.cpp" />
     <ClCompile Include="SkewMask.cpp" />
+    <ClCompile Include="SyscallDispatcher.cpp" />
     <ClCompile Include="TomwareLog.cpp" />
     <ClCompile Include="TOMWare.cpp" />
     <ClCompile Include="Instrumentation.cpp" />
@@ -245,6 +248,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AntiDebugMask.h" />
+    <ClInclude Include="CallerAttribution.h" />
+    <ClInclude Include="DbiArtifactRegistry.h" />
     <ClInclude Include="ProcessEnumMask.h" />
     <ClInclude Include="SanitizePinEnvVars.h" />
     <ClInclude Include="InstMemcmpMask.h" />
@@ -253,6 +258,7 @@
     <ClInclude Include="InstrumentationUtils.h" />
     <ClInclude Include="NtStructures.h" />
     <ClInclude Include="SkewMask.h" />
+    <ClInclude Include="SyscallDispatcher.h" />
     <ClInclude Include="TomwareLog.h" />
     <ClInclude Include="Utils.h" />
     <ClInclude Include="ModuleCounters.h" />

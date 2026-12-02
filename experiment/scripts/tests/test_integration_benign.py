@@ -20,6 +20,7 @@ from experiment.scripts.planner.generate_plan import generate_plan, get_repo_roo
 from experiment.scripts.validators.validate_campaign import CampaignValidator
 
 
+@unittest.skipUnless(sys.platform == "win32", "Requires Windows PowerShell and Windows x64 binaries")
 class TestBenignIntegration(unittest.TestCase):
     def setUp(self):
         self.repo_root = get_repo_root()
