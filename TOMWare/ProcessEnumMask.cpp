@@ -547,11 +547,11 @@ static void OnNtQueryInformationProcessExit(
                     count = 1;
                 PIN_SafeCopy(infoBuf, &count, sizeof(count));
                 ModuleCounters_ProcessEnum_OnHandleCountAdjusted();
-                Taxonomy_RecordEvent(
+                ModuleCounters_Taxonomy_RecordWithOrigin(
                     TAX_MAXIMUM_HANDLES,
-                    static_cast<CallerOrigin>(state->callerOrigin),
-                    true,
-                    state->isDirectSyscall);
+                    CallerAttribution_IsTargetOrigin(static_cast<CallerOrigin>(state->callerOrigin)),
+                    state->isDirectSyscall,
+                    true);
             }
         }
     }
