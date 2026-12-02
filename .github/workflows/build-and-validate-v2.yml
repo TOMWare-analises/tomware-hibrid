@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           $sdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
-          $sdkVer = (Get-ChildItem -Path $sdkRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1).Name
+          $sdkVer = (Get-ChildItem -Path $sdkRoot -Directory | Where-Object { $_.Name -like "10.*" } | Sort-Object Name -Descending | Select-Object -First 1).Name
           if (-not $sdkVer) { throw "No Windows 10/11 SDK found in $sdkRoot" }
           $umPath = "C:/Program Files (x86)/Windows Kits/10/Include/$sdkVer/um"
           Write-Host "Detected Windows SDK um path: $umPath"
