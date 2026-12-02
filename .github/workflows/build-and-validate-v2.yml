@@ -17,22 +17,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Download and unpack Intel Pin 3.28 MSVC x64
+      - name: Restore Intel Pin 3.28 MSVC x64 from repo history (commit 13cf226)
         shell: pwsh
         run: |
-          $url = "https://software.intel.com/sites/landingpage/pintool/downloads/pin-3.28-98749-g6643ecee5-msvc-windows.zip"
-          $zip = "$env:TEMP\pin-3.28.zip"
-          Write-Host "Downloading Intel Pin 3.28..."
-          Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-          $extractDir = "$env:TEMP\pin-extract"
-          Expand-Archive -Path $zip -DestinationPath $extractDir -Force
-          $inner = Get-ChildItem -Path $extractDir -Directory | Select-Object -First 1
-          if (-not $inner) { throw "Unexpected Pin archive layout" }
-          New-Item -ItemType Directory -Force -Path ".\pin" | Out-Null
-          Copy-Item -Path (Join-Path $inner.FullName "*") -Destination ".\pin" -Recurse -Force
-          if (-not (Test-Path ".\pin\pin.exe")) { throw "pin.exe not found after unpack!" }
-          Write-Host "Pin unpacked OK: $(Resolve-Path .\pin\pin.exe)"
+          git checkout 13cf226 -- pin/
+          if (-not (Test-Path ".\pin\pin.exe")) { throw "pin.exe not found after restore!" }
+          Write-Host "Pin 3.28 restored OK: $(Resolve-Path .\pin\pin.exe)"
 
       - name: Align Windows SDK path & PlatformToolset for runner
         shell: pwsh
