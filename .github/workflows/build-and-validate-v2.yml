@@ -155,9 +155,9 @@ jobs:
           }
 
           Write-Host "`n================ [7] HYBRID 2-PHASE PIPELINE (Phase 1 Static -> Phase 2 Dynamic) ================" -ForegroundColor Magenta
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args --profile packer --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args --profile evade_time --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --force-modules -mo --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args --profile evade_debug --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --force-modules -ms --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile packer" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_time" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Overhead" --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_debug" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
 
           Write-Host "`n================ [8] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {

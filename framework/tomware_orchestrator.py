@@ -80,24 +80,37 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser(description="TOMWare v2 Hybrid 2-Phase Orchestrator")
     ap.add_argument("--sample", required=True, help="Path to target Windows x64 PE executable")
-    ap.add_argument("--sample-args", nargs="*", default=[], help="Arguments passed to the target executable")
+    ap.add_argument("--sample-args", default="", help="Space-separated arguments passed to the target executable")
     ap.add_argument("--pin", required=True, help="Path to pin.exe")
     ap.add_argument("--tomware-dll", required=True, help="Path to TOMWare.dll")
     ap.add_argument("--out-dir", default="hybrid_results", help="Output directory for JSON reports")
-    ap.add_argument("--force-modules", nargs="*", default=[], help="Override Phase 1 flags (e.g. -ms -mt -mo)")
+    ap.add_argument("--modules", default="", help="Optional comma-separated module override: Transp-Structural,Transp-Temporal,Overhead")
     ap.add_argument("--timeout", type=int, default=30, help="Per-run timeout in seconds")
     args = ap.parse_args()
+
+    sample_args = args.sample_args.split() if args.sample_args.strip() else []
+    mod_to_flag = {
+        "Transp-Structural": "-ms", "ms": "-ms", "-ms": "-ms",
+        "Transp-Temporal": "-mt", "mt": "-mt", "-mt": "-mt",
+        "Overhead": "-mo", "mo": "-mo", "-mo": "-mo",
+    }
+    forced_flags: List[str] = []
+    if args.modules.strip():
+        for tok in args.modules.split(","):
+            tok = tok.strip()
+            if tok in mod_to_flag and mod_to_flag[tok] not in forced_flags:
+                forced_flags.append(mod_to_flag[tok])
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     tag = Path(args.sample).stem
-    if args.sample_args:
-        tag += "_" + "_".join(a.lstrip("-") for a in args.sample_args if not a.startswith("--"))
+    if sample_args:
+        tag += "_" + "_".join(a.lstrip("-") for a in sample_args if not a.startswith("--"))
 
     print(f"================ [PHASE 1: STATIC TRIAGE] {args.sample} ================")
     data = read_sample_bytes(args.sample)
     triage = analyze_pe_bytes(data, os.path.basename(args.sample))
-    flags = args.force_modules if args.force_modules else triage["recommended_flags"]
+    flags = forced_flags if forced_flags else triage["recommended_flags"]
     if not flags:
         flags = ["-ms", "-mt", "-mo"]
 
@@ -112,7 +125,7 @@ def main() -> int:
     print(f"  Selected Phase 2 Flags: {' '.join(flags)}")
 
     print(f"\n================ [PHASE 2: DYNAMIC A/B INTERCEPTION] ================")
-    round1_cmd = [args.pin, "-t", args.tomware_dll, "-q", "--", args.sample, *args.sample_args]
+    round1_cmd = [args.pin, "-t", args.tomware_dll, "-q", "--", args.sample, *sample_args]
     print("  [Round 1] Pin ONLY (no modules)...")
     r1 = run_cmd(round1_cmd, timeout_sec=args.timeout)
     print(f"    ExitCode={r1['returncode']} | TimedOut={r1['timed_out']}")
@@ -122,7 +135,7 @@ def main() -> int:
     events_path = out_dir / f"{tag}_phase2_events.json"
     round2_cmd = [
         args.pin, "-t", args.tomware_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
-        "--", args.sample, *args.sample_args,
+        "--", args.sample, *sample_args,
     ]
     print(f"  [Round 2] Pin + TOMWare ({' '.join(flags)} -mc)...")
     r2 = run_cmd(round2_cmd, timeout_sec=args.timeout)
