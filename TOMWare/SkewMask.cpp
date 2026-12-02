@@ -752,11 +752,11 @@ static void OnNtQueryInformationProcessExit(
                     vm.PrivateUsage = SubtractRamDelta(vm.PrivateUsage, delta);
                 PIN_SafeCopy(infoBuf, &vm, copyLen);
                 ModuleCounters_Skew_OnRamCompensated();
-                Taxonomy_RecordEvent(
+                ModuleCounters_Taxonomy_RecordWithOrigin(
                     TAX_RAM_USAGE,
-                    static_cast<CallerOrigin>(state->callerOrigin),
-                    true,
-                    state->isDirectSyscall);
+                    CallerAttribution_IsTargetOrigin(static_cast<CallerOrigin>(state->callerOrigin)),
+                    state->isDirectSyscall,
+                    true);
             }
         }
     }
