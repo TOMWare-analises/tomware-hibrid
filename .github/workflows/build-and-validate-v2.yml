@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - phd-v2-framework
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
