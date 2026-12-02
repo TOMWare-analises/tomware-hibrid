@@ -96,6 +96,7 @@ jobs:
             @{ Name = "SkewMask (-do)";           Flag = "-do"; Profile = "evade_time"  },
             @{ Name = "DefendAll (-da) Packer";   Flag = "-da"; Profile = "packer"      },
             @{ Name = "DefendAll (-da) APT";      Flag = "-da"; Profile = "apt_loader"  },
+            @{ Name = "DefendAll (-da) VMP-Adv";  Flag = "-da"; Profile = "vmp_advanced"},
             @{ Name = "DefendAll (-da) Benign";   Flag = "-da"; Profile = "benign"      }
           )
           foreach ($item in $abMatrix) {
