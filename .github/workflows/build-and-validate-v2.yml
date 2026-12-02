@@ -87,15 +87,28 @@ jobs:
           Write-Host "`n================ [3] PIN + TOMWare v2 (-da -mc) ================" -ForegroundColor Green
           .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -mc -mcf "$out\taxonomy_module_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_tomware_da.json"
 
-          Write-Host "`n================ [4] EVASIVE MALWARE SIMULATOR ================" -ForegroundColor Magenta
-          foreach ($prof in @("benign", "packer", "apt_loader")) {
-            Write-Host "`n--- Profile: $prof (Pin Baseline) ---"
+          Write-Host "`n================ [4] ONE-BY-ONE COUNTERMEASURE A/B PROTOCOL ================" -ForegroundColor Magenta
+          $abMatrix = @(
+            @{ Name = "AntiDebugMask (-dd)";      Flag = "-dd"; Profile = "evade_debug" },
+            @{ Name = "SanitizePinEnvVars (-de)"; Flag = "-de"; Profile = "evade_env"   },
+            @{ Name = "ProcessEnumMask (-dp)";    Flag = "-dp"; Profile = "evade_proc"  },
+            @{ Name = "InstMemcmpMask (-dm)";     Flag = "-dm"; Profile = "evade_mem"   },
+            @{ Name = "SkewMask (-do)";           Flag = "-do"; Profile = "evade_time"  },
+            @{ Name = "DefendAll (-da) Packer";   Flag = "-da"; Profile = "packer"      },
+            @{ Name = "DefendAll (-da) APT";      Flag = "-da"; Profile = "apt_loader"  },
+            @{ Name = "DefendAll (-da) Benign";   Flag = "-da"; Profile = "benign"      }
+          )
+          foreach ($item in $abMatrix) {
+            $prof = $item.Profile
+            $flag = $item.Flag
+            Write-Host "`n>>> [$($item.Name)] | Sample: $prof" -ForegroundColor Yellow
+            Write-Host "  [Round 1] Pin ONLY (no countermeasure):"
             .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
-            Write-Host "--- Profile: $prof (TOMWare v2 -da -mc) ---"
-            .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -mc -mcf "$out\sim_${prof}_events.json" -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
-            if (Test-Path "$out\sim_${prof}_events.json") {
-              $ev = (Get-Content "$out\sim_${prof}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
-              Write-Host ("Evasion Verdict [$prof]: " + ($ev | ConvertTo-Json -Compress))
+            Write-Host "  [Round 2] Pin + TOMWare ($flag -mc):"
+            .\pin\pin.exe -t .\x64\Release\TOMWare.dll $flag -mc -mcf "$out\ab_${prof}_events.json" -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
+            if (Test-Path "$out\ab_${prof}_events.json") {
+              $ev = (Get-Content "$out\ab_${prof}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
+              Write-Host ("  Evasion Verdict [$prof / $flag]: " + ($ev | ConvertTo-Json -Compress))
             }
           }
 
