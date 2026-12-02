@@ -112,7 +112,48 @@ jobs:
             }
           }
 
-          Write-Host "`n================ [5] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
+          Write-Host "`n================ [5] ORIGINAL PAPER ORACLES A/B (Pin-only vs TOMWare v2) ================" -ForegroundColor Cyan
+          $origOracles = @(
+            @{ Name = "TestAntiDebug.exe (-dd)";       Exe = ".\experiment\apps\oracles\TestAntiDebug.exe";       Flag = "-dd" },
+            @{ Name = "TestGetEnvironments.exe (-de)"; Exe = ".\experiment\apps\oracles\TestGetEnvironments.exe"; Flag = "-de" },
+            @{ Name = "TestProcessEnum.exe (-dp)";     Exe = ".\experiment\apps\oracles\TestProcessEnum.exe";     Flag = "-dp" },
+            @{ Name = "TestMemoryScan.exe (-dm)";      Exe = ".\experiment\apps\oracles\TestMemoryScan.exe";      Flag = "-dm" },
+            @{ Name = "TestOverhead.exe (-do)";        Exe = ".\experiment\apps\oracles\TestOverhead.exe";        Flag = "-do" }
+          )
+          foreach ($o in $origOracles) {
+            if (Test-Path $o.Exe) {
+              Write-Host "`n>>> [$($o.Name)]" -ForegroundColor Yellow
+              Write-Host "  [Round 1] Pin ONLY:"
+              & .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- $o.Exe
+              Write-Host "  [Round 2] Pin + TOMWare ($($o.Flag) -mc):"
+              $tag = [System.IO.Path]::GetFileNameWithoutExtension($o.Exe)
+              & .\pin\pin.exe -t .\x64\Release\TOMWare.dll $o.Flag -mc -mcf "$out\orig_${tag}_events.json" -q -- $o.Exe
+              if (Test-Path "$out\orig_${tag}_events.json") {
+                $ev = (Get-Content "$out\orig_${tag}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
+                Write-Host ("  Evasion Verdict [$tag]: " + ($ev | ConvertTo-Json -Compress))
+              }
+            }
+          }
+
+          Write-Host "`n================ [6] REAL BENIGN BINARIES (samples/benign/*.exe — False Positive Check) ================" -ForegroundColor Cyan
+          $benignSamples = Get-ChildItem ".\samples\benign\*.exe" | Select-Object -First 5
+          foreach ($b in $benignSamples) {
+            $tag = $b.BaseName.Substring(0, 12)
+            Write-Host "`n>>> [Benign Real Binary] $tag..." -ForegroundColor Green
+            $p = Start-Process -FilePath ".\pin\pin.exe" -ArgumentList @("-t", ".\x64\Release\TOMWare.dll", "-da", "-mc", "-mcf", "$out\benign_${tag}_events.json", "-q", "--", $b.FullName) -PassThru -NoNewWindow
+            if (-not $p.WaitForExit(10000)) {
+              try { $p.Kill($true) } catch {}
+              Write-Host "  (terminated after 10s timeout)"
+            } else {
+              Write-Host "  ExitCode=$($p.ExitCode)"
+            }
+            if (Test-Path "$out\benign_${tag}_events.json") {
+              $ev = (Get-Content "$out\benign_${tag}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
+              Write-Host ("  Evasion Verdict [$tag]: " + ($ev | ConvertTo-Json -Compress))
+            }
+          }
+
+          Write-Host "`n================ [7] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }
