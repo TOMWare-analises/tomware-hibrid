@@ -19,7 +19,13 @@ static PIN_LOCK g_excLock;
 std::map<std::string, RTNFunction> strategyMap;
 
 KNOB<BOOL> KnobDefendAll(KNOB_MODE_WRITEONCE, "pintool", "da", "0",
-    "Enable all five countermeasures (-de -dm -do -dd -dp, excluding -go)");
+    "Enable all modules (Transp-Structural + Transp-Temporal + Overhead)");
+KNOB<BOOL> KnobModTranspStructural(KNOB_MODE_WRITEONCE, "pintool", "ms", "0",
+    "Module 1 — Transp-Structural (11 structural transparency leaves)");
+KNOB<BOOL> KnobModTranspTemporal(KNOB_MODE_WRITEONCE, "pintool", "mt", "0",
+    "Module 2 — Transp-Temporal (4 temporal transparency leaves)");
+KNOB<BOOL> KnobModOverhead(KNOB_MODE_WRITEONCE, "pintool", "mo", "0",
+    "Module 3 — Overhead (4 timing/compilation/CPU/loading overhead leaves)");
 KNOB<BOOL> KnobMemoryDefend(KNOB_MODE_WRITEONCE, "pintool", "dm", "0",
     "Enable InstMemcmpMask (memory/pattern scan & code-cache virtualization)");
 KNOB<BOOL> KnobEnvsDefend(KNOB_MODE_WRITEONCE, "pintool", "de", "0",
@@ -215,6 +221,29 @@ int InitInstrumentation()
         overheadDefend = true;
         debugDefend = true;
         processEnumDefend = true;
+    }
+    // Module 1 — Transp-Structural (-ms): 11 structural transparency leaves
+    if (KnobModTranspStructural)
+    {
+        debugDefend = true;
+        envsDefend = true;
+        processEnumDefend = true;
+        memoryDefend = true;
+    }
+    // Module 2 — Transp-Temporal (-mt): 4 temporal transparency leaves
+    // (Unsupported Behaviors, Maximum Handles, Memory Page Guard, RAM Usage)
+    if (KnobModTranspTemporal)
+    {
+        debugDefend = true;
+        processEnumDefend = true;
+        memoryDefend = true;
+        overheadDefend = true;
+    }
+    // Module 3 — Overhead (-mo): 4 overhead leaves
+    // (Compiling Time, CPU Time, Execution Time, Loading Time)
+    if (KnobModOverhead)
+    {
+        overheadDefend = true;
     }
     if (KnobMemoryDefend)      memoryDefend = true;
     if (KnobEnvsDefend)        envsDefend = true;
