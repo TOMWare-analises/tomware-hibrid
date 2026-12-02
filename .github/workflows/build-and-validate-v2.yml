@@ -1,0 +1,116 @@
+name: TOMWare v2 — Build & Taxonomy Validation (Windows x64)
+
+on:
+  push:
+    branches:
+      - phd-v2-framework
+  workflow_dispatch:
+
+jobs:
+  build-and-validate:
+    runs-on: windows-2022
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download and unpack Intel Pin 3.28 MSVC x64
+        shell: pwsh
+        run: |
+          $url = "https://software.intel.com/sites/landingpage/pintool/downloads/pin-3.28-98749-g6643ecee5-msvc-windows.zip"
+          $zip = "$env:TEMP\pin-3.28.zip"
+          Write-Host "Downloading Intel Pin 3.28..."
+          Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+          $extractDir = "$env:TEMP\pin-extract"
+          Expand-Archive -Path $zip -DestinationPath $extractDir -Force
+          $inner = Get-ChildItem -Path $extractDir -Directory | Select-Object -First 1
+          if (-not $inner) { throw "Unexpected Pin archive layout" }
+          New-Item -ItemType Directory -Force -Path ".\pin" | Out-Null
+          Copy-Item -Path (Join-Path $inner.FullName "*") -Destination ".\pin" -Recurse -Force
+          if (-not (Test-Path ".\pin\pin.exe")) { throw "pin.exe not found after unpack!" }
+          Write-Host "Pin unpacked OK: $(Resolve-Path .\pin\pin.exe)"
+
+      - name: Align Windows SDK path & PlatformToolset for runner
+        shell: pwsh
+        run: |
+          $sdkRoot = "C:\Program Files (x86)\Windows Kits\10\Include"
+          $sdkVer = (Get-ChildItem -Path $sdkRoot -Directory | Sort-Object Name -Descending | Select-Object -First 1).Name
+          if (-not $sdkVer) { throw "No Windows 10/11 SDK found in $sdkRoot" }
+          $umPath = "C:/Program Files (x86)/Windows Kits/10/Include/$sdkVer/um"
+          Write-Host "Detected Windows SDK um path: $umPath"
+
+          $projPath = ".\TOMWare\TOMWare.vcxproj"
+          $xml = Get-Content -Path $projPath -Raw
+          $xml = $xml -replace "_WINDOWS_H_PATH_=C:/Program Files \(x86\)/Windows Kits/10/Include/[^;]+/um", "_WINDOWS_H_PATH_=$umPath"
+
+          # Use v142 if installed; otherwise fall back to v143 on windows-2022 runner
+          $v142Exists = Test-Path "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\MSBuild\Microsoft\VC\v160"
+          if (-not $v142Exists) {
+            Write-Host "Toolset v142 not present on runner; using v143 for CI build."
+            $xml = $xml -replace "<PlatformToolset>v142</PlatformToolset>", "<PlatformToolset>v143</PlatformToolset>"
+          }
+          Set-Content -Path $projPath -Value $xml -Encoding UTF8
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build TOMWare.dll (Release | x64)
+        shell: pwsh
+        run: |
+          msbuild TOMWare\TOMWare.vcxproj /p:Configuration=Release /p:Platform=x64 /m /nologo /v:minimal
+          if (-not (Test-Path ".\x64\Release\TOMWare.dll")) {
+            throw "TOMWare.dll was not produced!"
+          }
+          Get-FileHash ".\x64\Release\TOMWare.dll" -Algorithm SHA256 | Format-List
+
+      - name: Build TestTaxonomySuite.exe & EvasiveMalwareSim.exe
+        shell: cmd
+        run: |
+          cl /O2 /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
+          cl /O2 /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib
+
+      - name: Run 19-Leaf Taxonomy Validation (Native vs Pin Baseline vs TOMWare v2 -da)
+        shell: pwsh
+        run: |
+          $out = ".\ci_results"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          Write-Host "================ [1] NATIVE ================" -ForegroundColor Cyan
+          .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_native.json"
+
+          Write-Host "`n================ [2] PIN BASELINE (modules OFF) ================" -ForegroundColor Yellow
+          .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_pin_baseline.json"
+
+          Write-Host "`n================ [3] PIN + TOMWare v2 (-da -mc) ================" -ForegroundColor Green
+          .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -mc -mcf "$out\taxonomy_module_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_tomware_da.json"
+
+          Write-Host "`n================ [4] EVASIVE MALWARE SIMULATOR ================" -ForegroundColor Magenta
+          foreach ($prof in @("benign", "packer", "apt_loader")) {
+            Write-Host "`n--- Profile: $prof (Pin Baseline) ---"
+            .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
+            Write-Host "--- Profile: $prof (TOMWare v2 -da -mc) ---"
+            .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -mc -mcf "$out\sim_${prof}_events.json" -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
+            if (Test-Path "$out\sim_${prof}_events.json") {
+              $ev = (Get-Content "$out\sim_${prof}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
+              Write-Host ("Evasion Verdict [$prof]: " + ($ev | ConvertTo-Json -Compress))
+            }
+          }
+
+          Write-Host "`n================ [5] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
+          if (Test-Path "$out\taxonomy_module_events.json") {
+            Get-Content "$out\taxonomy_module_events.json" -Raw
+          }
+
+      - name: Upload TOMWare.dll and Validation Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tomware-v2-win64-artifacts
+          path: |
+            x64/Release/TOMWare.dll
+            experiment/apps/oracles/TestTaxonomySuite.exe
+            experiment/apps/oracles/EvasiveMalwareSim.exe
+            ci_results/
