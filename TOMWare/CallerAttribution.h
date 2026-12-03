@@ -31,5 +31,7 @@ void CallerAttribution_OnImageLoad(IMG img);
 CallerOrigin CallerAttribution_ClassifyAddress(ADDRINT ip);
 bool CallerAttribution_IsTargetOrigin(CallerOrigin origin);
 CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt);
+CallerOrigin CallerAttribution_ClassifyWinApiCaller(void* returnAddr, void* addrOfReturnAddr);
+bool CallerAttribution_IsWinApiCallerTarget(void* returnAddr, void* addrOfReturnAddr);
 
 #endif // CALLER_ATTRIBUTION_H

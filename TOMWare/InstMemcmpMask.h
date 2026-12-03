@@ -12,6 +12,6 @@ public:
 };
 
 void InstMemcmpMask_LoadSignatures(const char* path);
-void InstMemcmpMask_Init();
+void InstMemcmpMask_Init(bool enableStructural = true, bool enableTemporal = true);
 
 #endif // INST_MEMCMP_MASK_H

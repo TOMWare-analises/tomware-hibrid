@@ -4,7 +4,7 @@
 
 #include "pin.H"
 
-VOID AntiDebugMask_Init();
+VOID AntiDebugMask_Init(bool enableStructural = true, bool enableTemporal = true);
 VOID AntiDebugMask_SimulateDebug_Init();
 VOID AntiDebugMask_OnMainExecutable();
 
