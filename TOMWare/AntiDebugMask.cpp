@@ -25,6 +25,7 @@ static WindowsAPI::BOOL(WINAPI* pCheckRemoteDebuggerPresent)(WindowsAPI::HANDLE,
 static void(WINAPI* pOutputDebugStringA)(WindowsAPI::LPCSTR) = nullptr;
 static void(WINAPI* pOutputDebugStringW)(WindowsAPI::LPCWSTR) = nullptr;
 static WindowsAPI::DWORD(WINAPI* pTlsAlloc)(void) = nullptr;
+static WindowsAPI::LPVOID(WINAPI* pTlsGetValue)(WindowsAPI::DWORD) = nullptr;
 
 static PPEB TomwareCurrentPeb()
 {
@@ -158,6 +159,17 @@ static WindowsAPI::DWORD WINAPI Hook_TlsAlloc()
     return slot;
 }
 
+static WindowsAPI::LPVOID WINAPI Hook_TlsGetValue(WindowsAPI::DWORD dwTlsIndex)
+{
+    WindowsAPI::LPVOID val = pTlsGetValue ? pTlsGetValue(dwTlsIndex) : nullptr;
+    if (val != nullptr && DbiRegistry_IsHiddenAddress(reinterpret_cast<ADDRINT>(val)))
+    {
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_THREAD_LOCAL_STORAGE, true, false, true);
+        return nullptr;
+    }
+    return val;
+}
+
 static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
 {
     if (!save || *save != nullptr)
@@ -186,6 +198,8 @@ static VOID AntiDebugMask_ImageLoad(IMG img, VOID*)
         reinterpret_cast<AFUNPTR*>(&pOutputDebugStringW));
     PatchApiSafe(img, "TlsAlloc", AFUNPTR(Hook_TlsAlloc),
         reinterpret_cast<AFUNPTR*>(&pTlsAlloc));
+    PatchApiSafe(img, "TlsGetValue", AFUNPTR(Hook_TlsGetValue),
+        reinterpret_cast<AFUNPTR*>(&pTlsGetValue));
 }
 
 // -----------------------------------------------------------------------------
