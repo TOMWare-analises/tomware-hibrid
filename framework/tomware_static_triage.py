@@ -93,6 +93,22 @@ MODULE_FLAGS = {
     "Overhead": "-mo",
 }
 
+MITRE_TA0005_MAP = {
+    "Transp-Structural": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)",
+    ],
+    "Transp-Temporal": [
+        "T1497.001 (System Checks — Handles / RAM)",
+        "T1622 (Debugger Evasion — PAGE_GUARD / SEH)",
+    ],
+    "Overhead": [
+        "T1497.003 (Time Based Evasion — RDTSC / QPC / Sleep / LoadLibrary)",
+    ],
+}
+
 PACKER_SECTION_HINTS = (".vmp", ".upx", "upx0", "upx1", ".themida", ".aspack", ".enigma")
 
 
@@ -132,9 +148,18 @@ def analyze_pe_bytes(data: bytes, sample_name: str) -> Dict[str, Any]:
         "is_packed_or_obfuscated": False,
         "sections": [],
         "modules": {
-            "Transp-Structural": {"recommended": False, "flag": "-ms", "indicators": {}},
-            "Transp-Temporal": {"recommended": False, "flag": "-mt", "indicators": {}},
-            "Overhead": {"recommended": False, "flag": "-mo", "indicators": {}},
+            "Transp-Structural": {
+                "recommended": False, "flag": "-ms",
+                "mitre_ta0005": MITRE_TA0005_MAP["Transp-Structural"], "indicators": {},
+            },
+            "Transp-Temporal": {
+                "recommended": False, "flag": "-mt",
+                "mitre_ta0005": MITRE_TA0005_MAP["Transp-Temporal"], "indicators": {},
+            },
+            "Overhead": {
+                "recommended": False, "flag": "-mo",
+                "mitre_ta0005": MITRE_TA0005_MAP["Overhead"], "indicators": {},
+            },
         },
         "recommended_flags": [],
     }
