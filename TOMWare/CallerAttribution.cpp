@@ -11,6 +11,7 @@ struct TrackedImageRange
     ADDRINT high;
     CallerOrigin origin;
     bool isNtdll;
+    bool isApiForwarder; // kernel32 / kernelbase / psapi / winmm forwarding wrappers
 };
 
 static PIN_LOCK g_attrLock;
@@ -33,6 +34,15 @@ void CallerAttribution_Init()
     g_attrInit = true;
 }
 
+static bool IsApiForwarderDll(const std::string& lowerPath)
+{
+    return lowerPath.find("\\kernel32.dll") != std::string::npos
+        || lowerPath.find("\\kernelbase.dll") != std::string::npos
+        || lowerPath.find("\\psapi.dll") != std::string::npos
+        || lowerPath.find("\\winmm.dll") != std::string::npos
+        || lowerPath.find("\\winmmbase.dll") != std::string::npos;
+}
+
 void CallerAttribution_OnImageLoad(IMG img)
 {
     if (!g_attrInit)
@@ -51,6 +61,7 @@ void CallerAttribution_OnImageLoad(IMG img)
     entry.low = low;
     entry.high = high;
     entry.isNtdll = (lowPath.find("\\ntdll.dll") != std::string::npos);
+    entry.isApiForwarder = IsApiForwarderDll(lowPath);
 
     if (DbiRegistry_IsHiddenPathA(lowPath.c_str()))
         entry.origin = ORIGIN_DBI_INTERNAL;
@@ -66,7 +77,7 @@ void CallerAttribution_OnImageLoad(IMG img)
     PIN_ReleaseLock(&g_attrLock);
 }
 
-static bool LookupAddress(ADDRINT ip, CallerOrigin* outOrigin, bool* outIsNtdll)
+static bool LookupAddressEx(ADDRINT ip, CallerOrigin* outOrigin, bool* outIsNtdll, bool* outIsForwarder)
 {
     if (ip == 0)
         return false;
@@ -75,6 +86,7 @@ static bool LookupAddress(ADDRINT ip, CallerOrigin* outOrigin, bool* outIsNtdll)
     {
         if (outOrigin) *outOrigin = ORIGIN_DBI_INTERNAL;
         if (outIsNtdll) *outIsNtdll = false;
+        if (outIsForwarder) *outIsForwarder = false;
         return true;
     }
 
@@ -85,12 +97,18 @@ static bool LookupAddress(ADDRINT ip, CallerOrigin* outOrigin, bool* outIsNtdll)
         {
             if (outOrigin) *outOrigin = g_imageRanges[i].origin;
             if (outIsNtdll) *outIsNtdll = g_imageRanges[i].isNtdll;
+            if (outIsForwarder) *outIsForwarder = g_imageRanges[i].isApiForwarder;
             PIN_ReleaseLock(&g_attrLock);
             return true;
         }
     }
     PIN_ReleaseLock(&g_attrLock);
     return false;
+}
+
+static bool LookupAddress(ADDRINT ip, CallerOrigin* outOrigin, bool* outIsNtdll)
+{
+    return LookupAddressEx(ip, outOrigin, outIsNtdll, nullptr);
 }
 
 CallerOrigin CallerAttribution_ClassifyAddress(ADDRINT ip)
@@ -174,4 +192,65 @@ CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt)
 
     info.origin = ORIGIN_SYSTEM_DLL;
     return info;
+}
+
+CallerOrigin CallerAttribution_ClassifyWinApiCaller(void* returnAddr, void* addrOfReturnAddr)
+{
+    const ADDRINT retIp = reinterpret_cast<ADDRINT>(returnAddr);
+    if (retIp < 0x10000)
+        return ORIGIN_UNKNOWN;
+
+    CallerOrigin origin = ORIGIN_UNKNOWN;
+    bool isNtdll = false;
+    bool isForwarder = false;
+    const bool known = LookupAddressEx(retIp, &origin, &isNtdll, &isForwarder);
+
+    if (!known)
+        return ORIGIN_DYNAMIC_CODE;
+
+    if (CallerAttribution_IsTargetOrigin(origin))
+        return origin;
+
+    if (origin == ORIGIN_DBI_INTERNAL)
+        return ORIGIN_DBI_INTERNAL;
+
+    // If the immediate caller is a thin WinAPI forwarding stub (e.g. kernel32 -> kernelbase
+    // or psapi -> kernel32), safely scan a small bounded window on the caller's stack to
+    // recover the true invoking module without attributing OS/CRT internals (ntdll/ucrtbase).
+    if (isForwarder && addrOfReturnAddr != nullptr)
+    {
+        ADDRINT stackSlots[12];
+        std::memset(stackSlots, 0, sizeof(stackSlots));
+        const size_t copied = PIN_SafeCopy(
+            stackSlots,
+            reinterpret_cast<const uint8_t*>(addrOfReturnAddr) + sizeof(ADDRINT),
+            sizeof(stackSlots));
+        const size_t slotCount = copied / sizeof(ADDRINT);
+
+        for (size_t i = 0; i < slotCount; ++i)
+        {
+            const ADDRINT cand = stackSlots[i];
+            if (cand < 0x10000)
+                continue;
+            CallerOrigin candOrigin = ORIGIN_UNKNOWN;
+            bool candForwarder = false;
+            if (LookupAddressEx(cand, &candOrigin, nullptr, &candForwarder))
+            {
+                if (CallerAttribution_IsTargetOrigin(candOrigin))
+                    return candOrigin;
+                // Stop if we hit a non-forwarder system DLL (e.g. ucrtbase/ntdll loader)
+                // so OS/CRT calls that traverse kernel32 -> kernelbase stay ORIGIN_SYSTEM_DLL.
+                if (candOrigin == ORIGIN_SYSTEM_DLL && !candForwarder)
+                    return ORIGIN_SYSTEM_DLL;
+            }
+        }
+    }
+
+    return ORIGIN_SYSTEM_DLL;
+}
+
+bool CallerAttribution_IsWinApiCallerTarget(void* returnAddr, void* addrOfReturnAddr)
+{
+    return CallerAttribution_IsTargetOrigin(
+        CallerAttribution_ClassifyWinApiCaller(returnAddr, addrOfReturnAddr));
 }

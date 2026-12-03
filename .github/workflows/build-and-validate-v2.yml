@@ -161,7 +161,17 @@ jobs:
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile temporal_stress" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Temporal" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile park2024_suite" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
 
-          Write-Host "`n================ [8] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
+          Write-Host "`n================ [8] STRICT MODULE ORTHOGONALITY MATRIX (-ms vs -mt vs -mo vs -da) ================" -ForegroundColor Cyan
+          foreach ($mode in @(
+            @{ Name = "Module 1: Transp-Structural (-ms)"; Flag = "-ms"; Tag = "ms" },
+            @{ Name = "Module 2: Transp-Temporal (-mt)";   Flag = "-mt"; Tag = "mt" },
+            @{ Name = "Module 3: Overhead (-mo)";          Flag = "-mo"; Tag = "mo" }
+          )) {
+            Write-Host "`n>>> [$($mode.Name)]" -ForegroundColor Yellow
+            .\pin\pin.exe -t .\x64\Release\TOMWare.dll $mode.Flag -mc -mcf "$out\ortho_$($mode.Tag)_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_tomware_$($mode.Tag).json"
+          }
+
+          Write-Host "`n================ [9] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }

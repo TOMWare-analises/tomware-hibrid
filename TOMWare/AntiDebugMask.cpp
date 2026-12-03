@@ -1,4 +1,5 @@
 #include "AntiDebugMask.h"
+#include "CallerAttribution.h"
 #include "DbiArtifactRegistry.h"
 #include "SyscallDispatcher.h"
 #include "TomwareLog.h"
@@ -6,7 +7,11 @@
 #include "ModuleCounters.h"
 
 #include <cstring>
+#include <intrin.h>
 #include <string>
+
+static bool g_adEnableStructural = false;
+static bool g_adEnableTemporal = false;
 
 #if defined(TARGET_IA32E) || defined(_WIN64)
 #define TOMWARE_PEB_OFFSET_PROCESSHEAP   0x30
@@ -115,7 +120,9 @@ static void SimulateDebugPeb(PPEB peb)
 
 static WindowsAPI::BOOL WINAPI Hook_IsDebuggerPresent()
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_AntiDebug_OnSyscallMasked();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, false, true);
     return FALSE;
 }
 
@@ -125,9 +132,11 @@ static WindowsAPI::BOOL WINAPI Hook_CheckRemoteDebuggerPresent(
 {
     if (pbDebuggerPresent && DbiRegistry_IsCurrentProcessHandle(hProcess))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         if (PIN_CheckWriteAccess(pbDebuggerPresent))
             *pbDebuggerPresent = FALSE;
         ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, false, true);
         return TRUE;
     }
     return pCheckRemoteDebuggerPresent ? pCheckRemoteDebuggerPresent(hProcess, pbDebuggerPresent) : FALSE;
@@ -135,21 +144,25 @@ static WindowsAPI::BOOL WINAPI Hook_CheckRemoteDebuggerPresent(
 
 static void WINAPI Hook_OutputDebugStringA(WindowsAPI::LPCSTR lpOutputString)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     const WindowsAPI::DWORD savedErr = WindowsAPI::GetLastError();
     if (pOutputDebugStringA)
         pOutputDebugStringA(lpOutputString);
     // Preserve last-error state to defeat OutputDebugString + GetLastError anti-debug checks.
     WindowsAPI::SetLastError(savedErr);
     ModuleCounters_AntiDebug_OnSyscallMasked();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, false, true);
 }
 
 static void WINAPI Hook_OutputDebugStringW(WindowsAPI::LPCWSTR lpOutputString)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     const WindowsAPI::DWORD savedErr = WindowsAPI::GetLastError();
     if (pOutputDebugStringW)
         pOutputDebugStringW(lpOutputString);
     WindowsAPI::SetLastError(savedErr);
     ModuleCounters_AntiDebug_OnSyscallMasked();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, false, true);
 }
 
 static WindowsAPI::DWORD WINAPI Hook_TlsAlloc()
@@ -164,7 +177,8 @@ static WindowsAPI::LPVOID WINAPI Hook_TlsGetValue(WindowsAPI::DWORD dwTlsIndex)
     WindowsAPI::LPVOID val = pTlsGetValue ? pTlsGetValue(dwTlsIndex) : nullptr;
     if (val != nullptr && DbiRegistry_IsHiddenAddress(reinterpret_cast<ADDRINT>(val)))
     {
-        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_THREAD_LOCAL_STORAGE, true, false, true);
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_THREAD_LOCAL_STORAGE, isTarget, false, true);
         return nullptr;
     }
     return val;
@@ -279,6 +293,11 @@ static void OnNtSetInformationThreadExit(
         state->overrideReturn = true;
         state->forcedReturnValue = static_cast<ADDRINT>(STATUS_SUCCESS);
         ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
@@ -300,6 +319,11 @@ static void OnNtQuerySystemInformationExit(
         kdInfo.KernelDebuggerNotPresent = 1;
         PIN_SafeCopy(buf, &kdInfo, sizeof(kdInfo));
         ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
@@ -327,6 +351,11 @@ static void OnNtGetContextThreadExit(
         localCtx.Dr7 = 0;
         PIN_SafeCopy(pCtx, &localCtx, sizeof(localCtx));
         ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
@@ -334,9 +363,12 @@ static void OnNtGetContextThreadExit(
 // Layer 4: Instruction-level trap interception (Unsupported Behaviors: INT 2D / ICEBP)
 // -----------------------------------------------------------------------------
 
-static VOID OnAntiDebugTrapHit()
+static VOID OnAntiDebugTrapHit(ADDRINT insAddr)
 {
+    const bool isTarget = CallerAttribution_IsTargetOrigin(
+        CallerAttribution_ClassifyAddress(insAddr));
     ModuleCounters_AntiDebug_OnTrapNeutralized();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_UNSUPPORTED_BEHAVIORS, isTarget, false, true);
 }
 
 static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
@@ -349,14 +381,16 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
         {
             if (INS_OperandImmediate(ins, 0) == 0x2D)
             {
-                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit), IARG_END);
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit),
+                    IARG_INST_PTR, IARG_END);
             }
         }
     }
     else if (op == XED_ICLASS_INT1)
     {
         // ICEBP (0xF1) anti-debug / anti-DBI single-step trap.
-        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit), IARG_END);
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit),
+            IARG_INST_PTR, IARG_END);
     }
 }
 
@@ -366,6 +400,8 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
 
 static VOID AntiDebugMask_ApplicationStart(VOID*)
 {
+    if (!g_adEnableStructural)
+        return;
     SanitizePeb(TomwareCurrentPeb());
     TomwareLogInfo("[AntiDebugMask] ApplicationStart: PEB and ProcessHeap debug flags sanitized.");
 }
@@ -378,25 +414,38 @@ static VOID AntiDebugMask_SimulateDebug_ApplicationStart(VOID*)
 
 VOID AntiDebugMask_OnMainExecutable()
 {
+    if (!g_adEnableStructural)
+        return;
     SanitizePeb(TomwareCurrentPeb());
     TomwareLogInfo("[AntiDebugMask] Main executable PEB sanitized on load.");
 }
 
-VOID AntiDebugMask_Init()
+VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
 {
-    ModuleCounters_AntiDebug_OnInit();
-    PIN_AddApplicationStartFunction(AntiDebugMask_ApplicationStart, 0);
-    IMG_AddInstrumentFunction(AntiDebugMask_ImageLoad, 0);
-    INS_AddInstrumentFunction(AntiDebugMask_InstrumentInstruction, 0);
+    g_adEnableStructural = enableStructural;
+    g_adEnableTemporal = enableTemporal;
 
-    SyscallDispatcher_Register(
-        SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_SET_INFORMATION_THREAD, OnNtSetInformationThreadEntry, OnNtSetInformationThreadExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_QUERY_SYSTEM_INFORMATION, nullptr, OnNtQuerySystemInformationExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_GET_CONTEXT_THREAD, nullptr, OnNtGetContextThreadExit);
+    ModuleCounters_AntiDebug_OnInit();
+
+    if (g_adEnableStructural)
+    {
+        PIN_AddApplicationStartFunction(AntiDebugMask_ApplicationStart, 0);
+        IMG_AddInstrumentFunction(AntiDebugMask_ImageLoad, 0);
+
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_SET_INFORMATION_THREAD, OnNtSetInformationThreadEntry, OnNtSetInformationThreadExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_SYSTEM_INFORMATION, nullptr, OnNtQuerySystemInformationExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_GET_CONTEXT_THREAD, nullptr, OnNtGetContextThreadExit);
+    }
+
+    if (g_adEnableTemporal)
+    {
+        INS_AddInstrumentFunction(AntiDebugMask_InstrumentInstruction, 0);
+    }
 }
 
 VOID AntiDebugMask_SimulateDebug_Init()

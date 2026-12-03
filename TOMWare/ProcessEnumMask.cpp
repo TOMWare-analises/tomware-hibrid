@@ -1,4 +1,5 @@
 #include "ProcessEnumMask.h"
+#include "CallerAttribution.h"
 #include "DbiArtifactRegistry.h"
 #include "SyscallDispatcher.h"
 #include "TomwareLog.h"
@@ -6,7 +7,11 @@
 #include "ModuleCounters.h"
 
 #include <cstring>
+#include <intrin.h>
 #include <string>
+
+static bool g_peEnableStructural = false;
+static bool g_peEnableTemporal = false;
 
 // -----------------------------------------------------------------------------
 // TOMWare v2 — ProcessEnumMask (-dp)
@@ -48,7 +53,7 @@ static WindowsAPI::HANDLE(WINAPI* pOpenMutexW)(WindowsAPI::DWORD, WindowsAPI::BO
 static WindowsAPI::HANDLE(WINAPI* pOpenFileMappingA)(WindowsAPI::DWORD, WindowsAPI::BOOL, WindowsAPI::LPCSTR) = nullptr;
 static WindowsAPI::HANDLE(WINAPI* pOpenFileMappingW)(WindowsAPI::DWORD, WindowsAPI::BOOL, WindowsAPI::LPCWSTR) = nullptr;
 
-static void SpoofParentPidInEntry(WindowsAPI::DWORD processId, WindowsAPI::DWORD& parentProcessId)
+static bool SpoofParentPidInEntry(WindowsAPI::DWORD processId, WindowsAPI::DWORD& parentProcessId)
 {
     const uint32_t pinPid = DbiRegistry_GetPinPid();
     const uint32_t spoofPid = DbiRegistry_GetSpoofParentPid();
@@ -57,7 +62,9 @@ static void SpoofParentPidInEntry(WindowsAPI::DWORD processId, WindowsAPI::DWORD
     {
         parentProcessId = spoofPid;
         ModuleCounters_ProcessEnum_OnParentSpoofed();
+        return true;
     }
+    return false;
 }
 
 // -----------------------------------------------------------------------------
@@ -68,6 +75,7 @@ static WindowsAPI::BOOL WINAPI Hook_Process32First(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPPROCESSENTRY32 entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pProcess32First || !pProcess32First(snapshot, entry))
         return FALSE;
@@ -80,9 +88,15 @@ static WindowsAPI::BOOL WINAPI Hook_Process32First(
         const bool hidden = DbiRegistry_IsHiddenProcessNameA(entry->szExeFile);
 #endif
         ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
-        if (!hidden)
+        if (hidden)
         {
-            SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+        }
+        else
+        {
+            if (SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID))
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PARENT_PROCESS, isTarget, false, true);
             return TRUE;
         }
         if (!pProcess32Next || !pProcess32Next(snapshot, entry))
@@ -94,6 +108,7 @@ static WindowsAPI::BOOL WINAPI Hook_Process32Next(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPPROCESSENTRY32 entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     while (pProcess32Next && pProcess32Next(snapshot, entry))
     {
@@ -103,9 +118,15 @@ static WindowsAPI::BOOL WINAPI Hook_Process32Next(
         const bool hidden = DbiRegistry_IsHiddenProcessNameA(entry->szExeFile);
 #endif
         ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
-        if (!hidden)
+        if (hidden)
         {
-            SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+        }
+        else
+        {
+            if (SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID))
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PARENT_PROCESS, isTarget, false, true);
             return TRUE;
         }
     }
@@ -116,6 +137,7 @@ static WindowsAPI::BOOL WINAPI Hook_Process32FirstW(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPPROCESSENTRY32W entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pProcess32FirstW || !pProcess32FirstW(snapshot, entry))
         return FALSE;
@@ -124,9 +146,15 @@ static WindowsAPI::BOOL WINAPI Hook_Process32FirstW(
     {
         const bool hidden = DbiRegistry_IsHiddenProcessNameW(entry->szExeFile);
         ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
-        if (!hidden)
+        if (hidden)
         {
-            SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+        }
+        else
+        {
+            if (SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID))
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PARENT_PROCESS, isTarget, false, true);
             return TRUE;
         }
         if (!pProcess32NextW || !pProcess32NextW(snapshot, entry))
@@ -138,14 +166,21 @@ static WindowsAPI::BOOL WINAPI Hook_Process32NextW(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPPROCESSENTRY32W entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     while (pProcess32NextW && pProcess32NextW(snapshot, entry))
     {
         const bool hidden = DbiRegistry_IsHiddenProcessNameW(entry->szExeFile);
         ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
-        if (!hidden)
+        if (hidden)
         {
-            SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+        }
+        else
+        {
+            if (SpoofParentPidInEntry(entry->th32ProcessID, entry->th32ParentProcessID))
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PARENT_PROCESS, isTarget, false, true);
             return TRUE;
         }
     }
@@ -156,6 +191,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32First(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPMODULEENTRY32 entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pModule32First || !pModule32First(snapshot, entry))
         return FALSE;
@@ -172,6 +208,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32First(
         ModuleCounters_ProcessEnum_OnModuleExamined(hidden);
         if (!hidden)
             return TRUE;
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
         if (!pModule32Next || !pModule32Next(snapshot, entry))
             return FALSE;
     }
@@ -181,6 +218,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32Next(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPMODULEENTRY32 entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     while (pModule32Next && pModule32Next(snapshot, entry))
     {
@@ -194,6 +232,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32Next(
         ModuleCounters_ProcessEnum_OnModuleExamined(hidden);
         if (!hidden)
             return TRUE;
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
     }
     return FALSE;
 }
@@ -202,6 +241,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32FirstW(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPMODULEENTRY32W entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pModule32FirstW || !pModule32FirstW(snapshot, entry))
         return FALSE;
@@ -213,6 +253,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32FirstW(
         ModuleCounters_ProcessEnum_OnModuleExamined(hidden);
         if (!hidden)
             return TRUE;
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
         if (!pModule32NextW || !pModule32NextW(snapshot, entry))
             return FALSE;
     }
@@ -222,6 +263,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32NextW(
     WindowsAPI::HANDLE snapshot,
     WindowsAPI::LPMODULEENTRY32W entry)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     while (pModule32NextW && pModule32NextW(snapshot, entry))
     {
@@ -230,6 +272,7 @@ static WindowsAPI::BOOL WINAPI Hook_Module32NextW(
         ModuleCounters_ProcessEnum_OnModuleExamined(hidden);
         if (!hidden)
             return TRUE;
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
     }
     return FALSE;
 }
@@ -242,7 +285,9 @@ static WindowsAPI::HMODULE WINAPI Hook_GetModuleHandleA(WindowsAPI::LPCSTR modul
 {
     if (moduleName && DbiRegistry_IsHiddenModuleNameA(moduleName))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnModuleExamined(true);
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
         TomwareLogInfo("[ProcessEnumMask] GetModuleHandleA hid: " + std::string(moduleName));
         WindowsAPI::SetLastError(ERROR_MOD_NOT_FOUND);
         return nullptr;
@@ -254,7 +299,9 @@ static WindowsAPI::HMODULE WINAPI Hook_GetModuleHandleW(WindowsAPI::LPCWSTR modu
 {
     if (moduleName && DbiRegistry_IsHiddenModuleNameW(moduleName))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnModuleExamined(true);
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
         TomwareLogInfoW(L"[ProcessEnumMask] GetModuleHandleW hid: " + std::wstring(moduleName));
         WindowsAPI::SetLastError(ERROR_MOD_NOT_FOUND);
         return nullptr;
@@ -277,9 +324,11 @@ static WindowsAPI::BOOL WINAPI Hook_GetModuleHandleExA(
 
         if (hidden)
         {
+            const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
             if (phModule && PIN_CheckWriteAccess(phModule))
                 *phModule = nullptr;
             ModuleCounters_ProcessEnum_OnModuleExamined(true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
             WindowsAPI::SetLastError(ERROR_MOD_NOT_FOUND);
             return FALSE;
         }
@@ -302,9 +351,11 @@ static WindowsAPI::BOOL WINAPI Hook_GetModuleHandleExW(
 
         if (hidden)
         {
+            const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
             if (phModule && PIN_CheckWriteAccess(phModule))
                 *phModule = nullptr;
             ModuleCounters_ProcessEnum_OnModuleExamined(true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
             WindowsAPI::SetLastError(ERROR_MOD_NOT_FOUND);
             return FALSE;
         }
@@ -317,6 +368,7 @@ static WindowsAPI::BOOL WINAPI Hook_EnumProcesses(
     WindowsAPI::DWORD cb,
     WindowsAPI::LPDWORD lpcbNeeded)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pEnumProcesses || !pEnumProcesses(lpidProcess, cb, lpcbNeeded))
         return FALSE;
@@ -332,6 +384,8 @@ static WindowsAPI::BOOL WINAPI Hook_EnumProcesses(
         if (lpidProcess[i] == pinPid)
         {
             ModuleCounters_ProcessEnum_OnProcessExamined(true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
             continue;
         }
         ModuleCounters_ProcessEnum_OnProcessExamined(false);
@@ -344,7 +398,8 @@ static WindowsAPI::BOOL WINAPI Hook_EnumProcesses(
 static void FilterModuleHandleArray(
     WindowsAPI::HMODULE* lphModule,
     WindowsAPI::DWORD cb,
-    WindowsAPI::LPDWORD lpcbNeeded)
+    WindowsAPI::LPDWORD lpcbNeeded,
+    bool isTarget)
 {
     if (!lphModule || !lpcbNeeded)
         return;
@@ -356,7 +411,9 @@ static void FilterModuleHandleArray(
         const ADDRINT modAddr = reinterpret_cast<ADDRINT>(lphModule[i]);
         const bool hidden = DbiRegistry_IsHiddenAddress(modAddr);
         ModuleCounters_ProcessEnum_OnModuleExamined(hidden);
-        if (!hidden)
+        if (hidden)
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+        else
             lphModule[writeIdx++] = lphModule[i];
     }
     *lpcbNeeded = writeIdx * sizeof(WindowsAPI::HMODULE);
@@ -368,11 +425,12 @@ static WindowsAPI::BOOL WINAPI Hook_EnumProcessModules(
     WindowsAPI::DWORD cb,
     WindowsAPI::LPDWORD lpcbNeeded)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pEnumProcessModules || !pEnumProcessModules(hProcess, lphModule, cb, lpcbNeeded))
         return FALSE;
     if (DbiRegistry_IsCurrentProcessHandle(hProcess))
-        FilterModuleHandleArray(lphModule, cb, lpcbNeeded);
+        FilterModuleHandleArray(lphModule, cb, lpcbNeeded, isTarget);
     return TRUE;
 }
 
@@ -383,11 +441,12 @@ static WindowsAPI::BOOL WINAPI Hook_EnumProcessModulesEx(
     WindowsAPI::LPDWORD lpcbNeeded,
     WindowsAPI::DWORD dwFilterFlag)
 {
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     ModuleCounters_ProcessEnum_OnCall();
     if (!pEnumProcessModulesEx || !pEnumProcessModulesEx(hProcess, lphModule, cb, lpcbNeeded, dwFilterFlag))
         return FALSE;
     if (DbiRegistry_IsCurrentProcessHandle(hProcess))
-        FilterModuleHandleArray(lphModule, cb, lpcbNeeded);
+        FilterModuleHandleArray(lphModule, cb, lpcbNeeded, isTarget);
     return TRUE;
 }
 
@@ -409,12 +468,13 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessHandleCount(
         }
         if (delta > 0 && *pdwHandleCount > 24)
         {
+            const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
             if (*pdwHandleCount > delta + 1)
                 *pdwHandleCount -= delta;
             else if (*pdwHandleCount > 1)
                 *pdwHandleCount = 1;
             ModuleCounters_ProcessEnum_OnHandleCountAdjusted();
-            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_MAXIMUM_HANDLES, true, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_MAXIMUM_HANDLES, isTarget, false, true);
         }
     }
     return TRUE;
@@ -425,7 +485,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenEventA(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameA(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -437,7 +499,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenEventW(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameW(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -449,7 +513,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenMutexA(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameA(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -461,7 +527,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenMutexW(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameW(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -473,7 +541,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenFileMappingA(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameA(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -485,7 +555,9 @@ static WindowsAPI::HANDLE WINAPI Hook_OpenFileMappingW(
 {
     if (name && DbiRegistry_IsHiddenIpcObjectNameW(name))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EVENT_HANDLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -510,7 +582,8 @@ static void OnNtQueryInformationProcessExit(
     if (!DbiRegistry_IsCurrentProcessHandle(hProc) || !infoBuf)
         return;
 
-    if (infoClass == static_cast<ULONG>(ProcessBasicInformation)
+    if (g_peEnableStructural
+        && infoClass == static_cast<ULONG>(ProcessBasicInformation)
         && infoLen >= sizeof(PROCESS_BASIC_INFORMATION))
     {
         PROCESS_BASIC_INFORMATION pbi;
@@ -532,7 +605,8 @@ static void OnNtQueryInformationProcessExit(
             }
         }
     }
-    else if (infoClass == static_cast<ULONG>(ProcessHandleCount)
+    else if (g_peEnableTemporal
+        && infoClass == static_cast<ULONG>(ProcessHandleCount)
         && infoLen >= sizeof(ULONG))
     {
         ULONG count = 0;
@@ -582,7 +656,7 @@ static bool IsSystemProcessEntryHidden(const TOMWARE_SYSTEM_PROCESS_INFORMATION*
     return false;
 }
 
-static void FilterSystemProcessInformation(void* buf, ULONG len)
+static void FilterSystemProcessInformation(void* buf, ULONG len, bool isTarget, bool isDirectSyscall)
 {
     if (!buf || len < sizeof(TOMWARE_SYSTEM_PROCESS_INFORMATION))
         return;
@@ -602,11 +676,14 @@ static void FilterSystemProcessInformation(void* buf, ULONG len)
             reinterpret_cast<TOMWARE_SYSTEM_PROCESS_INFORMATION*>(base + offset);
 
         const ULONG nextOff = cur->NextEntryOffset;
-        const bool hidden = IsSystemProcessEntryHidden(cur);
-        ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
+        const bool hidden = g_peEnableStructural && IsSystemProcessEntryHidden(cur);
+        if (g_peEnableStructural)
+            ModuleCounters_ProcessEnum_OnProcessExamined(hidden);
 
         if (hidden)
         {
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, isDirectSyscall, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, isDirectSyscall, true);
             if (prev)
             {
                 if (nextOff == 0)
@@ -626,21 +703,26 @@ static void FilterSystemProcessInformation(void* buf, ULONG len)
             const uint32_t pid = static_cast<uint32_t>(reinterpret_cast<ULONG_PTR>(cur->UniqueProcessId));
             if (pid == curPid)
             {
-                const uint32_t parentPid = static_cast<uint32_t>(
-                    reinterpret_cast<ULONG_PTR>(cur->InheritedFromUniqueProcessId));
-                if (pinPid != 0 && spoofPid != 0 && parentPid == pinPid)
+                if (g_peEnableStructural)
                 {
-                    cur->InheritedFromUniqueProcessId =
-                        reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(spoofPid));
-                    ModuleCounters_ProcessEnum_OnParentSpoofed();
+                    const uint32_t parentPid = static_cast<uint32_t>(
+                        reinterpret_cast<ULONG_PTR>(cur->InheritedFromUniqueProcessId));
+                    if (pinPid != 0 && spoofPid != 0 && parentPid == pinPid)
+                    {
+                        cur->InheritedFromUniqueProcessId =
+                            reinterpret_cast<HANDLE>(static_cast<ULONG_PTR>(spoofPid));
+                        ModuleCounters_ProcessEnum_OnParentSpoofed();
+                        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PARENT_PROCESS, isTarget, isDirectSyscall, true);
+                    }
                 }
-                if (handleDelta > 0)
+                if (g_peEnableTemporal && handleDelta > 0)
                 {
                     if (cur->HandleCount > handleDelta + 1)
                         cur->HandleCount -= handleDelta;
                     else if (cur->HandleCount > 1)
                         cur->HandleCount = 1;
                     ModuleCounters_ProcessEnum_OnHandleCountAdjusted();
+                    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_MAXIMUM_HANDLES, isTarget, isDirectSyscall, true);
                 }
             }
             prev = cur;
@@ -652,7 +734,7 @@ static void FilterSystemProcessInformation(void* buf, ULONG len)
     }
 }
 
-static void FilterSystemHandleInformation(void* buf, ULONG len, bool extended)
+static void FilterSystemHandleInformation(void* buf, ULONG len, bool extended, bool isTarget, bool isDirectSyscall)
 {
     const uint32_t pinPid = DbiRegistry_GetPinPid();
     if (pinPid == 0 || !buf)
@@ -671,6 +753,7 @@ static void FilterSystemHandleInformation(void* buf, ULONG len, bool extended)
             if (info->Handles[i].UniqueProcessId == static_cast<USHORT>(pinPid))
             {
                 ModuleCounters_ProcessEnum_OnHandleFiltered();
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, isDirectSyscall, true);
                 continue;
             }
             if (writeIdx != i)
@@ -693,6 +776,7 @@ static void FilterSystemHandleInformation(void* buf, ULONG len, bool extended)
             if (static_cast<uint32_t>(info->Handles[i].UniqueProcessId) == pinPid)
             {
                 ModuleCounters_ProcessEnum_OnHandleFiltered();
+                ModuleCounters_Taxonomy_RecordWithOrigin(TAX_PROCESS_HANDLES, isTarget, isDirectSyscall, true);
                 continue;
             }
             if (writeIdx != i)
@@ -712,20 +796,21 @@ static void OnNtQuerySystemInformationExit(
     const ULONG infoClass = static_cast<ULONG>(state->args[0]);
     void* buf = reinterpret_cast<void*>(state->args[1]);
     const ULONG len = static_cast<ULONG>(state->args[2]);
+    const bool isTarget = CallerAttribution_IsTargetOrigin(state->callerOrigin);
 
     if (infoClass == static_cast<ULONG>(SystemProcessInformation)
         || infoClass == static_cast<ULONG>(SystemExtendedProcessInformation)
         || infoClass == static_cast<ULONG>(SystemFullProcessInformation))
     {
-        FilterSystemProcessInformation(buf, len);
+        FilterSystemProcessInformation(buf, len, isTarget, state->isDirectSyscall);
     }
-    else if (infoClass == static_cast<ULONG>(SystemHandleInformation))
+    else if (g_peEnableStructural && infoClass == static_cast<ULONG>(SystemHandleInformation))
     {
-        FilterSystemHandleInformation(buf, len, false);
+        FilterSystemHandleInformation(buf, len, false, isTarget, state->isDirectSyscall);
     }
-    else if (infoClass == static_cast<ULONG>(SystemExtendedHandleInformation))
+    else if (g_peEnableStructural && infoClass == static_cast<ULONG>(SystemExtendedHandleInformation))
     {
-        FilterSystemHandleInformation(buf, len, true);
+        FilterSystemHandleInformation(buf, len, true, isTarget, state->isDirectSyscall);
     }
 }
 
@@ -764,6 +849,11 @@ static void OnNtOpenProcessExit(
         state->overrideReturn = true;
         state->forcedReturnValue = static_cast<ADDRINT>(STATUS_INVALID_CID);
         ModuleCounters_ProcessEnum_OnHandleFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_PROCESS_HANDLES,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
@@ -807,6 +897,11 @@ static void OnNtOpenIpcObjectExit(
         state->overrideReturn = true;
         state->forcedReturnValue = static_cast<ADDRINT>(STATUS_OBJECT_NAME_NOT_FOUND);
         ModuleCounters_ProcessEnum_OnEventFiltered();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_EVENT_HANDLES,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
@@ -834,7 +929,7 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
     if (!isKernel32 && !isKernelBase && !isPsapi)
         return;
 
-    if (isKernel32)
+    if (g_peEnableStructural && isKernel32)
     {
         PatchApiSafe(img, "Process32First", AFUNPTR(Hook_Process32First),
             reinterpret_cast<AFUNPTR*>(&pProcess32First));
@@ -862,31 +957,38 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
 
     if (isKernelBase || isKernel32)
     {
-        PatchApiSafe(img, "GetModuleHandleA", AFUNPTR(Hook_GetModuleHandleA),
-            reinterpret_cast<AFUNPTR*>(&pGetModuleHandleA));
-        PatchApiSafe(img, "GetModuleHandleW", AFUNPTR(Hook_GetModuleHandleW),
-            reinterpret_cast<AFUNPTR*>(&pGetModuleHandleW));
-        PatchApiSafe(img, "GetModuleHandleExA", AFUNPTR(Hook_GetModuleHandleExA),
-            reinterpret_cast<AFUNPTR*>(&pGetModuleHandleExA));
-        PatchApiSafe(img, "GetModuleHandleExW", AFUNPTR(Hook_GetModuleHandleExW),
-            reinterpret_cast<AFUNPTR*>(&pGetModuleHandleExW));
-        PatchApiSafe(img, "GetProcessHandleCount", AFUNPTR(Hook_GetProcessHandleCount),
-            reinterpret_cast<AFUNPTR*>(&pGetProcessHandleCount));
-        PatchApiSafe(img, "OpenEventA", AFUNPTR(Hook_OpenEventA),
-            reinterpret_cast<AFUNPTR*>(&pOpenEventA));
-        PatchApiSafe(img, "OpenEventW", AFUNPTR(Hook_OpenEventW),
-            reinterpret_cast<AFUNPTR*>(&pOpenEventW));
-        PatchApiSafe(img, "OpenMutexA", AFUNPTR(Hook_OpenMutexA),
-            reinterpret_cast<AFUNPTR*>(&pOpenMutexA));
-        PatchApiSafe(img, "OpenMutexW", AFUNPTR(Hook_OpenMutexW),
-            reinterpret_cast<AFUNPTR*>(&pOpenMutexW));
-        PatchApiSafe(img, "OpenFileMappingA", AFUNPTR(Hook_OpenFileMappingA),
-            reinterpret_cast<AFUNPTR*>(&pOpenFileMappingA));
-        PatchApiSafe(img, "OpenFileMappingW", AFUNPTR(Hook_OpenFileMappingW),
-            reinterpret_cast<AFUNPTR*>(&pOpenFileMappingW));
+        if (g_peEnableStructural)
+        {
+            PatchApiSafe(img, "GetModuleHandleA", AFUNPTR(Hook_GetModuleHandleA),
+                reinterpret_cast<AFUNPTR*>(&pGetModuleHandleA));
+            PatchApiSafe(img, "GetModuleHandleW", AFUNPTR(Hook_GetModuleHandleW),
+                reinterpret_cast<AFUNPTR*>(&pGetModuleHandleW));
+            PatchApiSafe(img, "GetModuleHandleExA", AFUNPTR(Hook_GetModuleHandleExA),
+                reinterpret_cast<AFUNPTR*>(&pGetModuleHandleExA));
+            PatchApiSafe(img, "GetModuleHandleExW", AFUNPTR(Hook_GetModuleHandleExW),
+                reinterpret_cast<AFUNPTR*>(&pGetModuleHandleExW));
+            PatchApiSafe(img, "OpenEventA", AFUNPTR(Hook_OpenEventA),
+                reinterpret_cast<AFUNPTR*>(&pOpenEventA));
+            PatchApiSafe(img, "OpenEventW", AFUNPTR(Hook_OpenEventW),
+                reinterpret_cast<AFUNPTR*>(&pOpenEventW));
+            PatchApiSafe(img, "OpenMutexA", AFUNPTR(Hook_OpenMutexA),
+                reinterpret_cast<AFUNPTR*>(&pOpenMutexA));
+            PatchApiSafe(img, "OpenMutexW", AFUNPTR(Hook_OpenMutexW),
+                reinterpret_cast<AFUNPTR*>(&pOpenMutexW));
+            PatchApiSafe(img, "OpenFileMappingA", AFUNPTR(Hook_OpenFileMappingA),
+                reinterpret_cast<AFUNPTR*>(&pOpenFileMappingA));
+            PatchApiSafe(img, "OpenFileMappingW", AFUNPTR(Hook_OpenFileMappingW),
+                reinterpret_cast<AFUNPTR*>(&pOpenFileMappingW));
+        }
+
+        if (g_peEnableTemporal)
+        {
+            PatchApiSafe(img, "GetProcessHandleCount", AFUNPTR(Hook_GetProcessHandleCount),
+                reinterpret_cast<AFUNPTR*>(&pGetProcessHandleCount));
+        }
     }
 
-    if (isPsapi)
+    if (g_peEnableStructural && isPsapi)
     {
         PatchApiSafe(img, "EnumProcesses", AFUNPTR(Hook_EnumProcesses),
             reinterpret_cast<AFUNPTR*>(&pEnumProcesses));
@@ -897,20 +999,30 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
     }
 }
 
-VOID ProcessEnumMask_Init()
+VOID ProcessEnumMask_Init(bool enableStructural, bool enableTemporal)
 {
+    g_peEnableStructural = enableStructural;
+    g_peEnableTemporal = enableTemporal;
+
+    if (!g_peEnableStructural && !g_peEnableTemporal)
+        return;
+
     IMG_AddInstrumentFunction(ProcessEnumMask_ImageLoad, 0);
 
     SyscallDispatcher_Register(
         SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
     SyscallDispatcher_Register(
         SYSCALL_NT_QUERY_SYSTEM_INFORMATION, nullptr, OnNtQuerySystemInformationExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_OPEN_PROCESS, OnNtOpenProcessEntry, OnNtOpenProcessExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_OPEN_EVENT, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_OPEN_MUTANT, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_OPEN_SECTION, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
+
+    if (g_peEnableStructural)
+    {
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_PROCESS, OnNtOpenProcessEntry, OnNtOpenProcessExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_EVENT, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_MUTANT, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_SECTION, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
+    }
 }

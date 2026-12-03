@@ -8,6 +8,7 @@
  *    - Ram Usage        (Transparency-Temporal — VmCounters/ProcessMemoryInfo) *
  ********************************************************************************/
 #include "SkewMask.h"
+#include "CallerAttribution.h"
 #include "DbiArtifactRegistry.h"
 #include "SyscallDispatcher.h"
 #include "TomwareLog.h"
@@ -18,6 +19,9 @@
 #include <cstring>
 #include <intrin.h>
 #include <string>
+
+static bool g_skEnableOverhead = false;
+static bool g_skEnableTemporal = false;
 
 // -----------------------------------------------------------------------------
 // Global Virtual Clock state (64-bit thread-safe & strictly monotonic)
@@ -510,9 +514,11 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessTimes(
     if (!SyscallDispatcher_HasSsn(SYSCALL_NT_QUERY_INFORMATION_PROCESS)
         && DbiRegistry_IsCurrentProcessHandle(hProcess))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         const int64_t sub100ns = SkewTo100ns(CurrentSkewTicks());
         ScaleCpuFileTime(lpUserTime, sub100ns);
         ModuleCounters_Skew_OnCpuTimeCompensated();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_CPU_TIME, isTarget, false, true);
     }
     return TRUE;
 }
@@ -527,9 +533,11 @@ static WindowsAPI::BOOL WINAPI Hook_GetThreadTimes(
     if (!pGetThreadTimes || !pGetThreadTimes(hThread, lpCreationTime, lpExitTime, lpKernelTime, lpUserTime))
         return FALSE;
 
+    const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
     const int64_t sub100ns = SkewTo100ns(CurrentSkewTicks());
     ScaleCpuFileTime(lpUserTime, sub100ns);
     ModuleCounters_Skew_OnCpuTimeCompensated();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_CPU_TIME, isTarget, false, true);
     return TRUE;
 }
 
@@ -540,12 +548,14 @@ static WindowsAPI::BOOL WINAPI Hook_QueryProcessCycleTime(WindowsAPI::HANDLE hPr
 
     if (cycleTime && DbiRegistry_IsCurrentProcessHandle(hProcess))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         const uint64_t sub = static_cast<uint64_t>(SkewToTsc(CurrentSkewTicks()));
         if (*cycleTime > sub + 100000ULL)
             *cycleTime -= sub;
         else
             *cycleTime /= 4;
         ModuleCounters_Skew_OnCpuTimeCompensated();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_CPU_TIME, isTarget, false, true);
     }
     return TRUE;
 }
@@ -557,12 +567,14 @@ static WindowsAPI::BOOL WINAPI Hook_QueryThreadCycleTime(WindowsAPI::HANDLE hThr
 
     if (cycleTime)
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         const uint64_t sub = static_cast<uint64_t>(SkewToTsc(CurrentSkewTicks()));
         if (*cycleTime > sub + 100000ULL)
             *cycleTime -= sub;
         else
             *cycleTime /= 4;
         ModuleCounters_Skew_OnCpuTimeCompensated();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_CPU_TIME, isTarget, false, true);
     }
     return TRUE;
 }
@@ -597,6 +609,7 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessMemoryInfo(
         }
         if (delta > 0 && ppsmemCounters->WorkingSetSize > nativeTargetBytes + 4 * 1024 * 1024)
         {
+            const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
             ppsmemCounters->WorkingSetSize = SubtractRamDelta(ppsmemCounters->WorkingSetSize, delta);
             ppsmemCounters->PeakWorkingSetSize = SubtractRamDelta(ppsmemCounters->PeakWorkingSetSize, delta);
             ppsmemCounters->PagefileUsage = SubtractRamDelta(ppsmemCounters->PagefileUsage, delta);
@@ -608,7 +621,7 @@ static WindowsAPI::BOOL WINAPI Hook_GetProcessMemoryInfo(
                 ex->PrivateUsage = SubtractRamDelta(ex->PrivateUsage, delta);
             }
             ModuleCounters_Skew_OnRamCompensated();
-            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_RAM_USAGE, true, false, true);
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_RAM_USAGE, isTarget, false, true);
         }
     }
     return TRUE;
@@ -717,7 +730,8 @@ static void OnNtQueryInformationProcessExit(
     if (!DbiRegistry_IsCurrentProcessHandle(hProc) || !infoBuf)
         return;
 
-    if (infoClass == static_cast<ULONG>(ProcessTimes)
+    if (g_skEnableOverhead
+        && infoClass == static_cast<ULONG>(ProcessTimes)
         && infoLen >= sizeof(TOMWARE_KERNEL_USER_TIMES))
     {
         TOMWARE_KERNEL_USER_TIMES times;
@@ -730,9 +744,15 @@ static void OnNtQueryInformationProcessExit(
                 times.UserTime /= 4;
             PIN_SafeCopy(infoBuf, &times, sizeof(times));
             ModuleCounters_Skew_OnCpuTimeCompensated();
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_CPU_TIME,
+                CallerAttribution_IsTargetOrigin(state->callerOrigin),
+                state->isDirectSyscall,
+                true);
         }
     }
-    else if (infoClass == static_cast<ULONG>(ProcessVmCounters)
+    else if (g_skEnableTemporal
+        && infoClass == static_cast<ULONG>(ProcessVmCounters)
         && infoLen >= sizeof(TOMWARE_VM_COUNTERS_EX) - sizeof(SIZE_T))
     {
         TOMWARE_VM_COUNTERS_EX vm;
@@ -776,7 +796,7 @@ static volatile uint64_t g_tracesCompiledCounter = 0;
 static uint64_t g_lastRdtscTraceCount = 0;
 static int64_t g_extraRdtscJitSkew = 0;
 
-static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
+static VOID AdjustRdtscRegisters(ADDRINT insAddr, ADDRINT* pGax, ADDRINT* pGdx)
 {
     const uint64_t rawTsc =
         ((static_cast<uint64_t>(*pGdx) & 0xFFFFFFFFULL) << 32)
@@ -788,6 +808,7 @@ static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
 
     // If Pin JIT-compiled new traces between two consecutive RDTSC reads,
     // absorb the excess JIT compilation latency so cold-code timing stays native-like.
+    bool absorbedJit = false;
     if (g_lastRdtsc > 0 && curTraces > g_lastRdtscTraceCount)
     {
         const int64_t delta = candidate - g_lastRdtsc;
@@ -797,6 +818,7 @@ static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
             const int64_t absorbed = delta - nativeColdCap;
             g_extraRdtscJitSkew += absorbed;
             skewTsc += absorbed;
+            absorbedJit = true;
         }
     }
     g_lastRdtscTraceCount = curTraces;
@@ -806,6 +828,12 @@ static VOID AdjustRdtscRegisters(ADDRINT* pGax, ADDRINT* pGdx)
     *pGax = static_cast<ADDRINT>(static_cast<uint64_t>(virtTsc) & 0xFFFFFFFFULL);
     *pGdx = static_cast<ADDRINT>((static_cast<uint64_t>(virtTsc) >> 32) & 0xFFFFFFFFULL);
     ModuleCounters_Skew_OnRdtscVirtualized();
+
+    const bool isTarget = CallerAttribution_IsTargetOrigin(
+        CallerAttribution_ClassifyAddress(insAddr));
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EXECUTION_TIME, isTarget, false, true);
+    if (absorbedJit)
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_COMPILING_TIME, isTarget, false, true);
 }
 
 static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
@@ -826,6 +854,7 @@ static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
                 INS_InsertCall(
                     ins, IPOINT_AFTER,
                     AFUNPTR(AdjustRdtscRegisters),
+                    IARG_INST_PTR,
                     IARG_REG_REFERENCE, REG_GAX,
                     IARG_REG_REFERENCE, REG_GDX,
                     IARG_END);
@@ -862,8 +891,9 @@ static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
 
 static VOID SkewMask_ImageLoad(IMG img, VOID*)
 {
-    EnsureClockCalibration();
-    const int64_t t0 = RawQpcNow();
+    if (g_skEnableOverhead)
+        EnsureClockCalibration();
+    const int64_t t0 = g_skEnableOverhead ? RawQpcNow() : 0;
 
     const std::string low = DbiRegistry_ToLowerA(IMG_Name(img).c_str());
     const bool isKernelBase = (low.find("kernelbase.dll") != std::string::npos);
@@ -872,7 +902,7 @@ static VOID SkewMask_ImageLoad(IMG img, VOID*)
     const bool isWinmm = (low.find("winmm.dll") != std::string::npos || low.find("winmmbase.dll") != std::string::npos);
     const bool isPsapi = (low.find("psapi.dll") != std::string::npos);
 
-    if (isKernelBase || isKernel32)
+    if (g_skEnableOverhead && (isKernelBase || isKernel32))
     {
         PatchApiSafe(img, "Sleep", AFUNPTR(Hook_Sleep), reinterpret_cast<AFUNPTR*>(&pSleep));
         PatchApiSafe(img, "SleepEx", AFUNPTR(Hook_SleepEx), reinterpret_cast<AFUNPTR*>(&pSleepEx));
@@ -893,39 +923,51 @@ static VOID SkewMask_ImageLoad(IMG img, VOID*)
         PatchApiSafe(img, "LoadLibraryExW", AFUNPTR(Hook_LoadLibraryExW), reinterpret_cast<AFUNPTR*>(&pLoadLibraryExW));
     }
 
-    if (isKernel32)
+    if (g_skEnableTemporal)
     {
-        PatchApiSafe(img, "K32GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
-            reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
-    }
-    else if (isPsapi)
-    {
-        PatchApiSafe(img, "GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
-            reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
+        if (isKernel32)
+        {
+            PatchApiSafe(img, "K32GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
+                reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
+        }
+        else if (isPsapi)
+        {
+            PatchApiSafe(img, "GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
+                reinterpret_cast<AFUNPTR*>(&pGetProcessMemoryInfo));
+        }
     }
 
-    if (isNtdll)
+    if (g_skEnableOverhead && isNtdll)
     {
         PatchApiSafe(img, "RtlQueryPerformanceCounter", AFUNPTR(Hook_RtlQueryPerformanceCounter),
             reinterpret_cast<AFUNPTR*>(&pRtlQueryPerformanceCounter));
     }
 
-    if (isWinmm)
+    if (g_skEnableOverhead && isWinmm)
     {
         PatchApiSafe(img, "timeGetTime", AFUNPTR(Hook_TimeGetTime),
             reinterpret_cast<AFUNPTR*>(&pTimeGetTime));
     }
 
-    const int64_t t1 = RawQpcNow();
-    if (t1 > t0)
+    if (g_skEnableOverhead)
     {
-        AccumulateSkewTicks(t1 - t0);
-        ModuleCounters_Skew_OnImageLoadTicks(t1 - t0);
+        const int64_t t1 = RawQpcNow();
+        if (t1 > t0)
+        {
+            AccumulateSkewTicks(t1 - t0);
+            ModuleCounters_Skew_OnImageLoadTicks(t1 - t0);
+        }
     }
 }
 
-VOID SkewMask_Init()
+VOID SkewMask_Init(bool enableOverhead, bool enableTemporal)
 {
+    g_skEnableOverhead = enableOverhead;
+    g_skEnableTemporal = enableTemporal;
+
+    if (!g_skEnableOverhead && !g_skEnableTemporal)
+        return;
+
     if (!g_clockInit)
     {
         PIN_InitLock(&g_clockLock);
@@ -933,16 +975,20 @@ VOID SkewMask_Init()
         g_clockInit = true;
     }
 
-    EnsureClockCalibration();
     IMG_AddInstrumentFunction(SkewMask_ImageLoad, 0);
-    TRACE_AddInstrumentFunction(SkewMask_OnTraceCompile, 0);
-
-    SyscallDispatcher_Register(
-        SYSCALL_NT_DELAY_EXECUTION, OnNtDelayExecutionEntry, OnNtDelayExecutionExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_QUERY_PERFORMANCE_COUNTER, nullptr, OnNtQueryPerformanceCounterExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_QUERY_SYSTEM_TIME, nullptr, OnNtQuerySystemTimeExit);
     SyscallDispatcher_Register(
         SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
+
+    if (g_skEnableOverhead)
+    {
+        EnsureClockCalibration();
+        TRACE_AddInstrumentFunction(SkewMask_OnTraceCompile, 0);
+
+        SyscallDispatcher_Register(
+            SYSCALL_NT_DELAY_EXECUTION, OnNtDelayExecutionEntry, OnNtDelayExecutionExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_PERFORMANCE_COUNTER, nullptr, OnNtQueryPerformanceCounterExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_SYSTEM_TIME, nullptr, OnNtQuerySystemTimeExit);
+    }
 }

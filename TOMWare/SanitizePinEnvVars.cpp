@@ -1,4 +1,5 @@
 #include "SanitizePinEnvVars.h"
+#include "CallerAttribution.h"
 #include "DbiArtifactRegistry.h"
 #include "SyscallDispatcher.h"
 #include "TomwareLog.h"
@@ -7,6 +8,7 @@
 
 #include <cstring>
 #include <cwchar>
+#include <intrin.h>
 #include <string>
 #include <vector>
 
@@ -285,8 +287,10 @@ static WindowsAPI::DWORD WINAPI Hook_GetEnvironmentVariableA(
 {
     if (lpName && StartsWithPinA(lpName))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_Env_OnPinFound();
         ModuleCounters_Env_OnSanitized();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_ENVIRONMENT_VARIABLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_ENVVAR_NOT_FOUND);
         return 0;
     }
@@ -300,8 +304,10 @@ static WindowsAPI::DWORD WINAPI Hook_GetEnvironmentVariableW(
 {
     if (lpName && StartsWithPinW(lpName))
     {
+        const bool isTarget = CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress());
         ModuleCounters_Env_OnPinFound();
         ModuleCounters_Env_OnSanitized();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_ENVIRONMENT_VARIABLES, isTarget, false, true);
         WindowsAPI::SetLastError(ERROR_ENVVAR_NOT_FOUND);
         return 0;
     }
@@ -326,7 +332,14 @@ static void OnNtQueryInformationProcessExit(
         && infoLen >= sizeof(UNICODE_STRING))
     {
         UNICODE_STRING* us = reinterpret_cast<UNICODE_STRING*>(infoBuf);
-        SanitizeUnicodeCommandLine(us);
+        if (SanitizeUnicodeCommandLine(us))
+        {
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_COMMAND_LINE_ARGUMENTS,
+                CallerAttribution_IsTargetOrigin(state->callerOrigin),
+                state->isDirectSyscall,
+                true);
+        }
     }
 }
 

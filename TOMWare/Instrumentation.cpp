@@ -67,12 +67,30 @@ BOOL debugDefend = false;
 BOOL processEnumDefend = false;
 BOOL simulateOverhead = false;
 
+// Strict taxonomy-orthogonal module flags (Refinement #1):
+//   -ms (Transp-Structural): 11 structural leaves ONLY
+//   -mt (Transp-Temporal):    4 temporal leaves ONLY
+//   -mo (Overhead):           4 overhead leaves ONLY
+// Legacy flags (-dd/-de/-dp/-dm/-do) retain full v1 paired-ablation semantics.
+static bool g_adStructural = false;
+static bool g_adTemporal = false;
+static bool g_peStructural = false;
+static bool g_peTemporal = false;
+static bool g_memStructural = false;
+static bool g_memTemporal = false;
+static bool g_skewOverhead = false;
+static bool g_skewTemporal = false;
+
 void InitStrategies()
 {
-    if (memoryDefend)
+    if (g_memStructural || g_memTemporal)
+    {
+        InstMemcmpMask_Init(g_memStructural, g_memTemporal);
+    }
+
+    if (g_memStructural)
     {
         InstMemcmpMask_LoadSignatures(KnobSignatureFile.Value().c_str());
-        InstMemcmpMask_Init();
 
         // Memory-comparison & string-search routines routed through InstMemcmpMask
         static const char* kMemStrategies[] = {
@@ -114,7 +132,7 @@ VOID InstrumentFunctions(IMG img, VOID*)
 
     if (IMG_IsMainExecutable(img))
     {
-        if (debugDefend)
+        if (g_adStructural)
             AntiDebugMask_OnMainExecutable();
     }
 
@@ -216,41 +234,48 @@ int InitInstrumentation()
 
     if (KnobDefendAll)
     {
-        memoryDefend = true;
+        g_adStructural = true;  g_adTemporal = true;
         envsDefend = true;
-        overheadDefend = true;
-        debugDefend = true;
-        processEnumDefend = true;
+        g_peStructural = true;  g_peTemporal = true;
+        g_memStructural = true; g_memTemporal = true;
+        g_skewOverhead = true;  g_skewTemporal = true;
     }
-    // Module 1 — Transp-Structural (-ms): 11 structural transparency leaves
+    // Module 1 — Transp-Structural (-ms): strictly the 11 structural leaves
     if (KnobModTranspStructural)
     {
-        debugDefend = true;
+        g_adStructural = true;
         envsDefend = true;
-        processEnumDefend = true;
-        memoryDefend = true;
+        g_peStructural = true;
+        g_memStructural = true;
     }
-    // Module 2 — Transp-Temporal (-mt): 4 temporal transparency leaves
+    // Module 2 — Transp-Temporal (-mt): strictly the 4 temporal leaves
     // (Unsupported Behaviors, Maximum Handles, Memory Page Guard, RAM Usage)
     if (KnobModTranspTemporal)
     {
-        debugDefend = true;
-        processEnumDefend = true;
-        memoryDefend = true;
-        overheadDefend = true;
+        g_adTemporal = true;
+        g_peTemporal = true;
+        g_memTemporal = true;
+        g_skewTemporal = true;
     }
-    // Module 3 — Overhead (-mo): 4 overhead leaves
+    // Module 3 — Overhead (-mo): strictly the 4 overhead leaves
     // (Compiling Time, CPU Time, Execution Time, Loading Time)
     if (KnobModOverhead)
     {
-        overheadDefend = true;
+        g_skewOverhead = true;
     }
-    if (KnobMemoryDefend)      memoryDefend = true;
-    if (KnobEnvsDefend)        envsDefend = true;
-    if (KnobOverheadDefend)    overheadDefend = true;
-    if (KnobDebugDefend)       debugDefend = true;
-    if (KnobProcessEnumDefend) processEnumDefend = true;
-    if (KnobSimulateOverhead)  simulateOverhead = true;
+
+    // Legacy v1 paired-ablation flags (backward-compatible)
+    if (KnobMemoryDefend)      { g_memStructural = true; g_memTemporal = true; }
+    if (KnobEnvsDefend)        { envsDefend = true; }
+    if (KnobOverheadDefend)    { g_skewOverhead = true;  g_skewTemporal = true; }
+    if (KnobDebugDefend)       { g_adStructural = true;  g_adTemporal = true; }
+    if (KnobProcessEnumDefend) { g_peStructural = true;  g_peTemporal = true; }
+    if (KnobSimulateOverhead)  { simulateOverhead = true; }
+
+    memoryDefend      = (g_memStructural || g_memTemporal);
+    overheadDefend    = (g_skewOverhead  || g_skewTemporal);
+    debugDefend       = (g_adStructural  || g_adTemporal);
+    processEnumDefend = (g_peStructural  || g_peTemporal);
 
     const BOOL simulateDebug = KnobSimulateDebug.Value();
 
@@ -274,7 +299,7 @@ int InitInstrumentation()
     InitStrategies();
 
     if (overheadDefend)
-        SkewMask_Init();
+        SkewMask_Init(g_skewOverhead, g_skewTemporal);
 
     // Matched AntiDebug protocol (-gdb -dd): simulate PEB indicators first,
     // then sanitize so the final state reflects -dd under the same -gdb stimulus.
@@ -282,10 +307,10 @@ int InitInstrumentation()
         AntiDebugMask_SimulateDebug_Init();
 
     if (debugDefend)
-        AntiDebugMask_Init();
+        AntiDebugMask_Init(g_adStructural, g_adTemporal);
 
     if (processEnumDefend)
-        ProcessEnumMask_Init();
+        ProcessEnumMask_Init(g_peStructural, g_peTemporal);
 
     if (simulateOverhead)
         INS_AddInstrumentFunction(SimulateOverhead, 0);

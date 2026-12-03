@@ -8,11 +8,15 @@
  *    - Memory Page Guard      (Transparency-Temporal   — PAGE_GUARD handling)  *
  ********************************************************************************/
 #include "InstMemcmpMask.h"
+#include "CallerAttribution.h"
 #include "DbiArtifactRegistry.h"
 #include "SyscallDispatcher.h"
 #include "TomwareLog.h"
 #include "ModuleCounters.h"
 #include "utils.h"
+
+static bool g_memEnableStructural = false;
+static bool g_memEnableTemporal = false;
 
 #include <cctype>
 #include <cstring>
@@ -255,15 +259,24 @@ void InstMemcmpMask_LoadSignatures(const char* path)
 // Layer 2: JIT-transparent memory & string comparison wrappers
 // -----------------------------------------------------------------------------
 
+static inline void RecordMemPatternMatch(ADDRINT retIp)
+{
+    const bool isTarget = CallerAttribution_IsTargetOrigin(
+        CallerAttribution_ClassifyAddress(retIp));
+    ModuleCounters_Memcmp_OnSignatureMatched();
+    ModuleCounters_Memcmp_OnModified();
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_CODE_PATTERNS, isTarget, false, true);
+    ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, isTarget, false, true);
+}
+
 #define WRAP(name) static auto name
 
-WRAP(wMemcmpA)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
+WRAP(wMemcmpA)(const void* a, const void* b, size_t n, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskAnsiPair(a, b, n, false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -271,13 +284,12 @@ WRAP(wMemcmpA)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
-WRAP(wMemcmpI)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
+WRAP(wMemcmpI)(const void* a, const void* b, size_t n, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskAnsiPair(a, b, n, true))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -285,13 +297,12 @@ WRAP(wMemcmpI)(const void* a, const void* b, size_t n, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
-WRAP(wMemcmpIL)(const void* a, const void* b, size_t n, void* locale, AFUNPTR orig)->int
+WRAP(wMemcmpIL)(const void* a, const void* b, size_t n, void* locale, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskAnsiPair(a, b, n, true))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -300,14 +311,13 @@ WRAP(wMemcmpIL)(const void* a, const void* b, size_t n, void* locale, AFUNPTR or
 }
 
 WRAP(wMemcmpS)(const void* a, size_t as, const void* b, size_t bs,
-    int* out, AFUNPTR orig)->errno_t
+    int* out, AFUNPTR orig, ADDRINT retIp)->errno_t
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t checkLen = (as < bs) ? as : bs;
     if (ShouldMaskAnsiPair(a, b, checkLen, false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         if (out && PIN_CheckWriteAccess(out))
             *out = 1;
         return 0;
@@ -317,13 +327,12 @@ WRAP(wMemcmpS)(const void* a, size_t as, const void* b, size_t bs,
     return reinterpret_cast<fn>(orig)(a, as, b, bs, out);
 }
 
-WRAP(wWmemcmp)(const wchar_t* a, const wchar_t* b, size_t n, AFUNPTR orig)->int
+WRAP(wWmemcmp)(const wchar_t* a, const wchar_t* b, size_t n, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskWidePair(a, b, n, false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -332,14 +341,13 @@ WRAP(wWmemcmp)(const wchar_t* a, const wchar_t* b, size_t n, AFUNPTR orig)->int
 }
 
 WRAP(wWmemcmpS)(const wchar_t* a, size_t as, const wchar_t* b, size_t bs,
-    int* out, AFUNPTR orig)->errno_t
+    int* out, AFUNPTR orig, ADDRINT retIp)->errno_t
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t checkLen = (as < bs) ? as : bs;
     if (ShouldMaskWidePair(a, b, checkLen, false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         if (out && PIN_CheckWriteAccess(out))
             *out = 1;
         return 0;
@@ -349,13 +357,12 @@ WRAP(wWmemcmpS)(const wchar_t* a, size_t as, const wchar_t* b, size_t bs,
     return reinterpret_cast<fn>(orig)(a, as, b, bs, out);
 }
 
-WRAP(wRtlCmpMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->SIZE_T
+WRAP(wRtlCmpMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig, ADDRINT retIp)->SIZE_T
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskAnsiPair(a, b, static_cast<size_t>(n), false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 0;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -363,13 +370,12 @@ WRAP(wRtlCmpMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->SIZE_T
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
-WRAP(wRtlEqMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->WindowsAPI::BOOLEAN
+WRAP(wRtlEqMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig, ADDRINT retIp)->WindowsAPI::BOOLEAN
 {
     ModuleCounters_Memcmp_OnIntercept();
     if (ShouldMaskAnsiPair(a, b, static_cast<size_t>(n), false))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return FALSE;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -377,14 +383,13 @@ WRAP(wRtlEqMem)(const void* a, const void* b, SIZE_T n, AFUNPTR orig)->WindowsAP
     return reinterpret_cast<fn>(orig)(a, b, n);
 }
 
-WRAP(wStrstr)(const char* haystack, const char* needle, AFUNPTR orig)->const char*
+WRAP(wStrstr)(const char* haystack, const char* needle, AFUNPTR orig, ADDRINT retIp)->const char*
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t nlen = SafeStrnlenA(needle, 256);
     if (nlen > 0 && BufferContainsAnsiSignature(needle, nlen, true))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return nullptr;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -392,14 +397,13 @@ WRAP(wStrstr)(const char* haystack, const char* needle, AFUNPTR orig)->const cha
     return reinterpret_cast<fn>(orig)(haystack, needle);
 }
 
-WRAP(wWcsstr)(const wchar_t* haystack, const wchar_t* needle, AFUNPTR orig)->const wchar_t*
+WRAP(wWcsstr)(const wchar_t* haystack, const wchar_t* needle, AFUNPTR orig, ADDRINT retIp)->const wchar_t*
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t nlen = SafeStrnlenW(needle, 256);
     if (nlen > 0 && BufferContainsWideSignature(needle, nlen, true))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return nullptr;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -407,7 +411,7 @@ WRAP(wWcsstr)(const wchar_t* haystack, const wchar_t* needle, AFUNPTR orig)->con
     return reinterpret_cast<fn>(orig)(haystack, needle);
 }
 
-WRAP(wStrcmp)(const char* a, const char* b, AFUNPTR orig)->int
+WRAP(wStrcmp)(const char* a, const char* b, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t la = SafeStrnlenA(a, 256);
@@ -415,8 +419,7 @@ WRAP(wStrcmp)(const char* a, const char* b, AFUNPTR orig)->int
     if ((la > 0 && BufferContainsAnsiSignature(a, la, false))
         || (lb > 0 && BufferContainsAnsiSignature(b, lb, false)))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -424,7 +427,7 @@ WRAP(wStrcmp)(const char* a, const char* b, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b);
 }
 
-WRAP(wStricmp)(const char* a, const char* b, AFUNPTR orig)->int
+WRAP(wStricmp)(const char* a, const char* b, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t la = SafeStrnlenA(a, 256);
@@ -432,8 +435,7 @@ WRAP(wStricmp)(const char* a, const char* b, AFUNPTR orig)->int
     if ((la > 0 && BufferContainsAnsiSignature(a, la, true))
         || (lb > 0 && BufferContainsAnsiSignature(b, lb, true)))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -441,7 +443,7 @@ WRAP(wStricmp)(const char* a, const char* b, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b);
 }
 
-WRAP(wWcscmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
+WRAP(wWcscmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t la = SafeStrnlenW(a, 256);
@@ -449,8 +451,7 @@ WRAP(wWcscmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
     if ((la > 0 && BufferContainsWideSignature(a, la, false))
         || (lb > 0 && BufferContainsWideSignature(b, lb, false)))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -458,7 +459,7 @@ WRAP(wWcscmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b);
 }
 
-WRAP(wWcsicmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
+WRAP(wWcsicmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig, ADDRINT retIp)->int
 {
     ModuleCounters_Memcmp_OnIntercept();
     const size_t la = SafeStrnlenW(a, 256);
@@ -466,8 +467,7 @@ WRAP(wWcsicmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
     if ((la > 0 && BufferContainsWideSignature(a, la, true))
         || (lb > 0 && BufferContainsWideSignature(b, lb, true)))
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -475,7 +475,7 @@ WRAP(wWcsicmp)(const wchar_t* a, const wchar_t* b, AFUNPTR orig)->int
     return reinterpret_cast<fn>(orig)(a, b);
 }
 
-WRAP(wRtlCompareUnicodeString)(PCUNICODE_STRING s1, PCUNICODE_STRING s2, WindowsAPI::BOOLEAN caseInsensitive, AFUNPTR orig)->LONG
+WRAP(wRtlCompareUnicodeString)(PCUNICODE_STRING s1, PCUNICODE_STRING s2, WindowsAPI::BOOLEAN caseInsensitive, AFUNPTR orig, ADDRINT retIp)->LONG
 {
     ModuleCounters_Memcmp_OnIntercept();
     UNICODE_STRING u1, u2;
@@ -492,8 +492,7 @@ WRAP(wRtlCompareUnicodeString)(PCUNICODE_STRING s1, PCUNICODE_STRING s2, Windows
     }
     if (hit)
     {
-        ModuleCounters_Memcmp_OnSignatureMatched();
-        ModuleCounters_Memcmp_OnModified();
+        RecordMemPatternMatch(retIp);
         return 1;
     }
     ModuleCounters_Memcmp_OnForwarded();
@@ -545,6 +544,7 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
                 IARG_PTR, orig,
+                IARG_RETURN_IP,
                 IARG_END);
         }
         else if (h->argc == 3)
@@ -554,6 +554,7 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 2,
                 IARG_PTR, orig,
+                IARG_RETURN_IP,
                 IARG_END);
         }
         else if (h->argc == 4)
@@ -564,6 +565,7 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 2,
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 3,
                 IARG_PTR, orig,
+                IARG_RETURN_IP,
                 IARG_END);
         }
         else
@@ -575,6 +577,7 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 3,
                 IARG_FUNCARG_ENTRYPOINT_VALUE, 4,
                 IARG_PTR, orig,
+                IARG_RETURN_IP,
                 IARG_END);
         }
         return;
@@ -648,6 +651,11 @@ static void OnNtQueryVirtualMemoryExit(
                 state->overrideReturn = true;
                 state->forcedReturnValue = static_cast<ADDRINT>(STATUS_INVALID_ADDRESS);
                 ModuleCounters_Mem_OnVirtualQueryMasked();
+                ModuleCounters_Taxonomy_RecordWithOrigin(
+                    TAX_CACHE_SIGNATURE,
+                    CallerAttribution_IsTargetOrigin(state->callerOrigin),
+                    state->isDirectSyscall,
+                    true);
             }
         }
     }
@@ -664,16 +672,31 @@ static void OnNtProtectVirtualMemoryExit(
     if (DbiRegistry_IsCurrentProcessHandle(hProc) && ((newProtect & PAGE_GUARD) != 0))
     {
         ModuleCounters_Mem_OnPageGuardPreserved();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_MEMORY_PAGE_GUARD,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
     }
 }
 
-void InstMemcmpMask_Init()
+void InstMemcmpMask_Init(bool enableStructural, bool enableTemporal)
 {
-    // Record zero-patch JIT architectural guarantee for System Library Hooks telemetry.
-    ModuleCounters_Taxonomy_Record(TAX_SYSTEM_LIBRARY_HOOKS, true);
+    g_memEnableStructural = enableStructural;
+    g_memEnableTemporal = enableTemporal;
 
-    SyscallDispatcher_Register(
-        SYSCALL_NT_QUERY_VIRTUAL_MEMORY, nullptr, OnNtQueryVirtualMemoryExit);
-    SyscallDispatcher_Register(
-        SYSCALL_NT_PROTECT_VIRTUAL_MEMORY, nullptr, OnNtProtectVirtualMemoryExit);
+    if (g_memEnableStructural)
+    {
+        // Record zero-patch JIT architectural guarantee for System Library Hooks telemetry.
+        ModuleCounters_Taxonomy_Record(TAX_SYSTEM_LIBRARY_HOOKS, true);
+
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_VIRTUAL_MEMORY, nullptr, OnNtQueryVirtualMemoryExit);
+    }
+
+    if (g_memEnableTemporal)
+    {
+        SyscallDispatcher_Register(
+            SYSCALL_NT_PROTECT_VIRTUAL_MEMORY, nullptr, OnNtProtectVirtualMemoryExit);
+    }
 }
