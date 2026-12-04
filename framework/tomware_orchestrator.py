@@ -279,19 +279,24 @@ def main() -> int:
     static_found_any = False
     for mod in ("Transp-Structural", "Transp-Temporal", "Overhead"):
         m = triage["modules"][mod]
-        for leaf_key, hits in m.get("indicators", {}).items():
+        for tech_key, hits in m.get("indicators", {}).items():
             static_found_any = True
+            norm_key = tech_key.split("/")[0].strip().lower().replace(" ", "_").replace("-", "_")
             human, mod_label, cm_desc, mitre = TAXONOMY_CATALOG.get(
-                leaf_key, (leaf_key, mod, f"Módulo {mod} ({m['flag']})", "TA0005")
+                tech_key,
+                TAXONOMY_CATALOG.get(
+                    norm_key,
+                    (tech_key, mod, f"Contramedida do módulo {mod} ({m['flag']})", "TA0005"),
+                ),
             )
             sample_hits = ", ".join(hits[:4]) + ("..." if len(hits) > 4 else "")
             ui.warn(
-                f"[ESTÁTICA] Técnica: {ui.bold(human)} ({leaf_key} | {mitre})\n"
-                f"      ↳ Indicadores : {sample_hits}\n"
-                f"      ↳ Contenção   : Módulo {ui.cyan(mod_label)} → {ui.green(cm_desc)}"
+                f"[ESTÁTICA] Técnica Evasiva: {ui.bold(human)} ({mitre})\n"
+                f"      ↳ Indicadores  : {sample_hits}\n"
+                f"      ↳ Contramedida : {ui.green(cm_desc)} [{ui.cyan(mod_label)} {m['flag']}]"
             )
     if not static_found_any:
-        ui.ok("Nenhum indicador estático explícito de evasão encontrado na tabela de imports/strings.")
+        ui.ok("Nenhum indicador estático explícito de técnica evasiva encontrado na tabela de imports/strings.")
 
     # ------------------------------------------------------------------
     # STEP 3: Adaptive Module Planner
@@ -306,7 +311,7 @@ def main() -> int:
         m = triage["modules"][mod]
         active = m["flag"] in flags
         badge = ui.green("ATIVADO ") if active else ui.dim("INATIVO ")
-        print(f"      • {mod:18s} ({m['flag']}) : [{badge}] | folhas estáticas={list(m['indicators'].keys())}", flush=True)
+        print(f"      • {mod:18s} ({m['flag']}) : [{badge}] | técnicas evasivas={list(m['indicators'].keys())}", flush=True)
 
     # Select 32-bit vs 64-bit Pintool automatically based on Phase 1 PE arch
     active_dll = args.tomware_dll
@@ -390,7 +395,7 @@ def main() -> int:
             f"  - {mod:18s}: intercepted={ms.get('total_intercepted', 0):5d} | "
             f"mitigated={ms.get('total_mitigated', 0):5d} | "
             f"target_calls={ms.get('total_target_calls', 0):3d} | "
-            f"leaves={list(ms.get('active_leaves', {}).keys())}",
+            f"tecnicas_evasivas={list(ms.get('active_leaves', {}).keys())}",
             flush=True,
         )
         for leaf_key, stats in ms.get("active_leaves", {}).items():
