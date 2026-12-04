@@ -919,15 +919,204 @@ static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
     *save = RTN_Replace(rtn, hook);
 }
 
+// -----------------------------------------------------------------------------
+// Anti-VM Registry, File/Driver, and Window hooks (pinVMShield parity under -ms)
+// -----------------------------------------------------------------------------
+typedef WindowsAPI::LSTATUS(WINAPI* RegOpenKeyExA_t)(
+    WindowsAPI::HKEY, WindowsAPI::LPCSTR, WindowsAPI::DWORD, WindowsAPI::REGSAM, WindowsAPI::PHKEY);
+typedef WindowsAPI::LSTATUS(WINAPI* RegOpenKeyExW_t)(
+    WindowsAPI::HKEY, WindowsAPI::LPCWSTR, WindowsAPI::DWORD, WindowsAPI::REGSAM, WindowsAPI::PHKEY);
+typedef WindowsAPI::DWORD(WINAPI* GetFileAttributesA_t)(WindowsAPI::LPCSTR);
+typedef WindowsAPI::DWORD(WINAPI* GetFileAttributesW_t)(WindowsAPI::LPCWSTR);
+typedef WindowsAPI::HWND(WINAPI* FindWindowA_t)(WindowsAPI::LPCSTR, WindowsAPI::LPCSTR);
+typedef WindowsAPI::HWND(WINAPI* FindWindowW_t)(WindowsAPI::LPCWSTR, WindowsAPI::LPCWSTR);
+
+static RegOpenKeyExA_t      pRegOpenKeyExA = nullptr;
+static RegOpenKeyExW_t      pRegOpenKeyExW = nullptr;
+static GetFileAttributesA_t pGetFileAttributesA = nullptr;
+static GetFileAttributesW_t pGetFileAttributesW = nullptr;
+static FindWindowA_t        pFindWindowA = nullptr;
+static FindWindowW_t        pFindWindowW = nullptr;
+
+static bool IsVmRegistryPathA(const char* s)
+{
+    if (!s) return false;
+    const std::string low = DbiRegistry_ToLowerA(s);
+    return low.find("vmware") != std::string::npos
+        || low.find("vbox") != std::string::npos
+        || low.find("virtualbox") != std::string::npos
+        || low.find("qemu") != std::string::npos
+        || low.find("parallels") != std::string::npos
+        || low.find("acpi\\dsdt\\vbox") != std::string::npos;
+}
+
+static bool IsVmRegistryPathW(const wchar_t* s)
+{
+    if (!s) return false;
+    const std::wstring low = DbiRegistry_ToLowerW(s);
+    return low.find(L"vmware") != std::wstring::npos
+        || low.find(L"vbox") != std::wstring::npos
+        || low.find(L"virtualbox") != std::wstring::npos
+        || low.find(L"qemu") != std::wstring::npos
+        || low.find(L"parallels") != std::wstring::npos
+        || low.find(L"acpi\\dsdt\\vbox") != std::wstring::npos;
+}
+
+static bool IsVmArtifactFileA(const char* s)
+{
+    if (!s) return false;
+    const std::string low = DbiRegistry_ToLowerA(s);
+    return low.find("vboxmouse.sys") != std::string::npos
+        || low.find("vboxguest.sys") != std::string::npos
+        || low.find("vboxsf.sys") != std::string::npos
+        || low.find("vboxvideo.sys") != std::string::npos
+        || low.find("vboxhook.dll") != std::string::npos
+        || low.find("vmmouse.sys") != std::string::npos
+        || low.find("vmhgfs.sys") != std::string::npos
+        || low.find("vmmemctl.sys") != std::string::npos
+        || low.find("vmusbmouse.sys") != std::string::npos;
+}
+
+static bool IsVmArtifactFileW(const wchar_t* s)
+{
+    if (!s) return false;
+    const std::wstring low = DbiRegistry_ToLowerW(s);
+    return low.find(L"vboxmouse.sys") != std::wstring::npos
+        || low.find(L"vboxguest.sys") != std::wstring::npos
+        || low.find(L"vboxsf.sys") != std::wstring::npos
+        || low.find(L"vboxvideo.sys") != std::wstring::npos
+        || low.find(L"vboxhook.dll") != std::wstring::npos
+        || low.find(L"vmmouse.sys") != std::wstring::npos
+        || low.find(L"vmhgfs.sys") != std::wstring::npos
+        || low.find(L"vmmemctl.sys") != std::wstring::npos
+        || low.find(L"vmusbmouse.sys") != std::wstring::npos;
+}
+
+static bool IsVmWindowNameA(const char* s)
+{
+    if (!s) return false;
+    const std::string low = DbiRegistry_ToLowerA(s);
+    return low.find("vboxtraytool") != std::string::npos
+        || low.find("vmwaretraywnd") != std::string::npos
+        || low.find("ollydbg") != std::string::npos
+        || low.find("windbgframeclass") != std::string::npos;
+}
+
+static bool IsVmWindowNameW(const wchar_t* s)
+{
+    if (!s) return false;
+    const std::wstring low = DbiRegistry_ToLowerW(s);
+    return low.find(L"vboxtraytool") != std::wstring::npos
+        || low.find(L"vmwaretraywnd") != std::wstring::npos
+        || low.find(L"ollydbg") != std::wstring::npos
+        || low.find(L"windbgframeclass") != std::wstring::npos;
+}
+
+static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExA(
+    WindowsAPI::HKEY hKey, WindowsAPI::LPCSTR lpSubKey, WindowsAPI::DWORD ulOptions,
+    WindowsAPI::REGSAM samDesired, WindowsAPI::PHKEY phkResult)
+{
+    if (g_peEnableStructural && IsVmRegistryPathA(lpSubKey))
+    {
+        if (phkResult) *phkResult = nullptr;
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        return ERROR_FILE_NOT_FOUND;
+    }
+    return pRegOpenKeyExA ? pRegOpenKeyExA(hKey, lpSubKey, ulOptions, samDesired, phkResult) : ERROR_FILE_NOT_FOUND;
+}
+
+static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExW(
+    WindowsAPI::HKEY hKey, WindowsAPI::LPCWSTR lpSubKey, WindowsAPI::DWORD ulOptions,
+    WindowsAPI::REGSAM samDesired, WindowsAPI::PHKEY phkResult)
+{
+    if (g_peEnableStructural && IsVmRegistryPathW(lpSubKey))
+    {
+        if (phkResult) *phkResult = nullptr;
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        return ERROR_FILE_NOT_FOUND;
+    }
+    return pRegOpenKeyExW ? pRegOpenKeyExW(hKey, lpSubKey, ulOptions, samDesired, phkResult) : ERROR_FILE_NOT_FOUND;
+}
+
+static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesA(WindowsAPI::LPCSTR lpFileName)
+{
+    if (g_peEnableStructural && IsVmArtifactFileA(lpFileName))
+    {
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
+        return INVALID_FILE_ATTRIBUTES;
+    }
+    return pGetFileAttributesA ? pGetFileAttributesA(lpFileName) : INVALID_FILE_ATTRIBUTES;
+}
+
+static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesW(WindowsAPI::LPCWSTR lpFileName)
+{
+    if (g_peEnableStructural && IsVmArtifactFileW(lpFileName))
+    {
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
+        return INVALID_FILE_ATTRIBUTES;
+    }
+    return pGetFileAttributesW ? pGetFileAttributesW(lpFileName) : INVALID_FILE_ATTRIBUTES;
+}
+
+static WindowsAPI::HWND WINAPI Hook_FindWindowA(WindowsAPI::LPCSTR lpClassName, WindowsAPI::LPCSTR lpWindowName)
+{
+    if (g_peEnableStructural && (IsVmWindowNameA(lpClassName) || IsVmWindowNameA(lpWindowName)))
+    {
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
+        return nullptr;
+    }
+    return pFindWindowA ? pFindWindowA(lpClassName, lpWindowName) : nullptr;
+}
+
+static WindowsAPI::HWND WINAPI Hook_FindWindowW(WindowsAPI::LPCWSTR lpClassName, WindowsAPI::LPCWSTR lpWindowName)
+{
+    if (g_peEnableStructural && (IsVmWindowNameW(lpClassName) || IsVmWindowNameW(lpWindowName)))
+    {
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
+        return nullptr;
+    }
+    return pFindWindowW ? pFindWindowW(lpClassName, lpWindowName) : nullptr;
+}
+
 static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
 {
     const std::string low = DbiRegistry_ToLowerA(IMG_Name(img).c_str());
     const bool isKernel32 = (low.find("kernel32.dll") != std::string::npos);
     const bool isKernelBase = (low.find("kernelbase.dll") != std::string::npos);
     const bool isPsapi = (low.find("psapi.dll") != std::string::npos);
+    const bool isAdvapi32 = (low.find("advapi32.dll") != std::string::npos);
+    const bool isUser32 = (low.find("user32.dll") != std::string::npos);
 
-    if (!isKernel32 && !isKernelBase && !isPsapi)
+    if (!isKernel32 && !isKernelBase && !isPsapi && !isAdvapi32 && !isUser32)
         return;
+
+    if (g_peEnableStructural && (isAdvapi32 || isKernelBase))
+    {
+        PatchApiSafe(img, "RegOpenKeyExA", AFUNPTR(Hook_RegOpenKeyExA),
+            reinterpret_cast<AFUNPTR*>(&pRegOpenKeyExA));
+        PatchApiSafe(img, "RegOpenKeyExW", AFUNPTR(Hook_RegOpenKeyExW),
+            reinterpret_cast<AFUNPTR*>(&pRegOpenKeyExW));
+    }
+
+    if (g_peEnableStructural && (isKernelBase || isKernel32))
+    {
+        PatchApiSafe(img, "GetFileAttributesA", AFUNPTR(Hook_GetFileAttributesA),
+            reinterpret_cast<AFUNPTR*>(&pGetFileAttributesA));
+        PatchApiSafe(img, "GetFileAttributesW", AFUNPTR(Hook_GetFileAttributesW),
+            reinterpret_cast<AFUNPTR*>(&pGetFileAttributesW));
+    }
+
+    if (g_peEnableStructural && isUser32)
+    {
+        PatchApiSafe(img, "FindWindowA", AFUNPTR(Hook_FindWindowA),
+            reinterpret_cast<AFUNPTR*>(&pFindWindowA));
+        PatchApiSafe(img, "FindWindowW", AFUNPTR(Hook_FindWindowW),
+            reinterpret_cast<AFUNPTR*>(&pFindWindowW));
+    }
 
     if (g_peEnableStructural && isKernel32)
     {

@@ -889,6 +889,43 @@ static void PatchApiSafe(IMG img, const char* name, AFUNPTR hook, AFUNPTR* save)
     *save = RTN_Replace(rtn, hook);
 }
 
+// -----------------------------------------------------------------------------
+// Anti-Sandbox Hardware Profile hooks (pinVMShield parity under -mt Temporal)
+// -----------------------------------------------------------------------------
+typedef WindowsAPI::BOOL(WINAPI* GlobalMemoryStatusEx_t)(WindowsAPI::LPMEMORYSTATUSEX);
+typedef void(WINAPI* GetSystemInfo_t)(WindowsAPI::LPSYSTEM_INFO);
+
+static GlobalMemoryStatusEx_t pGlobalMemoryStatusEx = nullptr;
+static GetSystemInfo_t        pGetSystemInfo = nullptr;
+
+static WindowsAPI::BOOL WINAPI Hook_GlobalMemoryStatusEx(WindowsAPI::LPMEMORYSTATUSEX lpBuffer)
+{
+    WindowsAPI::BOOL ok = pGlobalMemoryStatusEx ? pGlobalMemoryStatusEx(lpBuffer) : FALSE;
+    if (ok && lpBuffer && g_skEnableTemporal)
+    {
+        static const uint64_t kMinRealisticRam = 8ULL * 1024ULL * 1024ULL * 1024ULL;
+        if (lpBuffer->ullTotalPhys < kMinRealisticRam)
+        {
+            lpBuffer->ullTotalPhys = kMinRealisticRam;
+            if (lpBuffer->ullAvailPhys < kMinRealisticRam / 2)
+                lpBuffer->ullAvailPhys = kMinRealisticRam / 2;
+            ModuleCounters_Taxonomy_OnHit("ram_usage", true, TOMWARE_RETURN_ADDRESS());
+        }
+    }
+    return ok;
+}
+
+static void WINAPI Hook_GetSystemInfo(WindowsAPI::LPSYSTEM_INFO lpSystemInfo)
+{
+    if (pGetSystemInfo)
+        pGetSystemInfo(lpSystemInfo);
+    if (lpSystemInfo && g_skEnableTemporal && lpSystemInfo->dwNumberOfProcessors < 4)
+    {
+        lpSystemInfo->dwNumberOfProcessors = 4;
+        ModuleCounters_Taxonomy_OnHit("ram_usage", true, TOMWARE_RETURN_ADDRESS());
+    }
+}
+
 static VOID SkewMask_ImageLoad(IMG img, VOID*)
 {
     if (g_skEnableOverhead)
@@ -925,6 +962,13 @@ static VOID SkewMask_ImageLoad(IMG img, VOID*)
 
     if (g_skEnableTemporal)
     {
+        if (isKernelBase || isKernel32)
+        {
+            PatchApiSafe(img, "GlobalMemoryStatusEx", AFUNPTR(Hook_GlobalMemoryStatusEx),
+                reinterpret_cast<AFUNPTR*>(&pGlobalMemoryStatusEx));
+            PatchApiSafe(img, "GetSystemInfo", AFUNPTR(Hook_GetSystemInfo),
+                reinterpret_cast<AFUNPTR*>(&pGetSystemInfo));
+        }
         if (isKernel32)
         {
             PatchApiSafe(img, "K32GetProcessMemoryInfo", AFUNPTR(Hook_GetProcessMemoryInfo),
