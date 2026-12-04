@@ -1,4 +1,4 @@
-name: TOMWare v2 — Build & Taxonomy Validation (Windows x64)
+name: TOMWare.M — Build & Taxonomy Validation (Windows x64)
 
 on:
   push:
@@ -72,7 +72,7 @@ jobs:
           cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
           cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib
 
-      - name: Run 19-Leaf Taxonomy Validation (Native vs Pin Baseline vs TOMWare v2 -da)
+      - name: Run 19-Leaf Taxonomy Validation (Native vs Pin Baseline vs TOMWare.M -da)
         shell: pwsh
         run: |
           $out = ".\ci_results"
@@ -84,7 +84,7 @@ jobs:
           Write-Host "`n================ [2] PIN BASELINE (modules OFF) ================" -ForegroundColor Yellow
           .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_pin_baseline.json"
 
-          Write-Host "`n================ [3] PIN + TOMWare v2 (-da -mc) ================" -ForegroundColor Green
+          Write-Host "`n================ [3] PIN + TOMWare.M (-da -mc) ================" -ForegroundColor Green
           .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -mc -mcf "$out\taxonomy_module_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_tomware_da.json"
 
           Write-Host "`n================ [4] ONE-BY-ONE COUNTERMEASURE A/B PROTOCOL ================" -ForegroundColor Magenta
@@ -113,7 +113,7 @@ jobs:
             }
           }
 
-          Write-Host "`n================ [5] ORIGINAL PAPER ORACLES A/B (Pin-only vs TOMWare v2) ================" -ForegroundColor Cyan
+          Write-Host "`n================ [5] ORIGINAL PAPER ORACLES A/B (Pin-only vs TOMWare.M) ================" -ForegroundColor Cyan
           $origOracles = @(
             @{ Name = "TestAntiDebug.exe (-dd)";       Exe = ".\experiment\apps\oracles\TestAntiDebug.exe";       Flag = "-dd" },
             @{ Name = "TestGetEnvironments.exe (-de)"; Exe = ".\experiment\apps\oracles\TestGetEnvironments.exe"; Flag = "-de" },
@@ -171,7 +171,7 @@ jobs:
             .\pin\pin.exe -t .\x64\Release\TOMWare.dll $mode.Flag -mc -mcf "$out\ortho_$($mode.Tag)_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe --json "$out\taxonomy_tomware_$($mode.Tag).json"
           }
 
-          Write-Host "`n================ [9] TOMWare v2 Telemetry Summary ================" -ForegroundColor Cyan
+          Write-Host "`n================ [9] TOMWare.M Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }

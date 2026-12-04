@@ -237,6 +237,18 @@ static VOID OnSyscallExit(THREADID tid, CONTEXT* ctxt, SYSCALL_STANDARD std, VOI
         PIN_SetContextReg(ctxt, REG_GAX, state->forcedReturnValue);
     }
 
+#if defined(TARGET_IA32E) || defined(_WIN64)
+    // Park & Park (2024) Alg. 9 (System Call): on native x64, SYSCALL stores the
+    // return RIP in RCX. If DBI left RCX zeroed or pointing to a hidden DBI region,
+    // restore RCX to the real post-syscall instruction pointer.
+    const ADDRINT postRcx = PIN_GetContextReg(ctxt, REG_GCX);
+    const ADDRINT nextRip = PIN_GetContextReg(ctxt, REG_INST_PTR);
+    if (nextRip != 0 && (postRcx == 0 || DbiRegistry_IsHiddenAddress(postRcx)))
+    {
+        PIN_SetContextReg(ctxt, REG_GCX, nextRip);
+    }
+#endif
+
     state->active = false;
 }
 

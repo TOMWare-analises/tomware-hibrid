@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TOMWare v2 — Phase 1: Static Triage & Taxonomy Module Selector
+TOMWare.M — Phase 1: Static Triage & Taxonomy Module Selector
 
 Safely inspects a Windows PE binary (or password-protected ZIP in memory without
 writing malware to disk) and maps static indicators to the 3 TOMWare taxonomy
@@ -216,7 +216,7 @@ def analyze_pe_bytes(data: bytes, sample_name: str) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="TOMWare v2 Phase 1 — Static Triage")
+    ap = argparse.ArgumentParser(description="TOMWare.M Phase 1 — Static Triage")
     ap.add_argument("sample", help="Path to PE executable or password-protected .zip")
     ap.add_argument("--password", default="infected", help="ZIP password (default: infected)")
     ap.add_argument("--out", default="", help="Optional path to write JSON triage plan")
