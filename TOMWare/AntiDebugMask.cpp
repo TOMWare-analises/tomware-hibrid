@@ -421,35 +421,21 @@ static VOID OnFstenvAfter(THREADID tid, ADDRINT insAddr)
 // -----------------------------------------------------------------------------
 static PIN_LOCK g_cpuidLock;
 static bool g_cpuidLockInit = false;
-static std::unordered_map<THREADID, uint32_t> g_lastCpuidLeaf;
+static uint32_t g_lastCpuidLeaf[1024] = { 0 };
 
 static VOID PIN_FAST_ANALYSIS_CALL OnCpuidBefore(THREADID tid, ADDRINT eaxVal)
 {
     if (!g_adEnableStructural)
         return;
-    if (!g_cpuidLockInit)
-    {
-        PIN_InitLock(&g_cpuidLock);
-        g_cpuidLockInit = true;
-    }
-    PIN_GetLock(&g_cpuidLock, tid + 1);
-    g_lastCpuidLeaf[tid] = static_cast<uint32_t>(eaxVal & 0xFFFFFFFFU);
-    PIN_ReleaseLock(&g_cpuidLock);
+    if (tid < 1024)
+        g_lastCpuidLeaf[tid] = static_cast<uint32_t>(eaxVal & 0xFFFFFFFFU);
 }
 
 static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
 {
     if (!g_adEnableStructural || !ctxt)
         return;
-    uint32_t leaf = 0;
-    if (g_cpuidLockInit)
-    {
-        PIN_GetLock(&g_cpuidLock, tid + 1);
-        auto it = g_lastCpuidLeaf.find(tid);
-        if (it != g_lastCpuidLeaf.end())
-            leaf = it->second;
-        PIN_ReleaseLock(&g_cpuidLock);
-    }
+    const uint32_t leaf = (tid < 1024) ? g_lastCpuidLeaf[tid] : 0;
 
     if (leaf == 1U)
     {
@@ -458,7 +444,8 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
         {
             ecx &= ~(static_cast<ADDRINT>(1) << 31);
             PIN_SetContextReg(ctxt, REG_GCX, ecx);
-            ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, ip);
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetAddress(ip), false, true);
             PIN_ExecuteAt(ctxt);
         }
     }
@@ -468,7 +455,8 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
         PIN_SetContextReg(ctxt, REG_GBX, 0);
         PIN_SetContextReg(ctxt, REG_GCX, 0);
         PIN_SetContextReg(ctxt, REG_GDX, 0);
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, ip);
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetAddress(ip), false, true);
         PIN_ExecuteAt(ctxt);
     }
 }
