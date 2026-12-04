@@ -74,7 +74,22 @@ bool DbiRegistry_IsHiddenProcessNameA(const char* exeFile)
     const std::string base = DbiRegistry_ToLowerA(DbiRegistry_BaseNameA(exeFile).c_str());
     return base == "pin.exe"
         || base == "pin32.exe"
-        || base == "pin64.exe";
+        || base == "pin64.exe"
+        || base == "vboxservice.exe"
+        || base == "vboxtray.exe"
+        || base == "vmtoolsd.exe"
+        || base == "vmwaretray.exe"
+        || base == "vmwareuser.exe"
+        || base == "vmsrvc.exe"
+        || base == "qemu-ga.exe"
+        || base == "wireshark.exe"
+        || base == "procmon.exe"
+        || base == "procmon64.exe"
+        || base == "x64dbg.exe"
+        || base == "x32dbg.exe"
+        || base == "ollydbg.exe"
+        || base == "ida.exe"
+        || base == "ida64.exe";
 }
 
 bool DbiRegistry_IsHiddenProcessNameW(const wchar_t* exeFile)
@@ -82,7 +97,22 @@ bool DbiRegistry_IsHiddenProcessNameW(const wchar_t* exeFile)
     const std::wstring base = DbiRegistry_ToLowerW(DbiRegistry_BaseNameW(exeFile).c_str());
     return base == L"pin.exe"
         || base == L"pin32.exe"
-        || base == L"pin64.exe";
+        || base == L"pin64.exe"
+        || base == L"vboxservice.exe"
+        || base == L"vboxtray.exe"
+        || base == L"vmtoolsd.exe"
+        || base == L"vmwaretray.exe"
+        || base == L"vmwareuser.exe"
+        || base == L"vmsrvc.exe"
+        || base == L"qemu-ga.exe"
+        || base == L"wireshark.exe"
+        || base == L"procmon.exe"
+        || base == L"procmon64.exe"
+        || base == L"x64dbg.exe"
+        || base == L"x32dbg.exe"
+        || base == L"ollydbg.exe"
+        || base == L"ida.exe"
+        || base == L"ida64.exe";
 }
 
 bool DbiRegistry_IsHiddenModuleNameA(const char* moduleName)
@@ -94,6 +124,7 @@ bool DbiRegistry_IsHiddenModuleNameA(const char* moduleName)
         || base == "pincrt.dll"
         || base == "xed.dll"
         || base == "tomware.dll"
+        || base == "tomware32.dll"
         || base == "emptypintool.dll"
         || base == "fidelityprobe.dll"
         || base == "pin.exe";
@@ -108,6 +139,7 @@ bool DbiRegistry_IsHiddenModuleNameW(const wchar_t* moduleName)
         || base == L"pincrt.dll"
         || base == L"xed.dll"
         || base == L"tomware.dll"
+        || base == L"tomware32.dll"
         || base == L"emptypintool.dll"
         || base == L"fidelityprobe.dll"
         || base == L"pin.exe";

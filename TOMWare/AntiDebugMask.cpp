@@ -413,6 +413,66 @@ static VOID OnFstenvAfter(THREADID tid, ADDRINT insAddr)
     }
 }
 
+// -----------------------------------------------------------------------------
+// Anti-VM CPUID spoofing (pinVMShield parity inside Transp-Structural -ms):
+//   - Leaf 0x1: clear ECX bit 31 (Hypervisor Present bit).
+//   - Leaf 0x40000000..0x4000000F: zero hypervisor vendor signature (VMware,
+//     VBox, KVM, Microsoft Hv, QEMU) so guest sees bare-metal semantics.
+// -----------------------------------------------------------------------------
+static PIN_LOCK g_cpuidLock;
+static bool g_cpuidLockInit = false;
+static std::unordered_map<THREADID, uint32_t> g_lastCpuidLeaf;
+
+static VOID PIN_FAST_ANALYSIS_CALL OnCpuidBefore(THREADID tid, ADDRINT eaxVal)
+{
+    if (!g_adEnableStructural)
+        return;
+    if (!g_cpuidLockInit)
+    {
+        PIN_InitLock(&g_cpuidLock);
+        g_cpuidLockInit = true;
+    }
+    PIN_GetLock(&g_cpuidLock, tid + 1);
+    g_lastCpuidLeaf[tid] = static_cast<uint32_t>(eaxVal & 0xFFFFFFFFU);
+    PIN_ReleaseLock(&g_cpuidLock);
+}
+
+static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
+{
+    if (!g_adEnableStructural || !ctxt)
+        return;
+    uint32_t leaf = 0;
+    if (g_cpuidLockInit)
+    {
+        PIN_GetLock(&g_cpuidLock, tid + 1);
+        auto it = g_lastCpuidLeaf.find(tid);
+        if (it != g_lastCpuidLeaf.end())
+            leaf = it->second;
+        PIN_ReleaseLock(&g_cpuidLock);
+    }
+
+    if (leaf == 1U)
+    {
+        ADDRINT ecx = PIN_GetContextReg(ctxt, REG_GCX);
+        if (ecx & (static_cast<ADDRINT>(1) << 31))
+        {
+            ecx &= ~(static_cast<ADDRINT>(1) << 31);
+            PIN_SetContextReg(ctxt, REG_GCX, ecx);
+            ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, ip);
+            PIN_ExecuteAt(ctxt);
+        }
+    }
+    else if (leaf >= 0x40000000U && leaf <= 0x4000000FU)
+    {
+        PIN_SetContextReg(ctxt, REG_GAX, 0);
+        PIN_SetContextReg(ctxt, REG_GBX, 0);
+        PIN_SetContextReg(ctxt, REG_GCX, 0);
+        PIN_SetContextReg(ctxt, REG_GDX, 0);
+        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, ip);
+        PIN_ExecuteAt(ctxt);
+    }
+}
+
 static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
 {
     const OPCODE op = INS_Opcode(ins);
@@ -447,6 +507,19 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
             IARG_THREAD_ID, IARG_MEMORYWRITE_EA, IARG_END);
         INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnFstenvAfter),
             IARG_THREAD_ID, IARG_INST_PTR, IARG_END);
+    }
+    else if (op == XED_ICLASS_CPUID && INS_IsValidForIpointAfter(ins))
+    {
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnCpuidBefore),
+            IARG_FAST_ANALYSIS_CALL,
+            IARG_THREAD_ID,
+            IARG_REG_VALUE, REG_GAX,
+            IARG_END);
+        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnCpuidAfter),
+            IARG_THREAD_ID,
+            IARG_CONTEXT,
+            IARG_INST_PTR,
+            IARG_END);
     }
 }
 
