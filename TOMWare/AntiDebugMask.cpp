@@ -445,7 +445,7 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
             ecx &= ~(static_cast<ADDRINT>(1) << 31);
             PIN_SetContextReg(ctxt, REG_GCX, ecx);
             ModuleCounters_Taxonomy_RecordWithOrigin(
-                TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyIp(ip)), false, true);
+                TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip)), false, true);
             PIN_ExecuteAt(ctxt);
         }
     }
@@ -456,7 +456,7 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
         PIN_SetContextReg(ctxt, REG_GCX, 0);
         PIN_SetContextReg(ctxt, REG_GDX, 0);
         ModuleCounters_Taxonomy_RecordWithOrigin(
-            TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyIp(ip)), false, true);
+            TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip)), false, true);
         PIN_ExecuteAt(ctxt);
     }
 }
