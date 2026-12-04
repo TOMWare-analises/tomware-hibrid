@@ -125,27 +125,66 @@ TAXONOMY_CATALOG: Dict[str, Tuple[str, str, str, str]] = {
 }
 
 
+def _get_win_peak_mem_mb(handle: Any) -> float:
+    """Return PeakWorkingSetSize in MB for a Windows process handle (0.0 if unavailable)."""
+    if os.name != "nt" or not handle:
+        return 0.0
+    try:
+        import ctypes
+
+        class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+            _fields_ = [
+                ("cb", ctypes.c_uint32),
+                ("PageFaultCount", ctypes.c_uint32),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        counters = PROCESS_MEMORY_COUNTERS()
+        counters.cb = ctypes.sizeof(counters)
+        psapi = ctypes.WinDLL("psapi.dll")
+        if psapi.GetProcessMemoryInfo(ctypes.c_void_p(int(handle)), ctypes.byref(counters), counters.cb):
+            return round(counters.PeakWorkingSetSize / (1024.0 * 1024.0), 2)
+    except Exception:
+        pass
+    return 0.0
+
+
 def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_sec)
-        return {
-            "returncode": proc.returncode,
-            "stdout": proc.stdout,
-            "stderr": proc.stderr,
-            "timed_out": False,
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
-            "error": "",
-        }
-    except subprocess.TimeoutExpired as exc:
-        return {
-            "returncode": -1,
-            "stdout": (exc.stdout or "") if isinstance(exc.stdout, str) else "",
-            "stderr": (exc.stderr or "") if isinstance(exc.stderr, str) else "",
-            "timed_out": True,
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
-            "error": f"Timeout apos {timeout_sec}s",
-        }
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout_sec)
+            peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
+            return {
+                "returncode": proc.returncode,
+                "stdout": stdout or "",
+                "stderr": stderr or "",
+                "timed_out": False,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                "peak_mem_mb": peak_mb,
+                "error": "",
+            }
+        except subprocess.TimeoutExpired:
+            peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
+            proc.kill()
+            stdout, stderr = proc.communicate()
+            return {
+                "returncode": -1,
+                "stdout": stdout or "",
+                "stderr": stderr or "",
+                "timed_out": True,
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+                "peak_mem_mb": peak_mb,
+                "error": f"Timeout apos {timeout_sec}s",
+            }
     except FileNotFoundError as exc:
         return {
             "returncode": -2,
@@ -153,6 +192,7 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
             "stderr": str(exc),
             "timed_out": False,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+            "peak_mem_mb": 0.0,
             "error": f"Executavel nao encontrado: {exc}",
         }
     except Exception as exc:
@@ -162,6 +202,7 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
             "stderr": str(exc),
             "timed_out": False,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
+            "peak_mem_mb": 0.0,
             "error": f"Falha ao executar processo: {exc}",
         }
 
@@ -353,11 +394,11 @@ def main() -> int:
     round1_cmd = [args.pin, "-t", active_dll, "-q", "--", args.sample, *sample_args]
     r1 = run_cmd(round1_cmd, timeout_sec=args.timeout)
     if r1["timed_out"]:
-        ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms")
+        ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
     elif r1["returncode"] == 0:
-        ui.ok(f"Rodada 1 concluída | ExitCode=0 | tempo={r1['elapsed_ms']}ms")
+        ui.ok(f"Rodada 1 concluída | ExitCode=0 | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
     else:
-        ui.err(f"Rodada 1 encerrada com ExitCode={r1['returncode']} | tempo={r1['elapsed_ms']}ms", r1["error"] or r1["stderr"])
+        ui.err(f"Rodada 1 encerrada com ExitCode={r1['returncode']} | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB", r1["error"] or r1["stderr"])
     for line in r1["stdout"].strip().splitlines():
         print(f"    | {line}", flush=True)
 
@@ -372,13 +413,23 @@ def main() -> int:
     ]
     r2 = run_cmd(round2_cmd, timeout_sec=args.timeout)
     if r2["timed_out"]:
-        ui.warn(f"Rodada 2 atingiu timeout ({args.timeout}s) | tempo={r2['elapsed_ms']}ms")
+        ui.warn(f"Rodada 2 atingiu timeout ({args.timeout}s) | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB")
     elif r2["returncode"] == 0:
-        ui.ok(f"Rodada 2 concluída | ExitCode=0 | tempo={r2['elapsed_ms']}ms")
+        ui.ok(f"Rodada 2 concluída | ExitCode=0 | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB")
     else:
-        ui.err(f"Rodada 2 encerrada com ExitCode={r2['returncode']} | tempo={r2['elapsed_ms']}ms", r2["error"] or r2["stderr"])
+        ui.err(f"Rodada 2 encerrada com ExitCode={r2['returncode']} | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB", r2["error"] or r2["stderr"])
     for line in r2["stdout"].strip().splitlines():
         print(f"    | {line}", flush=True)
+
+    # Overhead comparison (Pin Baseline vs TOMWare.M)
+    t_delta = round(r2["elapsed_ms"] - r1["elapsed_ms"], 1)
+    t_ratio = round(r2["elapsed_ms"] / r1["elapsed_ms"], 2) if r1["elapsed_ms"] > 0 else 0.0
+    m_delta = round(r2["peak_mem_mb"] - r1["peak_mem_mb"], 2)
+    ui._safe_print(
+        f"\n  {ui.cyan('[OVERHEAD REAL: Pin Nativo vs TOMWare.M]')}\n"
+        f"    • Tempo   : Pin={r1['elapsed_ms']}ms | TOMWare.M={r2['elapsed_ms']}ms | Delta={t_delta:+.1f}ms ({t_ratio}x)\n"
+        f"    • Memória : Pin={r1['peak_mem_mb']}MB | TOMWare.M={r2['peak_mem_mb']}MB | Delta={m_delta:+.2f}MB"
+    )
 
     # ------------------------------------------------------------------
     # STEP 6: Runtime Evasion Breakdown, Correlation & Final Verdict
