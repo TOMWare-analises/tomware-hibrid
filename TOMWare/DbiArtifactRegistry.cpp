@@ -216,7 +216,7 @@ static void DiscoverPinAndSpoofPids()
     g_spoofParentPid = 0;
 
     WindowsAPI::HANDLE snap = WindowsAPI::CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE)
+    if (snap == reinterpret_cast<WindowsAPI::HANDLE>(static_cast<intptr_t>(-1)))
         return;
 
     uint32_t myParentPid = 0;
@@ -440,7 +440,7 @@ bool DbiRegistry_IsCurrentProcessHandle(WindowsAPI::HANDLE hProcess)
 {
     if (hProcess == nullptr)
         return false;
-    if (hProcess == reinterpret_cast<WindowsAPI::HANDLE>(static_cast<INT_PTR>(-1)))
+    if (hProcess == reinterpret_cast<WindowsAPI::HANDLE>(static_cast<intptr_t>(-1)))
         return true;
     const WindowsAPI::DWORD pid = WindowsAPI::GetProcessId(hProcess);
     return (pid != 0 && static_cast<uint32_t>(pid) == g_currentPid);
