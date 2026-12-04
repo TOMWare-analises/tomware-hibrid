@@ -265,14 +265,23 @@ def main() -> int:
 
     triage_path = out_dir / f"{tag}_phase1_static.json"
     triage_path.write_text(json.dumps(triage, indent=2), encoding="utf-8")
+    packers = triage.get("packers_detected", [])
+    packer_str = ", ".join(packers) if packers else "Nenhum detectado"
     ui.ok(
         f"PE analisado em memória | Arch={triage['arch']} | "
-        f"Entropia={triage['entropy']} | Empacotado/Ofuscado={triage['is_packed_or_obfuscated']}"
+        f"Entropia={triage['entropy']} | Empacotador/Protetor={packer_str} | "
+        f"Empacotado/Ofuscado={triage['is_packed_or_obfuscated']}"
     )
 
-    if triage.get("is_packed_or_obfuscated"):
+    high_ent_secs = [
+        f"{s['name']}({s['entropy']:.2f})"
+        for s in triage.get("sections", [])
+        if s.get("entropy", 0.0) >= 7.0
+    ]
+    if packers or high_ent_secs or triage.get("is_packed_or_obfuscated"):
         ui.warn(
-            f"Alta entropia/packer detectado ({triage.get('packer_reasons', [])}) -> "
+            f"[EMPACOTADOR/OFUSCAÇÃO] Packers={packer_str} | "
+            f"Seções alta entropia={high_ent_secs if high_ent_secs else 'Nenhuma'} -> "
             "evasões podem estar ocultas até o unpacking dinâmico."
         )
 
@@ -289,11 +298,11 @@ def main() -> int:
                     (tech_key, mod, f"Contramedida do módulo {mod} ({m['flag']})", "TA0005"),
                 ),
             )
-            sample_hits = ", ".join(hits[:4]) + ("..." if len(hits) > 4 else "")
+            sample_hits = ", ".join(hits[:8]) + ("..." if len(hits) > 8 else "")
             ui.warn(
                 f"[ESTÁTICA] Técnica Evasiva: {ui.bold(human)} ({mitre})\n"
-                f"      ↳ Indicadores  : {sample_hits}\n"
-                f"      ↳ Contramedida : {ui.green(cm_desc)} [{ui.cyan(mod_label)} {m['flag']}]"
+                f"      ↳ APIs/Funções/Parâmetros : {sample_hits}\n"
+                f"      ↳ Contramedida            : {ui.green(cm_desc)} [{ui.cyan(mod_label)} {m['flag']}]"
             )
     if not static_found_any:
         ui.ok("Nenhum indicador estático explícito de técnica evasiva encontrado na tabela de imports/strings.")
