@@ -1021,7 +1021,7 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExA(
         if (phkResult) *phkResult = nullptr;
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         return ERROR_FILE_NOT_FOUND;
     }
@@ -1037,7 +1037,7 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExW(
         if (phkResult) *phkResult = nullptr;
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         return ERROR_FILE_NOT_FOUND;
     }
@@ -1050,7 +1050,7 @@ static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesA(WindowsAPI::LPCSTR lpFil
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return INVALID_FILE_ATTRIBUTES;
@@ -1064,7 +1064,7 @@ static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesW(WindowsAPI::LPCWSTR lpFi
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return INVALID_FILE_ATTRIBUTES;
@@ -1078,7 +1078,7 @@ static WindowsAPI::HWND WINAPI Hook_FindWindowA(WindowsAPI::LPCSTR lpClassName, 
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
@@ -1092,7 +1092,7 @@ static WindowsAPI::HWND WINAPI Hook_FindWindowW(WindowsAPI::LPCWSTR lpClassName,
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
