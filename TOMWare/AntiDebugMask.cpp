@@ -440,7 +440,7 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
         INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnFpuInstruction),
             IARG_THREAD_ID, IARG_INST_PTR, IARG_END);
     }
-    else if ((op == XED_ICLASS_FSTENV || op == XED_ICLASS_FNSTENV)
+    else if (op == XED_ICLASS_FNSTENV
         && INS_IsMemoryWrite(ins) && INS_IsValidForIpointAfter(ins))
     {
         INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnFstenvBefore),
