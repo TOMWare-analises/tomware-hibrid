@@ -178,6 +178,22 @@ def analyze_pe_bytes(data: bytes, sample_name: str) -> Dict[str, Any]:
     sec_off = pe_off + 24 + opt_size
 
     packer_section_hit = False
+    packers_detected: List[str] = []
+    packer_section_map = [
+        ("upx", "UPX"),
+        ("vmp", "VMProtect"),
+        ("themida", "Themida/WinLicense"),
+        ("winlic", "Themida/WinLicense"),
+        ("aspack", "ASPack"),
+        ("adata", "ASPack"),
+        ("mpress", "MPRESS"),
+        ("pec", "PECompact"),
+        ("enigma", "Enigma Protector"),
+        ("obsidium", "Obsidium"),
+        ("nsp", "NsPack"),
+        ("petite", "Petite"),
+        ("fsg", "FSG"),
+    ]
     for i in range(num_sec):
         off = sec_off + i * 40
         if off + 40 > len(data):
@@ -190,8 +206,25 @@ def analyze_pe_bytes(data: bytes, sample_name: str) -> Dict[str, Any]:
         low_name = sname.lower()
         if any(h in low_name for h in PACKER_SECTION_HINTS):
             packer_section_hit = True
+        for hint, pname in packer_section_map:
+            if hint in low_name and pname not in packers_detected:
+                packers_detected.append(pname)
 
     data_lower = data.lower()
+    for sig, pname in (
+        (b"upx!", "UPX"),
+        (b"vmprotect", "VMProtect"),
+        (b"themida", "Themida/WinLicense"),
+        (b"aspack", "ASPack"),
+        (b"pecompact", "PECompact"),
+        (b"mpress", "MPRESS"),
+        (b"enigma protector", "Enigma Protector"),
+        (b"confuserex", "ConfuserEx"),
+        (b"pyinstaller", "PyInstaller"),
+    ):
+        if sig in data_lower and pname not in packers_detected:
+            packers_detected.append(pname)
+    result["packers_detected"] = packers_detected
     total_hits = 0
     for mod_name, leaf_map in MODULE_SIGNATURES.items():
         for leaf_name, patterns in leaf_map.items():
