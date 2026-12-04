@@ -442,10 +442,10 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
         ADDRINT ecx = PIN_GetContextReg(ctxt, REG_GCX);
         if (ecx & (static_cast<ADDRINT>(1) << 31))
         {
+            // Silently clear the Hypervisor Present bit (ECX[31]) without flagging
+            // benign CRT CPU-feature detection (__isa_available_init) as evasion.
             ecx &= ~(static_cast<ADDRINT>(1) << 31);
             PIN_SetContextReg(ctxt, REG_GCX, ecx);
-            ModuleCounters_Taxonomy_RecordWithOrigin(
-                TAX_DBI_FINGERPRINTS, CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip)), false, true);
             PIN_ExecuteAt(ctxt);
         }
     }
