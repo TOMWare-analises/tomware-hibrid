@@ -1019,7 +1019,10 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExA(
     if (g_peEnableStructural && IsVmRegistryPathA(lpSubKey))
     {
         if (phkResult) *phkResult = nullptr;
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         return ERROR_FILE_NOT_FOUND;
     }
     return pRegOpenKeyExA ? pRegOpenKeyExA(hKey, lpSubKey, ulOptions, samDesired, phkResult) : ERROR_FILE_NOT_FOUND;
@@ -1032,7 +1035,10 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExW(
     if (g_peEnableStructural && IsVmRegistryPathW(lpSubKey))
     {
         if (phkResult) *phkResult = nullptr;
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         return ERROR_FILE_NOT_FOUND;
     }
     return pRegOpenKeyExW ? pRegOpenKeyExW(hKey, lpSubKey, ulOptions, samDesired, phkResult) : ERROR_FILE_NOT_FOUND;
@@ -1042,7 +1048,10 @@ static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesA(WindowsAPI::LPCSTR lpFil
 {
     if (g_peEnableStructural && IsVmArtifactFileA(lpFileName))
     {
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return INVALID_FILE_ATTRIBUTES;
     }
@@ -1053,7 +1062,10 @@ static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesW(WindowsAPI::LPCWSTR lpFi
 {
     if (g_peEnableStructural && IsVmArtifactFileW(lpFileName))
     {
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return INVALID_FILE_ATTRIBUTES;
     }
@@ -1064,7 +1076,10 @@ static WindowsAPI::HWND WINAPI Hook_FindWindowA(WindowsAPI::LPCSTR lpClassName, 
 {
     if (g_peEnableStructural && (IsVmWindowNameA(lpClassName) || IsVmWindowNameA(lpWindowName)))
     {
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }
@@ -1075,7 +1090,10 @@ static WindowsAPI::HWND WINAPI Hook_FindWindowW(WindowsAPI::LPCWSTR lpClassName,
 {
     if (g_peEnableStructural && (IsVmWindowNameW(lpClassName) || IsVmWindowNameW(lpWindowName)))
     {
-        ModuleCounters_Taxonomy_OnHit("dbi_fingerprints", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
         WindowsAPI::SetLastError(ERROR_FILE_NOT_FOUND);
         return nullptr;
     }

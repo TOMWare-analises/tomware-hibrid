@@ -909,7 +909,10 @@ static WindowsAPI::BOOL WINAPI Hook_GlobalMemoryStatusEx(WindowsAPI::LPMEMORYSTA
             lpBuffer->ullTotalPhys = kMinRealisticRam;
             if (lpBuffer->ullAvailPhys < kMinRealisticRam / 2)
                 lpBuffer->ullAvailPhys = kMinRealisticRam / 2;
-            ModuleCounters_Taxonomy_OnHit("ram_usage", true, TOMWARE_RETURN_ADDRESS());
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_RAM_USAGE,
+                CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+                false, true);
         }
     }
     return ok;
@@ -922,7 +925,10 @@ static void WINAPI Hook_GetSystemInfo(WindowsAPI::LPSYSTEM_INFO lpSystemInfo)
     if (lpSystemInfo && g_skEnableTemporal && lpSystemInfo->dwNumberOfProcessors < 4)
     {
         lpSystemInfo->dwNumberOfProcessors = 4;
-        ModuleCounters_Taxonomy_OnHit("ram_usage", true, TOMWARE_RETURN_ADDRESS());
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_RAM_USAGE,
+            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            false, true);
     }
 }
 
