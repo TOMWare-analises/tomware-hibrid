@@ -69,24 +69,32 @@ class UI:
     def dim(self, text: str) -> str:
         return self._c("90", text)
 
+    def _safe_print(self, text: str) -> None:
+        try:
+            print(text, flush=True)
+        except UnicodeEncodeError:
+            enc = getattr(sys.stdout, "encoding", None) or "ascii"
+            safe = text.replace("✓", "OK").replace("✗", "X").replace("↳", "->").replace("—", "-")
+            print(safe.encode(enc, errors="replace").decode(enc, errors="replace"), flush=True)
+
     def ok(self, msg: str) -> None:
-        print(f"  {self.green('[✓]')} {msg}", flush=True)
+        self._safe_print(f"  {self.green('[✓]')} {msg}")
 
     def err(self, msg: str, detail: str = "") -> None:
-        print(f"  {self.red('[✗]')} {self.red(msg)}", flush=True)
+        self._safe_print(f"  {self.red('[✗]')} {self.red(msg)}")
         if detail:
             for line in detail.strip().splitlines()[:6]:
-                print(f"      {self.red('↳')} {line}", flush=True)
+                self._safe_print(f"      {self.red('↳')} {line}")
 
     def warn(self, msg: str) -> None:
-        print(f"  {self.yellow('[!]')} {msg}", flush=True)
+        self._safe_print(f"  {self.yellow('[!]')} {msg}")
 
     def step(self, idx: int, total: int, title: str) -> None:
-        print(f"\n{self.cyan(f'[{idx}/{total}]')} {self.bold(title)}", flush=True)
+        self._safe_print(f"\n{self.cyan(f'[{idx}/{total}]')} {self.bold(title)}")
 
     def banner(self, title: str) -> None:
         bar = "=" * 78
-        print(f"\n{self.cyan(bar)}\n  {self.bold(title)}\n{self.cyan(bar)}", flush=True)
+        self._safe_print(f"\n{self.cyan(bar)}\n  {self.bold(title)}\n{self.cyan(bar)}")
 
 
 # ---------------------------------------------------------------------------

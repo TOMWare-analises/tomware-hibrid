@@ -500,30 +500,30 @@ WRAP(wRtlCompareUnicodeString)(PCUNICODE_STRING s1, PCUNICODE_STRING s2, Windows
     return reinterpret_cast<fn>(orig)(s1, s2, caseInsensitive);
 }
 
-struct Hook { const char* name; AFUNPTR wrap; int argc; };
+struct Hook { const char* name; AFUNPTR wrap; int argc; bool isStdcall; };
 static const Hook gTable[] = {
-    { "memcmp",                  (AFUNPTR)wMemcmpA,                3 },
-    { "_memcmp",                 (AFUNPTR)wMemcmpA,                3 },
-    { "__acrt_memcmp",           (AFUNPTR)wMemcmpA,                3 },
-    { "bcmp",                    (AFUNPTR)wMemcmpA,                3 },
-    { "memicmp",                 (AFUNPTR)wMemcmpI,                3 },
-    { "_memicmp",                (AFUNPTR)wMemcmpI,                3 },
-    { "_memicmp_l",              (AFUNPTR)wMemcmpIL,               4 },
-    { "memcmp_s",                (AFUNPTR)wMemcmpS,                5 },
-    { "wmemcmp",                 (AFUNPTR)wWmemcmp,                3 },
-    { "wmemcmp_s",               (AFUNPTR)wWmemcmpS,               5 },
-    { "RtlCompareMemory",        (AFUNPTR)wRtlCmpMem,              3 },
-    { "RtlEqualMemory",          (AFUNPTR)wRtlEqMem,               3 },
-    { "strstr",                  (AFUNPTR)wStrstr,                 2 },
-    { "wcsstr",                  (AFUNPTR)wWcsstr,                 2 },
-    { "strcmp",                  (AFUNPTR)wStrcmp,                 2 },
-    { "_stricmp",                (AFUNPTR)wStricmp,                2 },
-    { "stricmp",                 (AFUNPTR)wStricmp,                2 },
-    { "wcscmp",                  (AFUNPTR)wWcscmp,                 2 },
-    { "_wcsicmp",                (AFUNPTR)wWcsicmp,                2 },
-    { "wcsicmp",                 (AFUNPTR)wWcsicmp,                2 },
-    { "RtlCompareUnicodeString", (AFUNPTR)wRtlCompareUnicodeString,3 },
-    { nullptr, nullptr, 0 }
+    { "memcmp",                  (AFUNPTR)wMemcmpA,                3, false },
+    { "_memcmp",                 (AFUNPTR)wMemcmpA,                3, false },
+    { "__acrt_memcmp",           (AFUNPTR)wMemcmpA,                3, false },
+    { "bcmp",                    (AFUNPTR)wMemcmpA,                3, false },
+    { "memicmp",                 (AFUNPTR)wMemcmpI,                3, false },
+    { "_memicmp",                (AFUNPTR)wMemcmpI,                3, false },
+    { "_memicmp_l",              (AFUNPTR)wMemcmpIL,               4, false },
+    { "memcmp_s",                (AFUNPTR)wMemcmpS,                5, false },
+    { "wmemcmp",                 (AFUNPTR)wWmemcmp,                3, false },
+    { "wmemcmp_s",               (AFUNPTR)wWmemcmpS,               5, false },
+    { "RtlCompareMemory",        (AFUNPTR)wRtlCmpMem,              3, true  },
+    { "RtlEqualMemory",          (AFUNPTR)wRtlEqMem,               3, true  },
+    { "strstr",                  (AFUNPTR)wStrstr,                 2, false },
+    { "wcsstr",                  (AFUNPTR)wWcsstr,                 2, false },
+    { "strcmp",                  (AFUNPTR)wStrcmp,                 2, false },
+    { "_stricmp",                (AFUNPTR)wStricmp,                2, false },
+    { "stricmp",                 (AFUNPTR)wStricmp,                2, false },
+    { "wcscmp",                  (AFUNPTR)wWcscmp,                 2, false },
+    { "_wcsicmp",                (AFUNPTR)wWcsicmp,                2, false },
+    { "wcsicmp",                 (AFUNPTR)wWcsicmp,                2, false },
+    { "RtlCompareUnicodeString", (AFUNPTR)wRtlCompareUnicodeString,3, true  },
+    { nullptr, nullptr, 0, false }
 };
 
 VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
@@ -549,13 +549,32 @@ VOID InstMemcmpMask::InstrumentFunction(RTN rtn, VOID*)
         }
         else if (h->argc == 3)
         {
-            RTN_ReplaceSignature(rtn, h->wrap,
-                IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
-                IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
-                IARG_FUNCARG_ENTRYPOINT_VALUE, 2,
-                IARG_PTR, orig,
-                IARG_RETURN_IP,
-                IARG_END);
+            if (h->isStdcall)
+            {
+                PROTO proto = PROTO_Allocate(
+                    PIN_PARG(ADDRINT), CALLINGSTD_STDCALL, h->name,
+                    PIN_PARG(ADDRINT), PIN_PARG(ADDRINT), PIN_PARG(ADDRINT),
+                    PIN_PARG_END());
+                RTN_ReplaceSignature(rtn, h->wrap,
+                    IARG_PROTOTYPE, proto,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 2,
+                    IARG_PTR, orig,
+                    IARG_RETURN_IP,
+                    IARG_END);
+                PROTO_Free(proto);
+            }
+            else
+            {
+                RTN_ReplaceSignature(rtn, h->wrap,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 0,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 1,
+                    IARG_FUNCARG_ENTRYPOINT_VALUE, 2,
+                    IARG_PTR, orig,
+                    IARG_RETURN_IP,
+                    IARG_END);
+            }
         }
         else if (h->argc == 4)
         {
