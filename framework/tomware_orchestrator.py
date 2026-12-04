@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-TOMWare v2 — Hybrid 2-Phase Orchestrator (Static Triage -> Dynamic Interception)
+TOMWare.M — Hybrid 2-Phase Orchestrator (Static Triage -> Dynamic Interception)
 
 Interactive research-grade terminal checklist:
   - Live step-by-step status with green [✓] OK, red [✗] ERROR, and yellow [!] EVASION
   - Prints every static & dynamic evasive technique detected, its taxonomy module,
-    MITRE ATT&CK TA0005 mapping, and the exact TOMWare v2 countermeasure activated
+    MITRE ATT&CK TA0005 mapping, and the exact TOMWare.M countermeasure activated
   - Preserves full Schema v2 hybrid_report.json output and CLI compatibility
 """
 
@@ -190,7 +190,7 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="TOMWare v2 Hybrid 2-Phase Orchestrator")
+    ap = argparse.ArgumentParser(description="TOMWare.M Hybrid 2-Phase Orchestrator")
     ap.add_argument("--sample", required=True, help="Path to target Windows x64 PE executable")
     ap.add_argument("--sample-args", default="", help="Space-separated arguments passed to the target executable")
     ap.add_argument("--pin", required=True, help="Path to pin.exe")
@@ -202,7 +202,7 @@ def main() -> int:
     args = ap.parse_args()
 
     ui = UI(use_color=not args.no_color)
-    ui.banner(f"TOMWare v2 — Monitor Híbrido de Análise | Amostra: {os.path.basename(args.sample)}")
+    ui.banner(f"TOMWare.M — Monitor Híbrido de Análise | Amostra: {os.path.basename(args.sample)}")
 
     # ------------------------------------------------------------------
     # STEP 1: Pre-flight validation checklist
@@ -316,9 +316,9 @@ def main() -> int:
         print(f"    | {line}", flush=True)
 
     # ------------------------------------------------------------------
-    # STEP 5: Phase 2 — Round 2 (Pin + TOMWare v2 with Selected Modules)
+    # STEP 5: Phase 2 — Round 2 (Pin + TOMWare.M with Selected Modules)
     # ------------------------------------------------------------------
-    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare v2 ({' '.join(flags)} -mc)")
+    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({' '.join(flags)} -mc)")
     events_path = out_dir / f"{tag}_phase2_events.json"
     round2_cmd = [
         args.pin, "-t", args.tomware_dll, *flags, "-mc", "-mcf", str(events_path), "-q",

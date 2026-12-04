@@ -12,6 +12,8 @@
 
 static bool g_adEnableStructural = false;
 static bool g_adEnableTemporal = false;
+static TLS_KEY g_fpuIpKey = INVALID_TLS_KEY;
+static TLS_KEY g_fpuEnvEaKey = INVALID_TLS_KEY;
 
 #if defined(TARGET_IA32E) || defined(_WIN64)
 #define TOMWARE_PEB_OFFSET_PROCESSHEAP   0x30
@@ -360,7 +362,8 @@ static void OnNtGetContextThreadExit(
 }
 
 // -----------------------------------------------------------------------------
-// Layer 4: Instruction-level trap interception (Unsupported Behaviors: INT 2D / ICEBP)
+// Layer 4: Instruction-level trap interception (Unsupported Behaviors:
+//          INT 2D / ICEBP & Park & Park 2024 Alg. 8 FPU State FLDZ/FSTENV)
 // -----------------------------------------------------------------------------
 
 static VOID OnAntiDebugTrapHit(ADDRINT insAddr)
@@ -369,6 +372,45 @@ static VOID OnAntiDebugTrapHit(ADDRINT insAddr)
         CallerAttribution_ClassifyAddress(insAddr));
     ModuleCounters_AntiDebug_OnTrapNeutralized();
     ModuleCounters_Taxonomy_RecordWithOrigin(TAX_UNSUPPORTED_BEHAVIORS, isTarget, false, true);
+}
+
+static VOID OnFpuInstruction(THREADID tid, ADDRINT insAddr)
+{
+    if (g_fpuIpKey != INVALID_TLS_KEY)
+        PIN_SetThreadData(g_fpuIpKey, reinterpret_cast<void*>(insAddr), tid);
+}
+
+static VOID OnFstenvBefore(THREADID tid, ADDRINT writeEa)
+{
+    if (g_fpuEnvEaKey != INVALID_TLS_KEY)
+        PIN_SetThreadData(g_fpuEnvEaKey, reinterpret_cast<void*>(writeEa), tid);
+}
+
+static VOID OnFstenvAfter(THREADID tid, ADDRINT insAddr)
+{
+    if (g_fpuIpKey == INVALID_TLS_KEY || g_fpuEnvEaKey == INVALID_TLS_KEY)
+        return;
+
+    const ADDRINT realFpuIp = reinterpret_cast<ADDRINT>(PIN_GetThreadData(g_fpuIpKey, tid));
+    const ADDRINT envEa = reinterpret_cast<ADDRINT>(PIN_GetThreadData(g_fpuEnvEaKey, tid));
+    if (realFpuIp == 0 || envEa == 0)
+        return;
+
+    // Protected-mode 32-bit FSTENV writes a 28-byte structure where FPU IP is at offset +0x0C.
+    uint32_t savedIp32 = 0;
+    uint32_t* ipField = reinterpret_cast<uint32_t*>(envEa + 0x0C);
+    if (PIN_SafeCopy(&savedIp32, ipField, sizeof(savedIp32)) == sizeof(savedIp32))
+    {
+        const uint32_t expectedIp32 = static_cast<uint32_t>(realFpuIp & 0xFFFFFFFFULL);
+        if (savedIp32 != expectedIp32)
+        {
+            PIN_SafeCopy(ipField, &expectedIp32, sizeof(expectedIp32));
+            const bool isTarget = CallerAttribution_IsTargetOrigin(
+                CallerAttribution_ClassifyAddress(insAddr));
+            ModuleCounters_AntiDebug_OnTrapNeutralized();
+            ModuleCounters_Taxonomy_RecordWithOrigin(TAX_UNSUPPORTED_BEHAVIORS, isTarget, false, true);
+        }
+    }
 }
 
 static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
@@ -391,6 +433,20 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
         // ICEBP (0xF1) anti-debug / anti-DBI single-step trap.
         INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnAntiDebugTrapHit),
             IARG_INST_PTR, IARG_END);
+    }
+    else if (op == XED_ICLASS_FLDZ || op == XED_ICLASS_FLD1 || op == XED_ICLASS_FNOP)
+    {
+        // Park & Park (2024) Alg. 8: track real application IP of FPU instructions.
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnFpuInstruction),
+            IARG_THREAD_ID, IARG_INST_PTR, IARG_END);
+    }
+    else if ((op == XED_ICLASS_FSTENV || op == XED_ICLASS_FNSTENV)
+        && INS_IsMemoryWrite(ins) && INS_IsValidForIpointAfter(ins))
+    {
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnFstenvBefore),
+            IARG_THREAD_ID, IARG_MEMORYWRITE_EA, IARG_END);
+        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnFstenvAfter),
+            IARG_THREAD_ID, IARG_INST_PTR, IARG_END);
     }
 }
 
@@ -444,6 +500,10 @@ VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
 
     if (g_adEnableTemporal)
     {
+        if (g_fpuIpKey == INVALID_TLS_KEY)
+            g_fpuIpKey = PIN_CreateThreadDataKey(nullptr);
+        if (g_fpuEnvEaKey == INVALID_TLS_KEY)
+            g_fpuEnvEaKey = PIN_CreateThreadDataKey(nullptr);
         INS_AddInstrumentFunction(AntiDebugMask_InstrumentInstruction, 0);
     }
 }
