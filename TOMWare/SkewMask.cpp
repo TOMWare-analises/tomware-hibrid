@@ -911,7 +911,7 @@ static WindowsAPI::BOOL WINAPI Hook_GlobalMemoryStatusEx(WindowsAPI::LPMEMORYSTA
                 lpBuffer->ullAvailPhys = kMinRealisticRam / 2;
             ModuleCounters_Taxonomy_RecordWithOrigin(
                 TAX_RAM_USAGE,
-                CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+                CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
                 false, true);
         }
     }
@@ -927,7 +927,7 @@ static void WINAPI Hook_GetSystemInfo(WindowsAPI::LPSYSTEM_INFO lpSystemInfo)
         lpSystemInfo->dwNumberOfProcessors = 4;
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_RAM_USAGE,
-            CallerAttribution_IsTargetAddress(reinterpret_cast<ADDRINT>(_ReturnAddress())),
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
             false, true);
     }
 }
