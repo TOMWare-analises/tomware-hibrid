@@ -191,10 +191,11 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="TOMWare.M Hybrid 2-Phase Orchestrator")
-    ap.add_argument("--sample", required=True, help="Path to target Windows x64 PE executable")
+    ap.add_argument("--sample", required=True, help="Path to target Windows PE executable (x64 or x86)")
     ap.add_argument("--sample-args", default="", help="Space-separated arguments passed to the target executable")
     ap.add_argument("--pin", required=True, help="Path to pin.exe")
-    ap.add_argument("--tomware-dll", required=True, help="Path to TOMWare.dll")
+    ap.add_argument("--tomware-dll", required=True, help="Path to 64-bit TOMWare.dll")
+    ap.add_argument("--tomware-dll32", default="", help="Optional path to 32-bit TOMWare32.dll (auto-detected if omitted)")
     ap.add_argument("--out-dir", default="hybrid_results", help="Output directory for JSON reports")
     ap.add_argument("--modules", default="", help="Optional comma-separated module override: Transp-Structural,Transp-Temporal,Overhead")
     ap.add_argument("--timeout", type=int, default=30, help="Per-run timeout in seconds")
@@ -299,12 +300,35 @@ def main() -> int:
         badge = ui.green("ATIVADO ") if active else ui.dim("INATIVO ")
         print(f"      • {mod:18s} ({m['flag']}) : [{badge}] | folhas estáticas={list(m['indicators'].keys())}", flush=True)
 
+    # Select 32-bit vs 64-bit Pintool automatically based on Phase 1 PE arch
+    active_dll = args.tomware_dll
+    if triage.get("arch") == "x86":
+        candidates = []
+        if args.tomware_dll32:
+            candidates.append(Path(args.tomware_dll32))
+        dll64 = Path(args.tomware_dll)
+        candidates.extend([
+            dll64.parent / "TOMWare32.dll",
+            dll64.parent.parent.parent / "x86" / "Release" / "TOMWare32.dll",
+            dll64.parent.parent.parent / "Win32" / "Release" / "TOMWare.dll",
+        ])
+        found32 = next((str(c) for c in candidates if c.exists()), "")
+        if found32:
+            active_dll = found32
+            ui.ok(f"Binário 32-bit (x86) detectado -> Pintool 32-bit selecionado automaticamente: {active_dll}")
+        else:
+            ui.err(
+                "Binário 32-bit (x86) detectado, mas TOMWare32.dll não foi encontrada.",
+                "Informe --tomware-dll32 <caminho> ou compile Release|Win32."
+            )
+            return 4
+
     # ------------------------------------------------------------------
     # STEP 4: Phase 2 — Round 1 (Pin ONLY Baseline)
     # ------------------------------------------------------------------
-    ui.step(4, 6, "Fase 2 (Rodada 1/2) — Baseline Intel Pin SEM Contramedidas")
+    ui.step(4, 6, f"Fase 2 (Rodada 1/2) — Baseline Intel Pin ({triage.get('arch', 'x64')}) SEM Contramedidas")
     print("================ [PHASE 2: DYNAMIC A/B INTERCEPTION] ================", flush=True)
-    round1_cmd = [args.pin, "-t", args.tomware_dll, "-q", "--", args.sample, *sample_args]
+    round1_cmd = [args.pin, "-t", active_dll, "-q", "--", args.sample, *sample_args]
     r1 = run_cmd(round1_cmd, timeout_sec=args.timeout)
     if r1["timed_out"]:
         ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms")
@@ -318,10 +342,10 @@ def main() -> int:
     # ------------------------------------------------------------------
     # STEP 5: Phase 2 — Round 2 (Pin + TOMWare.M with Selected Modules)
     # ------------------------------------------------------------------
-    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({' '.join(flags)} -mc)")
+    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({triage.get('arch', 'x64')} | {' '.join(flags)} -mc)")
     events_path = out_dir / f"{tag}_phase2_events.json"
     round2_cmd = [
-        args.pin, "-t", args.tomware_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
+        args.pin, "-t", active_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
         "--", args.sample, *sample_args,
     ]
     r2 = run_cmd(round2_cmd, timeout_sec=args.timeout)
