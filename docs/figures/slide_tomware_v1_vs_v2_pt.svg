@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810">
+  <defs>
+    <style>
+      .slide-title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 25px; font-weight: 700; fill: #0F172A; }
+      .slide-sub { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 400; fill: #475569; }
+      .panel-hdr { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #FFFFFF; }
+      .panel-tag { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #E2E8F0; }
+      .sec-title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #1E293B; }
+      .sec-title-v2 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 700; fill: #0F3B6E; }
+      .body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11.2px; font-weight: 400; fill: #334155; }
+      .body-muted { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11.2px; font-weight: 400; fill: #475569; }
+      .badge-txt { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #FFFFFF; }
+      .delta-title { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 700; fill: #FFFFFF; }
+      .delta-sub { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 500; fill: #E0F2FE; }
+      .kpi-num { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 800; }
+      .kpi-lbl { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #334155; }
+      .kpi-sub { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 400; fill: #64748B; }
+    </style>
+
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="v1Hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <linearGradient id="v2Hdr" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="midGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+
+    <marker id="arrWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0284C7"/>
+    </marker>
+  </defs>
+
+  <!-- Fundo Slide 16:9 -->
+  <rect x="0" y="0" width="1440" height="810" fill="url(#bgGrad)"/>
+
+  <!-- Cabeçalho do Slide -->
+  <rect x="28" y="18" width="1384" height="66" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+  <rect x="28" y="18" width="8" height="66" rx="4" fill="#1E40AF"/>
+  <text x="54" y="47" class="slide-title">Evolução Arquitetural: TOMWare.M (v1) → TOMWare v2</text>
+  <text x="54" y="70" class="slide-sub">De contramedidas acopladas de fase única para um framework híbrido, zero-patch e ortogonal à taxonomia (19/19 folhas)</text>
+
+  <!-- ===================================================================== -->
+  <!-- PAINEL ESQUERDO: ANTES — TOMWare.M (v1)                               -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="98" width="584" height="584" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.6"/>
+  <rect x="28" y="98" width="584" height="52" rx="12" fill="url(#v1Hdr)"/>
+  <rect x="28" y="132" width="584" height="18" fill="url(#v1Hdr)"/>
+  <text x="48" y="123" class="panel-hdr">ANTES — TOMWare.M (v1 • Artigo Original)</text>
+  <text x="48" y="141" class="panel-tag">Execução manual em fase única • 5 contramedidas planas • Cobertura parcial</text>
+
+  <!-- Bloco v1 - 1: Fase 1 Ausente -->
+  <rect x="48" y="166" width="544" height="72" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="64" y="188" class="sec-title">1. Planejamento e Triagem Estática</text>
+  <text x="64" y="207" class="body-muted">• Não existente: ativação manual por linha de comando para cada amostra.</text>
+  <text x="64" y="224" class="body-muted">• Sem detecção prévia de packers, entropia ou mapeamento MITRE ATT&amp;CK.</text>
+
+  <!-- Bloco v1 - 2: Contramedidas Planas -->
+  <rect x="48" y="250" width="544" height="128" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="64" y="272" class="sec-title">2. Organização das Contramedidas</text>
+  <text x="64" y="291" class="body-muted">• 5 módulos planos ligados de forma acoplada (sem ortogonalidade à taxonomia):</text>
+  <rect x="64" y="302" width="96" height="22" rx="5" fill="#64748B"/>
+  <text x="112" y="317" text-anchor="middle" class="badge-txt">AntiDebug</text>
+  <rect x="166" y="302" width="102" height="22" rx="5" fill="#64748B"/>
+  <text x="217" y="317" text-anchor="middle" class="badge-txt">ProcessEnum</text>
+  <rect x="274" y="302" width="102" height="22" rx="5" fill="#64748B"/>
+  <text x="325" y="317" text-anchor="middle" class="badge-txt">SanitizeEnv</text>
+  <rect x="382" y="302" width="102" height="22" rx="5" fill="#64748B"/>
+  <text x="433" y="317" text-anchor="middle" class="badge-txt">MemcmpMask</text>
+  <rect x="490" y="302" width="86" height="22" rx="5" fill="#64748B"/>
+  <text x="533" y="317" text-anchor="middle" class="badge-txt">SkewMask</text>
+  <text x="64" y="344" class="body-muted">• Lacunas temporais e de overhead: sem mitigação para compilação JIT, RAM,</text>
+  <text x="64" y="361" class="body-muted">  contagem de handles, páginas de guarda, TLS avançado ou syscalls diretas.</text>
+
+  <!-- Bloco v1 - 3: Camada de Interceptação -->
+  <rect x="48" y="390" width="544" height="114" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="64" y="412" class="sec-title">3. Camada de Interceptação SO / DBI</text>
+  <text x="64" y="431" class="body-muted">• Hooks majoritariamente em nível WinAPI / wrappers de usuário.</text>
+  <text x="64" y="448" class="body-muted">• Vulnerável a direct syscalls e checagens de integridade de bibliotecas.</text>
+  <text x="64" y="465" class="body-muted">• Artefatos residuais (ex.: renomeação de variáveis de ambiente, processo pai).</text>
+  <text x="64" y="482" class="body-muted">• Sem separação entre chamadas do alvo e ruído interno do Windows/CRT.</text>
+
+  <!-- Bloco v1 - 4: Relatório e Validação -->
+  <rect x="48" y="516" width="544" height="148" rx="8" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.2"/>
+  <text x="64" y="538" class="sec-title">4. Telemetria e Avaliação</text>
+  <text x="64" y="558" class="body-muted">• Relatório resumido simples (status, tempo total e código de saída).</text>
+  <text x="64" y="576" class="body-muted">• Logs em disco durante a execução (risco de overhead e detecção por I/O).</text>
+  <text x="64" y="594" class="body-muted">• Sem veredito automatizado de evasão nem correlação estático-dinâmica.</text>
+  <rect x="64" y="612" width="512" height="36" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+  <text x="320" y="634" text-anchor="middle" class="sec-title" fill="#991B1B">Limitação: cobertura parcial das 19 folhas da taxonomia &amp; acoplamento</text>
+
+  <!-- ===================================================================== -->
+  <!-- COLUNA CENTRAL: 4 PILARES DE EVOLUÇÃO                                 -->
+  <!-- ===================================================================== -->
+  <rect x="630" y="176" width="180" height="74" rx="10" fill="url(#midGrad)" stroke="#0369A1" stroke-width="1.3"/>
+  <text x="720" y="203" text-anchor="middle" class="delta-title">+ Pipeline Híbrido</text>
+  <text x="720" y="220" text-anchor="middle" class="delta-sub">Fase 1 Estática → Fase 2 A/B</text>
+  <text x="720" y="235" text-anchor="middle" class="delta-sub">Planejamento adaptativo</text>
+
+  <rect x="630" y="274" width="180" height="74" rx="10" fill="url(#midGrad)" stroke="#0369A1" stroke-width="1.3"/>
+  <text x="720" y="301" text-anchor="middle" class="delta-title">+ 3 Módulos Ortogonais</text>
+  <text x="720" y="318" text-anchor="middle" class="delta-sub">Estrutural (11) • Temporal (4)</text>
+  <text x="720" y="333" text-anchor="middle" class="delta-sub">Overhead (4) = 19/19 folhas</text>
+
+  <rect x="630" y="408" width="180" height="74" rx="10" fill="url(#midGrad)" stroke="#0369A1" stroke-width="1.3"/>
+  <text x="720" y="435" text-anchor="middle" class="delta-title">+ Núcleo Zero-Patch</text>
+  <text x="720" y="452" text-anchor="middle" class="delta-sub">API + Syscall + Instrução</text>
+  <text x="720" y="467" text-anchor="middle" class="delta-sub">Relógio virtual monotônico</text>
+
+  <rect x="630" y="532" width="180" height="74" rx="10" fill="url(#midGrad)" stroke="#0369A1" stroke-width="1.3"/>
+  <text x="720" y="559" text-anchor="middle" class="delta-title">+ Atribuição de Origem</text>
+  <text x="720" y="576" text-anchor="middle" class="delta-sub">Alvo vs. Ruído do SO</text>
+  <text x="720" y="591" text-anchor="middle" class="delta-sub">0% falsos positivos</text>
+
+  <!-- Setas centrais apontando para v2 -->
+  <line x1="810" y1="213" x2="824" y2="213" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrWhite)"/>
+  <line x1="810" y1="311" x2="824" y2="311" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrWhite)"/>
+  <line x1="810" y1="445" x2="824" y2="445" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrWhite)"/>
+  <line x1="810" y1="569" x2="824" y2="569" stroke="#0284C7" stroke-width="2.4" marker-end="url(#arrWhite)"/>
+
+  <!-- ===================================================================== -->
+  <!-- PAINEL DIREITO: AGORA — TOMWare v2                                    -->
+  <!-- ===================================================================== -->
+  <rect x="828" y="98" width="584" height="584" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="828" y="98" width="584" height="52" rx="12" fill="url(#v2Hdr)"/>
+  <rect x="828" y="132" width="584" height="18" fill="url(#v2Hdr)"/>
+  <text x="848" y="123" class="panel-hdr">AGORA — TOMWare v2 (Nova Arquitetura)</text>
+  <text x="848" y="141" class="panel-tag">Híbrido em 2 fases • Ortogonalidade estrita • Cobertura integral 19/19</text>
+
+  <!-- Bloco v2 - 1: Fase 1 Estática -->
+  <rect x="848" y="166" width="544" height="72" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="864" y="188" class="sec-title-v2">1. Fase 1 — Triagem Estática e Orquestração A/B</text>
+  <text x="864" y="207" class="body">• Análise estática em memória (entropia, packers e MITRE ATT&amp;CK TA0005).</text>
+  <text x="864" y="224" class="body">• Planeja módulos e executa rodadas pareadas (Baseline vs. TOMWare v2).</text>
+
+  <!-- Bloco v2 - 2: 3 Módulos Ortogonais -->
+  <rect x="848" y="250" width="544" height="128" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3"/>
+  <text x="864" y="272" class="sec-title-v2">2. Fase 2 — 3 Módulos Estritamente Ortogonais (19/19 Folhas)</text>
+  <rect x="864" y="284" width="166" height="44" rx="6" fill="#1E4E8C"/>
+  <text x="947" y="303" text-anchor="middle" class="badge-txt">Transp-Structural</text>
+  <text x="947" y="319" text-anchor="middle" class="delta-sub">11 folhas estruturais</text>
+
+  <rect x="1038" y="284" width="166" height="44" rx="6" fill="#2F855A"/>
+  <text x="1121" y="303" text-anchor="middle" class="badge-txt">Transp-Temporal</text>
+  <text x="1121" y="319" text-anchor="middle" class="delta-sub">4 folhas temporais</text>
+
+  <rect x="1212" y="284" width="164" height="44" rx="6" fill="#C53030"/>
+  <text x="1294" y="303" text-anchor="middle" class="badge-txt">Overhead</text>
+  <text x="1294" y="319" text-anchor="middle" class="delta-sub">4 folhas de latência</text>
+
+  <text x="864" y="348" class="body">• Ativação modular independente sem interferência cruzada (ablação limpa).</text>
+  <text x="864" y="365" class="body">• Compatibilidade retroativa total com as flags de ablação da v1.</text>
+
+  <!-- Bloco v2 - 3: Núcleo 4 Camadas -->
+  <rect x="848" y="390" width="544" height="114" rx="8" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.3"/>
+  <text x="864" y="412" class="sec-title-v2">3. Motor Núcleo 4-Camadas (Zero-Patch &amp; Virtualização)</text>
+  <text x="864" y="431" class="body">• Interceptação em API, Syscall e Instrução sem modificar bibliotecas do SO.</text>
+  <text x="864" y="448" class="body">• Registro unificado de artefatos (processos, módulos, memória, RAM e handles).</text>
+  <text x="864" y="465" class="body">• Relógio virtual monotônico 64 bits (zero regressões sob JIT/carregamento).</text>
+  <text x="864" y="482" class="body">• Atribuição de origem em APIs e syscalls distinguindo alvo vs. ruído do SO.</text>
+
+  <!-- Bloco v2 - 4: Telemetria e Veredito -->
+  <rect x="848" y="516" width="544" height="148" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.3"/>
+  <text x="864" y="538" class="sec-title-v2">4. Telemetria em Memória e Relatório Híbrido</text>
+  <text x="864" y="558" class="body">• Zero escrita em disco no caminho crítico (flush único na finalização).</text>
+  <text x="864" y="576" class="body">• Relatório estruturado correlacionando indicadores estáticos vs. mitigações reais.</text>
+  <text x="864" y="594" class="body">• Veredito objetivo de evasão com rastreabilidade folha-a-folha da taxonomia.</text>
+  <rect x="864" y="612" width="512" height="36" rx="6" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+  <text x="1120" y="634" text-anchor="middle" class="sec-title" fill="#065F46">Ganho Comprovado: 19/19 transparência + ortogonalidade diagonal + 0% FP</text>
+
+  <!-- ===================================================================== -->
+  <!-- BARRA INFERIOR: KPIs VALIDADOS EM WINDOWS x64                         -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="698" width="1384" height="94" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+
+  <!-- KPI 1 -->
+  <rect x="46" y="712" width="320" height="66" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.2"/>
+  <text x="206" y="740" text-anchor="middle" class="kpi-num" fill="#1E40AF">9/19 → 19/19</text>
+  <text x="206" y="758" text-anchor="middle" class="kpi-lbl">Transparência na Taxonomia</text>
+  <text x="206" y="772" text-anchor="middle" class="kpi-sub">Pin Baseline vs. TOMWare v2 (100%)</text>
+
+  <!-- KPI 2 -->
+  <rect x="388" y="712" width="320" height="66" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.2"/>
+  <text x="548" y="740" text-anchor="middle" class="kpi-num" fill="#047857">11 + 4 + 4</text>
+  <text x="548" y="758" text-anchor="middle" class="kpi-lbl">Ortogonalidade Estrita</text>
+  <text x="548" y="772" text-anchor="middle" class="kpi-sub">Matriz diagonal validada sem vazamento</text>
+
+  <!-- KPI 3 -->
+  <rect x="730" y="712" width="320" height="66" rx="8" fill="#F5F3FF" stroke="#DDD6FE" stroke-width="1.2"/>
+  <text x="890" y="740" text-anchor="middle" class="kpi-num" fill="#6D28D9">0% FP</text>
+  <text x="890" y="758" text-anchor="middle" class="kpi-lbl">Falsos Positivos em Benignos</text>
+  <text x="890" y="772" text-anchor="middle" class="kpi-sub">Atribuição de origem em APIs e syscalls</text>
+
+  <!-- KPI 4 -->
+  <rect x="1072" y="712" width="320" height="66" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.2"/>
+  <text x="1232" y="740" text-anchor="middle" class="kpi-num" fill="#C2410C">100% A/B</text>
+  <text x="1232" y="758" text-anchor="middle" class="kpi-lbl">Evasões Neutralizadas</text>
+  <text x="1232" y="772" text-anchor="middle" class="kpi-sub">Oráculos originais + suítes avançadas</text>
+</svg>

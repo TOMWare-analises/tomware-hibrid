@@ -270,6 +270,21 @@ static void OnNtQueryInformationProcessExit(
         ModuleCounters_AntiDebug_OnSyscallMasked();
         ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, state->isDirectSyscall, true);
     }
+#if defined(TARGET_IA32E)
+    else if (infoClass == static_cast<ULONG>(ProcessWow64Information) && infoLen >= sizeof(ULONG_PTR))
+    {
+        // Native x64 process: Wow64 PEB pointer must be 0. Themida RESEARCH_BACKLOG —
+        // safe scalar spoof only on IA32E; do not force 0 under true WoW64 without a 32-bit oracle.
+        ULONG_PTR zero = 0;
+        PIN_SafeCopy(infoBuf, &zero, sizeof(zero));
+        if (retLen && PIN_CheckWriteAccess(retLen))
+            *retLen = static_cast<ULONG>(sizeof(zero));
+        state->overrideReturn = true;
+        state->forcedReturnValue = static_cast<ADDRINT>(STATUS_SUCCESS);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, isTarget, state->isDirectSyscall, true);
+    }
+#endif
     (void)retVal;
 }
 
@@ -500,23 +515,65 @@ static VOID AntiDebugMask_InstrumentTemporal(INS ins, VOID*)
     }
 }
 
-// Structural transparency (-ms): Anti-VM CPUID (pinVMShield parity). Must NOT
-// depend on -mt — previously CPUID lived in the temporal INS callback and
-// silently required both modules.
+// Structural transparency (-ms): Anti-VM CPUID + RDMSR (pinVMShield-class).
+// Must NOT depend on -mt.
+static uint32_t g_lastMsrIndex[1024] = { 0 };
+
+static VOID PIN_FAST_ANALYSIS_CALL OnRdmsrBefore(THREADID tid, ADDRINT ecxVal)
+{
+    if (!g_adEnableStructural)
+        return;
+    if (tid < 1024)
+        g_lastMsrIndex[tid] = static_cast<uint32_t>(ecxVal & 0xFFFFFFFFU);
+}
+
+static VOID OnRdmsrAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
+{
+    if (!g_adEnableStructural || !ctxt)
+        return;
+    const uint32_t msr = (tid < 1024) ? g_lastMsrIndex[tid] : 0;
+    // Hypervisor MSR range (Intel SDM): 0x40000000–0x400000FF
+    if (msr < 0x40000000U || msr > 0x400000FFU)
+        return;
+    PIN_SetContextReg(ctxt, REG_GAX, 0);
+    PIN_SetContextReg(ctxt, REG_GDX, 0);
+    ModuleCounters_Taxonomy_RecordWithOrigin(
+        TAX_DBI_FINGERPRINTS,
+        CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip)),
+        false, true);
+    PIN_ExecuteAt(ctxt);
+}
+
 static VOID AntiDebugMask_InstrumentStructural(INS ins, VOID*)
 {
-    if (INS_Opcode(ins) != XED_ICLASS_CPUID || !INS_IsValidForIpointAfter(ins))
+    const OPCODE op = INS_Opcode(ins);
+    if (op == XED_ICLASS_CPUID && INS_IsValidForIpointAfter(ins))
+    {
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnCpuidBefore),
+            IARG_FAST_ANALYSIS_CALL,
+            IARG_THREAD_ID,
+            IARG_REG_VALUE, REG_GAX,
+            IARG_END);
+        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnCpuidAfter),
+            IARG_THREAD_ID,
+            IARG_CONTEXT,
+            IARG_INST_PTR,
+            IARG_END);
         return;
-    INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnCpuidBefore),
-        IARG_FAST_ANALYSIS_CALL,
-        IARG_THREAD_ID,
-        IARG_REG_VALUE, REG_GAX,
-        IARG_END);
-    INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnCpuidAfter),
-        IARG_THREAD_ID,
-        IARG_CONTEXT,
-        IARG_INST_PTR,
-        IARG_END);
+    }
+    if (op == XED_ICLASS_RDMSR && INS_IsValidForIpointAfter(ins))
+    {
+        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnRdmsrBefore),
+            IARG_FAST_ANALYSIS_CALL,
+            IARG_THREAD_ID,
+            IARG_REG_VALUE, REG_GCX,
+            IARG_END);
+        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnRdmsrAfter),
+            IARG_THREAD_ID,
+            IARG_CONTEXT,
+            IARG_INST_PTR,
+            IARG_END);
+    }
 }
 
 // -----------------------------------------------------------------------------

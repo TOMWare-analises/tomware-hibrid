@@ -6,6 +6,7 @@
 #include "utils.h"
 #include "ModuleCounters.h"
 
+#include <cstddef>
 #include <cstring>
 #include <intrin.h>
 #include <string>
@@ -1097,6 +1098,67 @@ static WindowsAPI::UINT WINAPI Hook_GetSystemFirmwareTable(
     return ret;
 }
 
+// Minimal IP_ADAPTER_INFO walk (iphlpapi) — scrub guest NIC OUIs under -ms.
+#ifndef TOMWARE_MAX_ADAPTER_NAME_LENGTH
+#define TOMWARE_MAX_ADAPTER_NAME_LENGTH 256
+#endif
+#ifndef TOMWARE_MAX_ADAPTER_DESCRIPTION_LENGTH
+#define TOMWARE_MAX_ADAPTER_DESCRIPTION_LENGTH 128
+#endif
+#ifndef TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH
+#define TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH 8
+#endif
+#pragma pack(push, 8)
+struct TomwareIpAdapterInfo
+{
+    TomwareIpAdapterInfo* Next;
+    WindowsAPI::DWORD ComboIndex;
+    char AdapterName[TOMWARE_MAX_ADAPTER_NAME_LENGTH + 4];
+    char Description[TOMWARE_MAX_ADAPTER_DESCRIPTION_LENGTH + 4];
+    WindowsAPI::UINT AddressLength;
+    unsigned char Address[TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH];
+};
+#pragma pack(pop)
+
+typedef WindowsAPI::DWORD(WINAPI* GetAdaptersInfo_t)(void* adapterInfo, WindowsAPI::PULONG sizePointer);
+static GetAdaptersInfo_t pGetAdaptersInfo = nullptr;
+
+static WindowsAPI::DWORD WINAPI Hook_GetAdaptersInfo(void* adapterInfo, WindowsAPI::PULONG sizePointer)
+{
+    WindowsAPI::DWORD ret = pGetAdaptersInfo ? pGetAdaptersInfo(adapterInfo, sizePointer) : static_cast<WindowsAPI::DWORD>(-1);
+    if (!g_peEnableStructural || ret != 0 || !adapterInfo)
+        return ret;
+
+    bool scrubbed = false;
+    TomwareIpAdapterInfo* cur = reinterpret_cast<TomwareIpAdapterInfo*>(adapterInfo);
+    while (cur != nullptr)
+    {
+        TomwareIpAdapterInfo local{};
+        if (PIN_SafeCopy(&local, cur, sizeof(local)) != sizeof(local))
+            break;
+        if (local.AddressLength > 0 && local.AddressLength <= TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH
+            && DbiRegistry_IsVmMacOui(local.Address, local.AddressLength))
+        {
+            if (DbiRegistry_ScrubVmMacOui(local.Address, local.AddressLength))
+            {
+                const size_t off = offsetof(TomwareIpAdapterInfo, Address);
+                PIN_SafeCopy(reinterpret_cast<unsigned char*>(cur) + off,
+                    local.Address, local.AddressLength);
+                scrubbed = true;
+            }
+        }
+        cur = local.Next;
+    }
+    if (scrubbed)
+    {
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
+            false, true);
+    }
+    return ret;
+}
+
 // Direct-syscall anti-VM: deny open/query when ObjectName or ValueName matches VM artifacts.
 static bool ReadObjectNameW(POBJECT_ATTRIBUTES oa, std::wstring& out)
 {
@@ -1203,9 +1265,16 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
     const bool isPsapi = (low.find("psapi.dll") != std::string::npos);
     const bool isAdvapi32 = (low.find("advapi32.dll") != std::string::npos);
     const bool isUser32 = (low.find("user32.dll") != std::string::npos);
+    const bool isIphlpapi = (low.find("iphlpapi.dll") != std::string::npos);
 
-    if (!isKernel32 && !isKernelBase && !isPsapi && !isAdvapi32 && !isUser32)
+    if (!isKernel32 && !isKernelBase && !isPsapi && !isAdvapi32 && !isUser32 && !isIphlpapi)
         return;
+
+    if (g_peEnableStructural && isIphlpapi)
+    {
+        PatchApiSafe(img, "GetAdaptersInfo", AFUNPTR(Hook_GetAdaptersInfo),
+            reinterpret_cast<AFUNPTR*>(&pGetAdaptersInfo));
+    }
 
     if (g_peEnableStructural && (isAdvapi32 || isKernelBase))
     {

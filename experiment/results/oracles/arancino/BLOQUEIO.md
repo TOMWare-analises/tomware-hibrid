@@ -53,6 +53,17 @@ Nao pode:
 
 Future work (Etapa 9, pedido 23/10): (a) TOMWare Win32 + Pin 3.28 ia32, oraculos e corpus 32-bit opcional; (b) bake-off Arancino num protocolo 32-bit partilhado. Texto para o �VIII: `09_values/FUTURE_WORK.md`. Nao e debito desta revisao.
 
+## Prep status (2026-12, phd-v2-framework) — still NOT a bake-off
+
+| Item | Status |
+|---|---|
+| `TOMWare32.dll` (Pin 3.28 ia32) | Built + CI hard-gated 19/19 |
+| `EvasiveMalwareSim32.exe` / `TestTaxonomySuite32.exe` | Built; hybrid antivm `-ms` in CI |
+| Shared 32-bit malware corpus for Arancino protocol | **Still absent** |
+| Pin 2.14 + VS2010 Arancino build | **Not in repo** — still blocked |
+
+Conclusion unchanged: architectural prep for (a) advanced; (b) bake-off remains invalid until a shared 32-bit protocol exists. Do **not** claim coverage/crash/perf vs Arancino.
+
 ## Relacao com COBAI / Peekaboo
 
 Ausentes do repo. Sao arquitecturas diferentes (DBI dedicada; extracao de comportamento), nao Pintools no Pin 3.28. Continua so Table 1.

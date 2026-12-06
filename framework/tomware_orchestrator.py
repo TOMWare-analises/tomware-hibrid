@@ -247,6 +247,7 @@ GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
     "File_VBoxGuest.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
     "File_vmmouse.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
     "SMBIOS_FirmwareVmMarker": ("SMBIOS", "ProcessEnumMask GetSystemFirmwareTable scrub", "-ms"),
+    "MAC_VmOui": ("MAC", "ProcessEnumMask GetAdaptersInfo OUI scrub", "-ms"),
     "RAM_Below_4GB": ("SandboxHW", "SkewMask GlobalMemoryStatusEx floor", "-mt"),
     "CPUs_Below_2": ("SandboxHW", "SkewMask GetSystemInfo floor", "-mt"),
     "IsDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
