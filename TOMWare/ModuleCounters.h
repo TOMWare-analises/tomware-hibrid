@@ -94,5 +94,6 @@ void ModuleCounters_Skew_OnJitCompileTicks(INT64 ticks);
 void ModuleCounters_Skew_OnImageLoadTicks(INT64 ticks);
 void ModuleCounters_Skew_OnCpuTimeCompensated();
 void ModuleCounters_Skew_OnRamCompensated();
+void ModuleCounters_Skew_SetJitCalibration(double nsPerIns, double qpcFreqHz, UINT64 tracesCompiled, UINT64 calibrationSamples);
 
 #endif // MODULE_COUNTERS_H

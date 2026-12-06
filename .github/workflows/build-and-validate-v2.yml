@@ -82,10 +82,10 @@ jobs:
         shell: cmd
         run: |
           cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
-          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib
+          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib advapi32.lib
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars32.bat"
           cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite32.exe /link psapi.lib winmm.lib
-          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim32.exe /link psapi.lib winmm.lib
+          cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim32.exe /link psapi.lib winmm.lib advapi32.lib
 
       - name: Run 19-Leaf Taxonomy Validation (Native vs Pin Baseline vs TOMWare.M -da)
         shell: pwsh
@@ -112,7 +112,8 @@ jobs:
             @{ Name = "DefendAll (-da) Packer";   Flag = "-da"; Profile = "packer"      },
             @{ Name = "DefendAll (-da) APT";      Flag = "-da"; Profile = "apt_loader"  },
             @{ Name = "DefendAll (-da) VMP-Adv";  Flag = "-da"; Profile = "vmp_advanced"},
-            @{ Name = "DefendAll (-da) Benign";   Flag = "-da"; Profile = "benign"      }
+            @{ Name = "DefendAll (-da) Benign";   Flag = "-da"; Profile = "benign"      },
+            @{ Name = "AntiVM (-da) SMBIOS/Reg/CPUID/Firmware"; Flag = "-da"; Profile = "antivm" }
           )
           foreach ($item in $abMatrix) {
             $prof = $item.Profile
@@ -171,10 +172,11 @@ jobs:
 
           Write-Host "`n================ [7] HYBRID 2-PHASE PIPELINE (Phase 1 Static -> Phase 2 Dynamic) ================" -ForegroundColor Magenta
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile packer" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_time" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Overhead" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_debug" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile temporal_stress" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Temporal" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile park2024_suite" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural,Transp-Temporal" --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_time" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Overhead" --out-dir "$out\hybrid_overhead_cal"
 
           Write-Host "`n================ [8] STRICT MODULE ORTHOGONALITY MATRIX (-ms vs -mt vs -mo vs -da) ================" -ForegroundColor Cyan
           foreach ($mode in @(

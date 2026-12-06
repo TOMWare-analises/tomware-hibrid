@@ -428,7 +428,8 @@ def main() -> int:
     ui._safe_print(
         f"\n  {ui.cyan('[OVERHEAD REAL: Pin Nativo vs TOMWare.M]')}\n"
         f"    • Tempo   : Pin={r1['elapsed_ms']}ms | TOMWare.M={r2['elapsed_ms']}ms | Delta={t_delta:+.1f}ms ({t_ratio}x)\n"
-        f"    • Memória : Pin={r1['peak_mem_mb']}MB | TOMWare.M={r2['peak_mem_mb']}MB | Delta={m_delta:+.2f}MB"
+        f"    • Memória : Pin={r1['peak_mem_mb']}MB | TOMWare.M={r2['peak_mem_mb']}MB | Delta={m_delta:+.2f}MB\n"
+        f"    • Nota    : wall-clock do lab (nao e o relogio virtual -mo visto pela amostra)"
     )
 
     # ------------------------------------------------------------------
@@ -488,13 +489,46 @@ def main() -> int:
             f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
         )
 
+    skew = events.get("skew_mask", {}) if isinstance(events, dict) else {}
+    if skew:
+        ui._safe_print(
+            f"\n  {ui.cyan('[CALIBRACAO JIT / -mo (telemetria da DLL)]')}\n"
+            f"    • jit_ns_per_ins          = {skew.get('jit_ns_per_ins', 'n/a')}\n"
+            f"    • qpc_freq_hz             = {skew.get('qpc_freq_hz', 'n/a')}\n"
+            f"    • traces_compiled         = {skew.get('traces_compiled', 'n/a')}\n"
+            f"    • jit_calibration_samples = {skew.get('jit_calibration_samples', 'n/a')}\n"
+            f"    • jit_compile_ticks_total = {skew.get('jit_compile_ticks_total', 'n/a')}\n"
+            f"    • rdtsc_virtualized       = {skew.get('rdtsc_virtualized', 'n/a')}"
+        )
+
     report = {
         "sample": args.sample,
         "sample_args": args.sample_args,
         "phase1_static_triage": triage,
         "phase2_selected_flags": flags,
-        "phase2_round1_pin_only": {"returncode": r1["returncode"], "timed_out": r1["timed_out"], "elapsed_ms": r1["elapsed_ms"]},
-        "phase2_round2_tomware": {"returncode": r2["returncode"], "timed_out": r2["timed_out"], "elapsed_ms": r2["elapsed_ms"]},
+        "phase2_round1_pin_only": {
+            "returncode": r1["returncode"],
+            "timed_out": r1["timed_out"],
+            "elapsed_ms": r1["elapsed_ms"],
+            "peak_mem_mb": r1.get("peak_mem_mb", 0.0),
+        },
+        "phase2_round2_tomware": {
+            "returncode": r2["returncode"],
+            "timed_out": r2["timed_out"],
+            "elapsed_ms": r2["elapsed_ms"],
+            "peak_mem_mb": r2.get("peak_mem_mb", 0.0),
+        },
+        "overhead_wall_clock": {
+            "pin_ms": r1["elapsed_ms"],
+            "tomware_ms": r2["elapsed_ms"],
+            "delta_ms": t_delta,
+            "ratio": t_ratio,
+            "pin_peak_mem_mb": r1.get("peak_mem_mb", 0.0),
+            "tomware_peak_mem_mb": r2.get("peak_mem_mb", 0.0),
+            "mem_delta_mb": m_delta,
+            "note": "wall-clock do laboratorio; relogio virtual da amostra esta em -mo / skew_mask",
+        },
+        "skew_mask_calibration": skew,
         "phase2_module_actions": module_summary,
         "evasion_verdict": verdict,
     }

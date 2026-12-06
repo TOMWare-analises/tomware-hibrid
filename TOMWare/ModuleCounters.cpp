@@ -73,6 +73,10 @@ struct CountersState
     INT64 sk_image_load_ticks_total;
     uint64_t sk_cpu_time_compensated;
     uint64_t sk_ram_compensated;
+    double sk_jit_ns_per_ins;
+    double sk_qpc_freq_hz;
+    UINT64 sk_traces_compiled;
+    UINT64 sk_jit_calibration_samples;
 
     // 19-leaf Taxonomy telemetry
     LeafCounter leaves[TAX_LEAF_COUNT];
@@ -488,6 +492,17 @@ void ModuleCounters_Skew_OnRamCompensated()
     PIN_ReleaseLock(&g_lock);
 }
 
+void ModuleCounters_Skew_SetJitCalibration(double nsPerIns, double qpcFreqHz, UINT64 tracesCompiled, UINT64 calibrationSamples)
+{
+    if (!g_enabled) return;
+    PIN_GetLock(&g_lock, 1);
+    g_state.sk_jit_ns_per_ins = nsPerIns;
+    g_state.sk_qpc_freq_hz = qpcFreqHz;
+    g_state.sk_traces_compiled = tracesCompiled;
+    g_state.sk_jit_calibration_samples = calibrationSamples;
+    PIN_ReleaseLock(&g_lock);
+}
+
 static void WriteLeafJson(std::ofstream& out, const CountersState& snap, TaxonomyLeaf leaf, bool comma)
 {
     out << "      \"" << g_leafNames[leaf] << "\": { \"intercepted\": "
@@ -563,7 +578,11 @@ void ModuleCounters_DumpJson()
     out << "    \"jit_compile_ticks_total\": " << snap.sk_jit_compile_ticks_total << ",\n";
     out << "    \"image_load_ticks_total\": " << snap.sk_image_load_ticks_total << ",\n";
     out << "    \"cpu_time_compensated\": " << snap.sk_cpu_time_compensated << ",\n";
-    out << "    \"ram_compensated\": " << snap.sk_ram_compensated << "\n";
+    out << "    \"ram_compensated\": " << snap.sk_ram_compensated << ",\n";
+    out << "    \"jit_ns_per_ins\": " << snap.sk_jit_ns_per_ins << ",\n";
+    out << "    \"qpc_freq_hz\": " << snap.sk_qpc_freq_hz << ",\n";
+    out << "    \"traces_compiled\": " << snap.sk_traces_compiled << ",\n";
+    out << "    \"jit_calibration_samples\": " << snap.sk_jit_calibration_samples << "\n";
     out << "  },\n";
     out << "  \"taxonomy_coverage\": {\n";
     out << "    \"transparency_structural\": {\n";
