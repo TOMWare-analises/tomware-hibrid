@@ -115,14 +115,43 @@ jobs:
             @{ Name = "DefendAll (-da) Benign";   Flag = "-da"; Profile = "benign"      },
             @{ Name = "AntiVM (-da) SMBIOS/Reg/CPUID/Firmware"; Flag = "-da"; Profile = "antivm" }
           )
+          function Get-OracleDetectedBy([string]$logPath) {
+            $gates = @()
+            if (Test-Path $logPath) {
+              Get-Content $logPath | ForEach-Object {
+                if ($_ -match 'DETECTED_BY=(.+)$') { $gates += $Matches[1].Trim() }
+              }
+            }
+            return ,$gates
+          }
           foreach ($item in $abMatrix) {
             $prof = $item.Profile
             $flag = $item.Flag
             Write-Host "`n>>> [$($item.Name)] | Sample: $prof" -ForegroundColor Yellow
+            $r1Log = "$out\ab_${prof}_r1.txt"
+            $r2Log = "$out\ab_${prof}_r2.txt"
             Write-Host "  [Round 1] Pin ONLY (no countermeasure):"
-            .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
+            & .\pin\pin.exe -t .\x64\Release\TOMWare.dll -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof *> $r1Log
+            Get-Content $r1Log | ForEach-Object { Write-Host $_ }
             Write-Host "  [Round 2] Pin + TOMWare ($flag -mc):"
-            .\pin\pin.exe -t .\x64\Release\TOMWare.dll $flag -mc -mcf "$out\ab_${prof}_events.json" -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof
+            & .\pin\pin.exe -t .\x64\Release\TOMWare.dll $flag -mc -mcf "$out\ab_${prof}_events.json" -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile $prof *> $r2Log
+            Get-Content $r2Log | ForEach-Object { Write-Host $_ }
+            $g1 = @(Get-OracleDetectedBy $r1Log)
+            $g2 = @(Get-OracleDetectedBy $r2Log)
+            $cleared = @($g1 | Where-Object { $_ -and ($g2 -notcontains $_) })
+            $remaining = @($g2)
+            Write-Host "  [GATE TRIAGE $prof] Pin=$($g1.Count) gates | TOMWare=$($g2.Count) gates | cleared=$($cleared.Count) | remaining=$($remaining.Count)" -ForegroundColor Cyan
+            if ($cleared.Count -gt 0) { Write-Host ("    cleared  : " + ($cleared -join ", ")) -ForegroundColor Green }
+            if ($remaining.Count -gt 0) { Write-Host ("    remaining: " + ($remaining -join ", ")) -ForegroundColor Yellow }
+            elseif ($g1.Count -gt 0) { Write-Host "    all_cleared: PAYLOAD should execute under TOMWare" -ForegroundColor Green }
+            @{
+              profile = $prof
+              flag = $flag
+              pin_failed_gates = @($g1)
+              tomware_failed_gates = @($g2)
+              cleared_by_tomware = @($cleared)
+              remaining_after_tomware = @($remaining)
+            } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 "$out\ab_${prof}_gates.json"
             if (Test-Path "$out\ab_${prof}_events.json") {
               $ev = (Get-Content "$out\ab_${prof}_events.json" -Raw | ConvertFrom-Json).evasion_verdict
               Write-Host ("  Evasion Verdict [$prof / $flag]: " + ($ev | ConvertTo-Json -Compress))

@@ -238,6 +238,103 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
     return summary
 
 
+# Oracle stdout gate tags -> (channel, countermeasure, module_flags)
+GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
+    "CPUID_HypervisorBit": ("CPUID", "AntiDebugMask CPUID leaf-1", "-ms -mt"),
+    "CPUID_HypervisorVendor": ("CPUID", "AntiDebugMask CPUID 0x40000000..F", "-ms -mt"),
+    "Reg_VMwareTools": ("Registry", "ProcessEnumMask RegOpenKeyEx", "-ms"),
+    "Reg_VBoxGuestAdditions": ("Registry", "ProcessEnumMask RegOpenKeyEx", "-ms"),
+    "File_VBoxGuest.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
+    "File_vmmouse.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
+    "SMBIOS_FirmwareVmMarker": ("SMBIOS", "ProcessEnumMask GetSystemFirmwareTable scrub", "-ms"),
+    "RAM_Below_4GB": ("SandboxHW", "SkewMask GlobalMemoryStatusEx floor", "-mt"),
+    "CPUs_Below_2": ("SandboxHW", "SkewMask GetSystemInfo floor", "-mt"),
+    "IsDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
+    "CheckRemoteDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
+    "ProcessDebugPort": ("AntiDebug", "AntiDebugMask NtQueryInformationProcess", "-ms / -dd"),
+    "EnvVars_PIN": ("Environment", "SanitizePinEnvVars", "-ms / -de"),
+    "ProcessEnum_pin.exe": ("ProcessEnum", "ProcessEnumMask", "-ms / -dp"),
+    "DbiFingerprint_Module": ("ProcessEnum", "ProcessEnumMask module hide", "-ms / -dp"),
+    "MaxHandles": ("Temporal", "ProcessEnumMask handle-count", "-mt / -dp"),
+    "RamUsage_WS_MB": ("Temporal", "SkewMask RAM compensate", "-mt / -do"),
+    "CompilingTime_ColdCycles": ("Overhead", "SkewMask RDTSC/JIT", "-mo / -do"),
+    "LoadingTime_ms": ("Overhead", "SkewMask LoadLibrary", "-mo / -do"),
+    "CacheSignature_RWX": ("Memory", "InstMemcmpMask NtQueryVirtualMemory", "-ms / -dm"),
+    "CodePattern_memcmp": ("Memory", "InstMemcmpMask signatures", "-ms / -dm"),
+    "Timing_SleepEx_RDTSC": ("Overhead", "SkewMask Sleep/RDTSC", "-mo / -do"),
+}
+
+
+def _gate_base_name(gate: str) -> str:
+    """Strip value suffix after '=' so CPUID_HypervisorVendor=VMware maps to catalog."""
+    return gate.split("=", 1)[0].strip()
+
+
+def parse_oracle_stdout(stdout: str) -> Dict[str, Any]:
+    """Parse EvasiveMalwareSim EmitResult lines into structured gate triage."""
+    profile = ""
+    failed_count: int | None = None
+    gates: List[str] = []
+    payload_executed: bool | None = None
+    for raw in (stdout or "").splitlines():
+        line = raw.strip()
+        if line.startswith("PROFILE="):
+            profile = line.split("=", 1)[1].strip()
+        elif line.startswith("FAILED_GATES="):
+            try:
+                failed_count = int(line.split("=", 1)[1].strip())
+            except ValueError:
+                failed_count = None
+        elif line.startswith("DETECTED_BY="):
+            gates.append(line.split("=", 1)[1].strip())
+        elif line.startswith("PAYLOAD_EXECUTED="):
+            payload_executed = line.split("=", 1)[1].strip().lower() == "true"
+    if failed_count is None:
+        failed_count = len(gates)
+    if payload_executed is None:
+        payload_executed = failed_count == 0
+    return {
+        "profile": profile,
+        "failed_gate_count": failed_count,
+        "failed_gates": gates,
+        "payload_executed": payload_executed,
+    }
+
+
+def annotate_gates(gates: List[str]) -> List[Dict[str, str]]:
+    annotated: List[Dict[str, str]] = []
+    for g in gates:
+        base = _gate_base_name(g)
+        channel, cm, flags = GATE_CHANNEL_MAP.get(
+            base, ("Unknown", "unmapped — inspect oracle tag", "n/a")
+        )
+        annotated.append({
+            "gate": g,
+            "channel": channel,
+            "countermeasure": cm,
+            "module_flags": flags,
+        })
+    return annotated
+
+
+def compare_oracle_gates(r1: Dict[str, Any], r2: Dict[str, Any]) -> Dict[str, Any]:
+    g1 = list(r1.get("failed_gates") or [])
+    g2 = list(r2.get("failed_gates") or [])
+    set1 = set(g1)
+    set2 = set(g2)
+    cleared = sorted(set1 - set2)
+    remaining = sorted(set2)
+    introduced = sorted(set2 - set1)
+    return {
+        "round1_pin_only": r1,
+        "round2_tomware": r2,
+        "cleared_by_tomware": annotate_gates(cleared),
+        "remaining_after_tomware": annotate_gates(remaining),
+        "introduced_under_tomware": annotate_gates(introduced),
+        "all_cleared": len(remaining) == 0 and bool(r2.get("payload_executed")),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="TOMWare.M Hybrid 2-Phase Orchestrator")
     ap.add_argument("--sample", required=True, help="Path to target Windows PE executable (x64 or x86)")
@@ -421,6 +518,39 @@ def main() -> int:
     for line in r2["stdout"].strip().splitlines():
         print(f"    | {line}", flush=True)
 
+    # Oracle gate triage (FAILED_GATES / DETECTED_BY) — Pin vs TOMWare by channel
+    oracle_r1 = parse_oracle_stdout(r1.get("stdout", ""))
+    oracle_r2 = parse_oracle_stdout(r2.get("stdout", ""))
+    gate_triage = compare_oracle_gates(oracle_r1, oracle_r2)
+    if oracle_r1["failed_gates"] or oracle_r2["failed_gates"] or oracle_r1["profile"] or oracle_r2["profile"]:
+        ui._safe_print(f"\n  {ui.cyan('[GATE TRIAGE: Pin Nativo vs TOMWare.M]')}")
+        prof = oracle_r2.get("profile") or oracle_r1.get("profile") or "?"
+        ui._safe_print(
+            f"    • Profile          : {prof}\n"
+            f"    • Pin FAILED_GATES : {oracle_r1['failed_gate_count']} | payload={oracle_r1['payload_executed']}\n"
+            f"    • TOMWare FAILED   : {oracle_r2['failed_gate_count']} | payload={oracle_r2['payload_executed']}"
+        )
+        if gate_triage["cleared_by_tomware"]:
+            ui.ok(f"Gates limpos pela politica ({len(gate_triage['cleared_by_tomware'])}):")
+            for item in gate_triage["cleared_by_tomware"]:
+                ui._safe_print(
+                    f"      {ui.green('✓')} {item['gate']}  "
+                    f"[{item['channel']}] → {item['countermeasure']} ({item['module_flags']})"
+                )
+        if gate_triage["remaining_after_tomware"]:
+            ui.warn(f"Gates ainda falhando sob TOMWare ({len(gate_triage['remaining_after_tomware'])}):")
+            for item in gate_triage["remaining_after_tomware"]:
+                ui._safe_print(
+                    f"      {ui.yellow('!')} {item['gate']}  "
+                    f"[{item['channel']}] → esperado: {item['countermeasure']} ({item['module_flags']})"
+                )
+        elif gate_triage["all_cleared"]:
+            ui.ok("Todos os gates limpos — PAYLOAD_EXECUTED=true sob TOMWare.M")
+        if gate_triage["introduced_under_tomware"]:
+            ui.warn("Gates novos sob TOMWare (nao presentes no Pin nativo):")
+            for item in gate_triage["introduced_under_tomware"]:
+                ui._safe_print(f"      {ui.yellow('!')} {item['gate']}  [{item['channel']}]")
+
     # Overhead comparison (Pin Baseline vs TOMWare.M)
     t_delta = round(r2["elapsed_ms"] - r1["elapsed_ms"], 1)
     t_ratio = round(r2["elapsed_ms"] / r1["elapsed_ms"], 2) if r1["elapsed_ms"] > 0 else 0.0
@@ -511,13 +641,16 @@ def main() -> int:
             "timed_out": r1["timed_out"],
             "elapsed_ms": r1["elapsed_ms"],
             "peak_mem_mb": r1.get("peak_mem_mb", 0.0),
+            "oracle": oracle_r1,
         },
         "phase2_round2_tomware": {
             "returncode": r2["returncode"],
             "timed_out": r2["timed_out"],
             "elapsed_ms": r2["elapsed_ms"],
             "peak_mem_mb": r2.get("peak_mem_mb", 0.0),
+            "oracle": oracle_r2,
         },
+        "oracle_gate_triage": gate_triage,
         "overhead_wall_clock": {
             "pin_ms": r1["elapsed_ms"],
             "tomware_ms": r2["elapsed_ms"],
