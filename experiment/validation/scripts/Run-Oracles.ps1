@@ -166,7 +166,7 @@ function Invoke-Arm {
         exit_code = $code
         timed_out = $timedOut
         duration_ms = [int]$sw.Elapsed.TotalMilliseconds
-        excerpt = (($stdout -split "`r?`n" | Select-Object -First 20) -join " | ")
+        excerpt = (($stdout -split "`r?`n" | Select-Object -First 60) -join " | ")
         stdout = $stdout
         stderr = $stderr
         run_id = $RunId
@@ -304,6 +304,9 @@ function Invoke-Waits {
             $armTo = if ($a.knobs -match "-do") { $DoTimeoutSec } else { $TimeoutSec }
             Write-Host "WAIT $($a.name) rep=$rep run=$runId timeout=$armTo"
             $r = Invoke-Arm -Mode $a.mode -Knobs $a.knobs -ExePath $waitExe -KeepDir $evDir -RunId $runId -ChildArgs @($evDir, $runId) -ArmTimeoutSec $armTo
+            if ($a.name -eq "W3_DO" -and ($r.timed_out -or $r.exit_code -eq 2)) {
+                Write-Host ("NOTE W3_DO: SleepEx(alertable)+APC under -do is a known limitation (do NOT edit SkewMask.cpp / N=30). exit={0} timed_out={1}" -f $r.exit_code, $r.timed_out) -ForegroundColor Yellow
+            }
             Write-Row $wcsv ([PSCustomObject]@{
                 run_id = $runId; campaign_id = $CampaignId
                 name = $a.name; knobs = $a.knobs; attempt = $rep

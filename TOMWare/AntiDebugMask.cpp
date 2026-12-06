@@ -396,7 +396,8 @@ static VOID OnFstenvAfter(THREADID tid, ADDRINT insAddr)
     if (realFpuIp == 0 || envEa == 0)
         return;
 
-    // Protected-mode 32-bit FSTENV writes a 28-byte structure where FPU IP is at offset +0x0C.
+    // FNSTENV protected-mode layout is 28 bytes with FPU IP at +0x0C on both IA-32 and
+    // Intel 64 (IA32E uses the same 32-bit protected-mode image for FNSTENV).
     uint32_t savedIp32 = 0;
     uint32_t* ipField = reinterpret_cast<uint32_t*>(envEa + 0x0C);
     if (PIN_SafeCopy(&savedIp32, ipField, sizeof(savedIp32)) == sizeof(savedIp32))
@@ -461,7 +462,8 @@ static VOID OnCpuidAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
     }
 }
 
-static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
+// Temporal transparency (-mt): INT 2D / ICEBP / Park&Park FPU IP rewrite.
+static VOID AntiDebugMask_InstrumentTemporal(INS ins, VOID*)
 {
     const OPCODE op = INS_Opcode(ins);
     if (op == XED_ICLASS_INT)
@@ -496,19 +498,25 @@ static VOID AntiDebugMask_InstrumentInstruction(INS ins, VOID*)
         INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnFstenvAfter),
             IARG_THREAD_ID, IARG_INST_PTR, IARG_END);
     }
-    else if (op == XED_ICLASS_CPUID && INS_IsValidForIpointAfter(ins))
-    {
-        INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnCpuidBefore),
-            IARG_FAST_ANALYSIS_CALL,
-            IARG_THREAD_ID,
-            IARG_REG_VALUE, REG_GAX,
-            IARG_END);
-        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnCpuidAfter),
-            IARG_THREAD_ID,
-            IARG_CONTEXT,
-            IARG_INST_PTR,
-            IARG_END);
-    }
+}
+
+// Structural transparency (-ms): Anti-VM CPUID (pinVMShield parity). Must NOT
+// depend on -mt — previously CPUID lived in the temporal INS callback and
+// silently required both modules.
+static VOID AntiDebugMask_InstrumentStructural(INS ins, VOID*)
+{
+    if (INS_Opcode(ins) != XED_ICLASS_CPUID || !INS_IsValidForIpointAfter(ins))
+        return;
+    INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnCpuidBefore),
+        IARG_FAST_ANALYSIS_CALL,
+        IARG_THREAD_ID,
+        IARG_REG_VALUE, REG_GAX,
+        IARG_END);
+    INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnCpuidAfter),
+        IARG_THREAD_ID,
+        IARG_CONTEXT,
+        IARG_INST_PTR,
+        IARG_END);
 }
 
 // -----------------------------------------------------------------------------
@@ -548,6 +556,7 @@ VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
     {
         PIN_AddApplicationStartFunction(AntiDebugMask_ApplicationStart, 0);
         IMG_AddInstrumentFunction(AntiDebugMask_ImageLoad, 0);
+        INS_AddInstrumentFunction(AntiDebugMask_InstrumentStructural, 0);
 
         SyscallDispatcher_Register(
             SYSCALL_NT_QUERY_INFORMATION_PROCESS, nullptr, OnNtQueryInformationProcessExit);
@@ -565,7 +574,7 @@ VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
             g_fpuIpKey = PIN_CreateThreadDataKey(nullptr);
         if (g_fpuEnvEaKey == INVALID_TLS_KEY)
             g_fpuEnvEaKey = PIN_CreateThreadDataKey(nullptr);
-        INS_AddInstrumentFunction(AntiDebugMask_InstrumentInstruction, 0);
+        INS_AddInstrumentFunction(AntiDebugMask_InstrumentTemporal, 0);
     }
 }
 

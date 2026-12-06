@@ -240,8 +240,8 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
 
 # Oracle stdout gate tags -> (channel, countermeasure, module_flags)
 GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
-    "CPUID_HypervisorBit": ("CPUID", "AntiDebugMask CPUID leaf-1", "-ms -mt"),
-    "CPUID_HypervisorVendor": ("CPUID", "AntiDebugMask CPUID 0x40000000..F", "-ms -mt"),
+    "CPUID_HypervisorBit": ("CPUID", "AntiDebugMask CPUID leaf-1", "-ms"),
+    "CPUID_HypervisorVendor": ("CPUID", "AntiDebugMask CPUID 0x40000000..F", "-ms"),
     "Reg_VMwareTools": ("Registry", "ProcessEnumMask RegOpenKeyEx", "-ms"),
     "Reg_VBoxGuestAdditions": ("Registry", "ProcessEnumMask RegOpenKeyEx", "-ms"),
     "File_VBoxGuest.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),

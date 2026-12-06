@@ -200,7 +200,7 @@ jobs:
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_debug" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile temporal_stress" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Temporal" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile park2024_suite" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural,Transp-Temporal" --out-dir "$out\hybrid"
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_time" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Overhead" --out-dir "$out\hybrid_overhead_cal"
 
           Write-Host "`n================ [8] STRICT MODULE ORTHOGONALITY MATRIX (-ms vs -mt vs -mo vs -da) ================" -ForegroundColor Cyan
@@ -282,6 +282,21 @@ jobs:
             if ($tmwN -ne 0) { $failures.Add("antivm: TOMWare remaining gates=$tmwN (expected 0)") }
           } else {
             Write-Host "  [WARN] ab_antivm_gates.json missing — antivm gate skipped" -ForegroundColor Yellow
+          }
+
+          # Orthogonality: CPUID Anti-VM must clear under -ms alone (structural INS, not -mt)
+          Write-Host "  [antivm -ms only] proving CPUID structural gating..."
+          $msLog = "$out\ab_antivm_ms_only.txt"
+          & .\pin\pin.exe -t .\x64\Release\TOMWare.dll -ms -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile antivm *> $msLog
+          [string[]]$msGates = @(Get-Content $msLog | ForEach-Object {
+            if ($_ -match 'DETECTED_BY=(.+)$') { [string]$Matches[1].Trim() }
+          } | Where-Object { $_ -ne $null -and $_ -ne '' })
+          $cpuidLeft = @($msGates | Where-Object { $_ -like 'CPUID_*' })
+          Write-Host ("    remaining_gates={0} cpuid_remaining={1}" -f $msGates.Length, $cpuidLeft.Length)
+          if ($cpuidLeft.Length -gt 0) {
+            $failures.Add(("antivm -ms only: CPUID still failing: {0}" -f ($cpuidLeft -join ', ')))
+          } else {
+            Write-Host "  [OK] CPUID cleared under -ms alone" -ForegroundColor Green
           }
 
           if ($failures.Count -gt 0) {
