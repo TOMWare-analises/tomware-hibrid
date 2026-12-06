@@ -353,8 +353,10 @@ bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length)
     if (!buffer || length == 0 || length > (16 * 1024 * 1024))
         return false;
 
+    // Pin's MSVC kit may not expose vector::data(); use &v[0] for buffer access.
     std::vector<uint8_t> local(length);
-    if (PIN_SafeCopy(local.data(), buffer, length) != length)
+    uint8_t* localPtr = length ? &local[0] : nullptr;
+    if (!localPtr || PIN_SafeCopy(localPtr, buffer, length) != length)
         return false;
 
     static const char* kAscii[] = {
@@ -367,19 +369,18 @@ bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length)
         L"Parallels", L"Xen", L"Virtual Machine", L"VMware, Inc."
     };
 
-    bool changed = false;
     std::vector<uint8_t> before = local;
     for (const char* m : kAscii)
-        ScrubAsciiMarker(local.data(), local.size(), m);
+        ScrubAsciiMarker(localPtr, local.size(), m);
     for (const wchar_t* m : kUtf16)
-        ScrubUtf16Marker(local.data(), local.size(), m);
+        ScrubUtf16Marker(localPtr, local.size(), m);
 
     if (local != before)
     {
-        PIN_SafeCopy(buffer, local.data(), length);
-        changed = true;
+        PIN_SafeCopy(buffer, localPtr, length);
+        return true;
     }
-    return changed;
+    return false;
 }
 
 void DbiRegistry_RegisterHiddenRegion(ADDRINT base, SIZE_T size, bool isCodeCache)
