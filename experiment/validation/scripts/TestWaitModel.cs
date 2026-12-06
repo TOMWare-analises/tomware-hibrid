@@ -236,7 +236,18 @@ class TestWaitModelV3 {
         }
         Console.WriteLine("queueuserapc_rv=" + qapcRv);
         Console.WriteLine("queueuserapc_gle=" + qapcErr);
-        sleeper.Join();
+        // Bounded join: under Pin+SkewMask (-do), alertable SleepEx+APC can hang
+        // until the collector 180s kill. Classify without touching SkewMask.cpp / N=30.
+        const int sleepExJoinMs = 15000;
+        bool joined = sleeper.Join(sleepExJoinMs);
+        Console.WriteLine("sleepex_alert_join_ok=" + joined);
+        if (!joined) {
+            Console.WriteLine("sleepex_alert_hang=true");
+            Console.WriteLine("sleepex_alert_hang_note=known_limitation_do_not_edit_SkewMask_N30");
+            Console.WriteLine("WAIT_MODEL_SLEEPEX_ALERT_HANG");
+            Environment.ExitCode = 2;
+            return;
+        }
         int apcFlag = Interlocked.CompareExchange(ref ApcRan, 0, 0);
         Ev("sleepex_alert", "SleepEx", 500, sx0, sx1, sleepTid,
             "alertable=1;rv=" + sleepRv
