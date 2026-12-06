@@ -46,9 +46,13 @@ static int64_t g_lastSysTime = 0;
 // Thread-local reentrancy guard so Sleep -> SleepEx -> NtDelayExecution never double-counts
 static TLS_KEY g_delayDepthKey = INVALID_TLS_KEY;
 
-// Estimated Pin JIT compilation overhead per cold translated instruction (nanoseconds).
-// Accounted only once per cold trace in TRACE_AddInstrumentFunction.
-static const double TOMWARE_JIT_NS_PER_INS = 250.0;
+// Runtime-calibrated Pin JIT overhead per cold translated instruction (nanoseconds).
+// Starts at a conservative seed and is refined with an EMA of measured TRACE compile cost.
+static const double TOMWARE_JIT_NS_PER_INS_SEED = 250.0;
+static const double TOMWARE_JIT_NS_PER_INS_MIN = 50.0;
+static const double TOMWARE_JIT_NS_PER_INS_MAX = 2500.0;
+static double g_jitNsPerIns = TOMWARE_JIT_NS_PER_INS_SEED;
+static UINT64 g_jitCalibrationSamples = 0;
 
 // -----------------------------------------------------------------------------
 // Original WinAPI / NT pointers (each patched at most once!)
@@ -864,8 +868,22 @@ static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
 
     const int64_t t1 = RawQpcNow();
     const int64_t callbackTicks = (t1 > t0) ? (t1 - t0) : 0;
+
+    // Calibrate ns/instruction from the measured TRACE instrumentation callback cost.
+    if (insCount > 0 && callbackTicks > 0 && g_qpcFreqHz > 0.0)
+    {
+        const double measuredNsPerIns =
+            (static_cast<double>(callbackTicks) / g_qpcFreqHz) * 1e9 / static_cast<double>(insCount);
+        if (measuredNsPerIns >= TOMWARE_JIT_NS_PER_INS_MIN && measuredNsPerIns <= TOMWARE_JIT_NS_PER_INS_MAX)
+        {
+            // EMA: slow adaptation keeps virtual clock stable across traces.
+            g_jitNsPerIns = (0.90 * g_jitNsPerIns) + (0.10 * measuredNsPerIns);
+            ++g_jitCalibrationSamples;
+        }
+    }
+
     const int64_t jitModelTicks = static_cast<int64_t>(
-        (static_cast<double>(insCount) * TOMWARE_JIT_NS_PER_INS * g_qpcFreqHz) / 1e9);
+        (static_cast<double>(insCount) * g_jitNsPerIns * g_qpcFreqHz) / 1e9);
     const int64_t totalCompileTicks = callbackTicks + jitModelTicks;
 
     if (totalCompileTicks > 0)
@@ -873,6 +891,8 @@ static VOID SkewMask_OnTraceCompile(TRACE trace, VOID*)
         AccumulateSkewTicks(totalCompileTicks);
         ModuleCounters_Skew_OnJitCompileTicks(totalCompileTicks);
     }
+    ModuleCounters_Skew_SetJitCalibration(
+        g_jitNsPerIns, g_qpcFreqHz, g_tracesCompiledCounter, g_jitCalibrationSamples);
 }
 
 // -----------------------------------------------------------------------------
