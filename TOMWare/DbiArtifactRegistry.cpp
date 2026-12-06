@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <cwchar>
 #include <cwctype>
 #include <vector>
 
@@ -193,6 +194,192 @@ bool DbiRegistry_IsHiddenIpcObjectNameW(const wchar_t* name)
         || low.find(L"pintool") != std::wstring::npos
         || low.find(L"pin_vm") != std::wstring::npos
         || low.find(L"tomware") != std::wstring::npos;
+}
+
+static bool ContainsVmMarkerA(const std::string& low)
+{
+    return low.find("vmware") != std::string::npos
+        || low.find("vbox") != std::string::npos
+        || low.find("virtualbox") != std::string::npos
+        || low.find("qemu") != std::string::npos
+        || low.find("parallels") != std::string::npos
+        || low.find("bochs") != std::string::npos
+        || low.find("xen") != std::string::npos
+        || low.find("innotek") != std::string::npos
+        || low.find("virtual machine") != std::string::npos
+        || low.find("acpi\\dsdt\\vbox") != std::string::npos;
+}
+
+static bool ContainsVmMarkerW(const std::wstring& low)
+{
+    return low.find(L"vmware") != std::wstring::npos
+        || low.find(L"vbox") != std::wstring::npos
+        || low.find(L"virtualbox") != std::wstring::npos
+        || low.find(L"qemu") != std::wstring::npos
+        || low.find(L"parallels") != std::wstring::npos
+        || low.find(L"bochs") != std::wstring::npos
+        || low.find(L"xen") != std::wstring::npos
+        || low.find(L"innotek") != std::wstring::npos
+        || low.find(L"virtual machine") != std::wstring::npos
+        || low.find(L"acpi\\dsdt\\vbox") != std::wstring::npos;
+}
+
+bool DbiRegistry_IsVmRegistryPathA(const char* path)
+{
+    if (!path || !*path)
+        return false;
+    return ContainsVmMarkerA(DbiRegistry_ToLowerA(path));
+}
+
+bool DbiRegistry_IsVmRegistryPathW(const wchar_t* path)
+{
+    if (!path || !*path)
+        return false;
+    return ContainsVmMarkerW(DbiRegistry_ToLowerW(path));
+}
+
+bool DbiRegistry_IsVmArtifactFileA(const char* path)
+{
+    if (!path || !*path)
+        return false;
+    const std::string low = DbiRegistry_ToLowerA(path);
+    return low.find("vboxmouse.sys") != std::string::npos
+        || low.find("vboxguest.sys") != std::string::npos
+        || low.find("vboxsf.sys") != std::string::npos
+        || low.find("vboxvideo.sys") != std::string::npos
+        || low.find("vboxhook.dll") != std::string::npos
+        || low.find("vmmouse.sys") != std::string::npos
+        || low.find("vmhgfs.sys") != std::string::npos
+        || low.find("vmmemctl.sys") != std::string::npos
+        || low.find("vmusbmouse.sys") != std::string::npos
+        || low.find("vmci.sys") != std::string::npos
+        || low.find("vmrawdsk.sys") != std::string::npos;
+}
+
+bool DbiRegistry_IsVmArtifactFileW(const wchar_t* path)
+{
+    if (!path || !*path)
+        return false;
+    const std::wstring low = DbiRegistry_ToLowerW(path);
+    return low.find(L"vboxmouse.sys") != std::wstring::npos
+        || low.find(L"vboxguest.sys") != std::wstring::npos
+        || low.find(L"vboxsf.sys") != std::wstring::npos
+        || low.find(L"vboxvideo.sys") != std::wstring::npos
+        || low.find(L"vboxhook.dll") != std::wstring::npos
+        || low.find(L"vmmouse.sys") != std::wstring::npos
+        || low.find(L"vmhgfs.sys") != std::wstring::npos
+        || low.find(L"vmmemctl.sys") != std::wstring::npos
+        || low.find(L"vmusbmouse.sys") != std::wstring::npos
+        || low.find(L"vmci.sys") != std::wstring::npos
+        || low.find(L"vmrawdsk.sys") != std::wstring::npos;
+}
+
+bool DbiRegistry_IsVmArtifactPathW(const wchar_t* path)
+{
+    if (!path || !*path)
+        return false;
+    if (DbiRegistry_IsVmRegistryPathW(path) || DbiRegistry_IsVmArtifactFileW(path))
+        return true;
+    const std::wstring low = DbiRegistry_ToLowerW(path);
+    // NT object paths used by direct syscalls (\\Registry\\..., \\??\\C:\\Windows\\System32\\drivers\\...)
+    return ContainsVmMarkerW(low);
+}
+
+static void ScrubAsciiMarker(uint8_t* data, size_t len, const char* needle)
+{
+    const size_t n = std::strlen(needle);
+    if (n == 0 || len < n)
+        return;
+    for (size_t i = 0; i + n <= len; ++i)
+    {
+        bool match = true;
+        for (size_t j = 0; j < n; ++j)
+        {
+            const char c = static_cast<char>(data[i + j]);
+            const char a = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+            const char b = (needle[j] >= 'A' && needle[j] <= 'Z')
+                ? static_cast<char>(needle[j] - 'A' + 'a') : needle[j];
+            if (a != b)
+            {
+                match = false;
+                break;
+            }
+        }
+        if (match)
+        {
+            for (size_t j = 0; j < n; ++j)
+                data[i + j] = static_cast<uint8_t>('X');
+            i += n - 1;
+        }
+    }
+}
+
+static void ScrubUtf16Marker(uint8_t* data, size_t len, const wchar_t* needle)
+{
+    const size_t n = std::wcslen(needle);
+    if (n == 0 || len < n * 2)
+        return;
+    for (size_t i = 0; i + n * 2 <= len; i += 2)
+    {
+        bool match = true;
+        for (size_t j = 0; j < n; ++j)
+        {
+            wchar_t c = 0;
+            std::memcpy(&c, &data[i + j * 2], sizeof(wchar_t));
+            wchar_t a = (c >= L'A' && c <= L'Z') ? static_cast<wchar_t>(c - L'A' + L'a') : c;
+            wchar_t b = needle[j];
+            if (b >= L'A' && b <= L'Z')
+                b = static_cast<wchar_t>(b - L'A' + L'a');
+            if (a != b)
+            {
+                match = false;
+                break;
+            }
+        }
+        if (match)
+        {
+            for (size_t j = 0; j < n; ++j)
+            {
+                const wchar_t x = L'X';
+                std::memcpy(&data[i + j * 2], &x, sizeof(wchar_t));
+            }
+            i += (n * 2) - 2;
+        }
+    }
+}
+
+bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length)
+{
+    if (!buffer || length == 0 || length > (16 * 1024 * 1024))
+        return false;
+
+    std::vector<uint8_t> local(length);
+    if (PIN_SafeCopy(local.data(), buffer, length) != length)
+        return false;
+
+    static const char* kAscii[] = {
+        "VMware", "VMWARE", "VirtualBox", "VBOX", "innotek", "Innotek",
+        "QEMU", "Bochs", "Parallels", "Xen", "KVMKVMKVM", "Virtual Machine",
+        "VMware, Inc.", "Oracle Corporation"
+    };
+    static const wchar_t* kUtf16[] = {
+        L"VMware", L"VirtualBox", L"VBOX", L"innotek", L"QEMU", L"Bochs",
+        L"Parallels", L"Xen", L"Virtual Machine", L"VMware, Inc."
+    };
+
+    bool changed = false;
+    std::vector<uint8_t> before = local;
+    for (const char* m : kAscii)
+        ScrubAsciiMarker(local.data(), local.size(), m);
+    for (const wchar_t* m : kUtf16)
+        ScrubUtf16Marker(local.data(), local.size(), m);
+
+    if (local != before)
+    {
+        PIN_SafeCopy(buffer, local.data(), length);
+        changed = true;
+    }
+    return changed;
 }
 
 void DbiRegistry_RegisterHiddenRegion(ADDRINT base, SIZE_T size, bool isCodeCache)

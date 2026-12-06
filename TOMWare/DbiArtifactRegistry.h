@@ -44,4 +44,13 @@ bool DbiRegistry_IsHiddenPathW(const wchar_t* path);
 bool DbiRegistry_IsHiddenIpcObjectNameA(const char* name);
 bool DbiRegistry_IsHiddenIpcObjectNameW(const wchar_t* name);
 
+// Anti-VM / anti-sandbox path & firmware helpers (shared by WinAPI + syscall policy)
+bool DbiRegistry_IsVmRegistryPathA(const char* path);
+bool DbiRegistry_IsVmRegistryPathW(const wchar_t* path);
+bool DbiRegistry_IsVmArtifactFileA(const char* path);
+bool DbiRegistry_IsVmArtifactFileW(const wchar_t* path);
+bool DbiRegistry_IsVmArtifactPathW(const wchar_t* path);
+// Overwrite known hypervisor vendor strings in-place (ASCII + UTF-16LE). Returns true if scrubbed.
+bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length);
+
 #endif // DBI_ARTIFACT_REGISTRY_H

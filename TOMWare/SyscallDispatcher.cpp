@@ -37,7 +37,13 @@ static const SyscallDescriptor g_descriptors[] = {
     { SYSCALL_NT_DELAY_EXECUTION,           "NtDelayExecution",          2 },
     { SYSCALL_NT_QUERY_SYSTEM_TIME,         "NtQuerySystemTime",         1 },
     { SYSCALL_NT_QUERY_PERFORMANCE_COUNTER, "NtQueryPerformanceCounter", 2 },
-    { SYSCALL_NT_CLOSE,                     "NtClose",                   1 }
+    { SYSCALL_NT_CLOSE,                     "NtClose",                   1 },
+    { SYSCALL_NT_OPEN_KEY,                  "NtOpenKey",                 3 },
+    { SYSCALL_NT_OPEN_KEY_EX,               "NtOpenKeyEx",               4 },
+    { SYSCALL_NT_QUERY_VALUE_KEY,           "NtQueryValueKey",           6 },
+    { SYSCALL_NT_CREATE_FILE,               "NtCreateFile",              11 },
+    { SYSCALL_NT_QUERY_ATTRIBUTES_FILE,     "NtQueryAttributesFile",     2 },
+    { SYSCALL_NT_QUERY_FULL_ATTRIBUTES_FILE,"NtQueryFullAttributesFile", 2 }
 };
 
 static bool g_initialized = false;
