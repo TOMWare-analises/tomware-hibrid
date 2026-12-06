@@ -53,4 +53,9 @@ bool DbiRegistry_IsVmArtifactPathW(const wchar_t* path);
 // Overwrite known hypervisor vendor strings in-place (ASCII + UTF-16LE). Returns true if scrubbed.
 bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length);
 
+// Anti-VM MAC OUI (VMware/VBox/Hyper-V/Xen/QEMU). Returns true if the OUI is a known guest NIC.
+bool DbiRegistry_IsVmMacOui(const unsigned char* mac, unsigned long length);
+// Rewrite VM OUIs in-place to a locally-administered non-guest pattern. Returns true if scrubbed.
+bool DbiRegistry_ScrubVmMacOui(unsigned char* mac, unsigned long length);
+
 #endif // DBI_ARTIFACT_REGISTRY_H

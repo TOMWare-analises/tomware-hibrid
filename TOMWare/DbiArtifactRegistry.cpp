@@ -348,6 +348,39 @@ static void ScrubUtf16Marker(uint8_t* data, size_t len, const wchar_t* needle)
     }
 }
 
+bool DbiRegistry_IsVmMacOui(const unsigned char* mac, unsigned long length)
+{
+    if (!mac || length < 3)
+        return false;
+    static const unsigned char kOui[][3] = {
+        { 0x00, 0x0C, 0x29 }, // VMware
+        { 0x00, 0x50, 0x56 }, // VMware
+        { 0x00, 0x05, 0x69 }, // VMware
+        { 0x08, 0x00, 0x27 }, // VirtualBox
+        { 0x00, 0x15, 0x5D }, // Hyper-V
+        { 0x00, 0x16, 0x3E }, // Xen
+        { 0x52, 0x54, 0x00 }, // QEMU/KVM
+        { 0x00, 0x1C, 0x42 }, // Parallels
+    };
+    for (size_t i = 0; i < sizeof(kOui) / sizeof(kOui[0]); ++i)
+    {
+        if (mac[0] == kOui[i][0] && mac[1] == kOui[i][1] && mac[2] == kOui[i][2])
+            return true;
+    }
+    return false;
+}
+
+bool DbiRegistry_ScrubVmMacOui(unsigned char* mac, unsigned long length)
+{
+    if (!DbiRegistry_IsVmMacOui(mac, length))
+        return false;
+    // Locally administered unicast OUI (bit1 of first octet set) — not a published guest OUI.
+    mac[0] = 0x02;
+    mac[1] = 0x11;
+    mac[2] = 0x22;
+    return true;
+}
+
 bool DbiRegistry_ScrubVmFirmwareBuffer(void* buffer, size_t length)
 {
     if (!buffer || length == 0 || length > (16 * 1024 * 1024))

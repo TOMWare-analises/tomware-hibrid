@@ -48,9 +48,11 @@ malwares/
 *.env
 !*.env.example
 
-# Local documentation / videos (never commit — keep drafts and captures out of git)
-docs/
+# Local documentation drafts / videos stay out of git — but SBSeg public docs are tracked.
 docs/**
+!docs/*.md
+!docs/figures/
+!docs/figures/**
 
 # Local drafts (not part of upstream)
 dist/
