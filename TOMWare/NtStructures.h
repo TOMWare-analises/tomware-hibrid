@@ -141,10 +141,10 @@ typedef enum _PROCESSINFOCLASS
     ProcessAffinityMask, // (q >WIN7)s: KAFFINITY, qs: GROUP_AFFINITY
     ProcessPriorityBoost, // qs: ULONG
     ProcessDeviceMap, // qs: PROCESS_DEVICEMAP_INFORMATION, PROCESS_DEVICEMAP_INFORMATION_EX
-    ProcessSessionInformation, // q: PROCESS_SESSION_INFORMATION // Themida antianalisys, й antidebug?
+    ProcessSessionInformation, // q: PROCESS_SESSION_INFORMATION // RESEARCH_BACKLOG Themida Ч no oracle/spoof yet
     ProcessForegroundInformation, // s: PROCESS_FOREGROUND_BACKGROUND
-    ProcessWow64Information, // q: ULONG_PTR // Themida antianalisys, й antidebug? Pesquisar mais
-    ProcessImageFileName, // q: UNICODE_STRING // Themida antianalisys, й antidebug? Pesquisar mais e ver o processamento posterior se tem algum tratamento para nomes de arquivos ou processos 
+    ProcessWow64Information, // q: ULONG_PTR // RESEARCH_BACKLOG Themida/WoW64 Ч no handler (needs 32-bit oracle)
+    ProcessImageFileName, // q: UNICODE_STRING // RESEARCH_BACKLOG Themida Ч pin hide via SystemProcessInformation/NtOpenProcess today
     ProcessLUIDDeviceMapsEnabled, // q: ULONG
     ProcessBreakOnTermination, // qs: ULONG
     ProcessDebugObjectHandle, // q: HANDLE // 30 // Debug present
@@ -154,10 +154,10 @@ typedef enum _PROCESSINFOCLASS
     ProcessExecuteFlags, // qs: ULONG (MEM_EXECUTE_OPTION_*)
     ProcessTlsInformation, // PROCESS_TLS_INFORMATION // ProcessResourceManagement
     ProcessCookie, // q: ULONG
-    ProcessImageInformation, // q: SECTION_IMAGE_INFORMATION // Themida antianalisys, й antidebug? Pesquisar mais
+    ProcessImageInformation, // q: SECTION_IMAGE_INFORMATION // RESEARCH_BACKLOG Themida Ч no handler
     ProcessCycleTime, // q: PROCESS_CYCLE_TIME_INFORMATION // since VISTA
     ProcessPagePriority, // qs: PAGE_PRIORITY_INFORMATION
-    ProcessInstrumentationCallback, // s: PVOID or PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION // 40  // Debug present
+    ProcessInstrumentationCallback, // s: PVOID or PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION // 40 // RESEARCH_BACKLOG Ч risky vs Pin; no campaign signal
     ProcessThreadStackAllocation, // s: PROCESS_STACK_ALLOCATION_INFORMATION, PROCESS_STACK_ALLOCATION_INFORMATION_EX
     ProcessWorkingSetWatchEx, // q: PROCESS_WS_WATCH_INFORMATION_EX[]; s: void
     ProcessImageFileNameWin32, // q: UNICODE_STRING
@@ -165,11 +165,11 @@ typedef enum _PROCESSINFOCLASS
     ProcessAffinityUpdateMode, // qs: PROCESS_AFFINITY_UPDATE_MODE
     ProcessMemoryAllocationMode, // qs: PROCESS_MEMORY_ALLOCATION_MODE
     ProcessGroupInformation, // q: USHORT[]
-    ProcessTokenVirtualizationEnabled, // s: ULONG  // pode ser antidebug? Pesquisar mais
+    ProcessTokenVirtualizationEnabled, // s: ULONG // RESEARCH_BACKLOG Ч no oracle
     ProcessConsoleHostProcess, // qs: ULONG_PTR // ProcessOwnerInformation
     ProcessWindowInformation, // q: PROCESS_WINDOW_INFORMATION // 50
     ProcessHandleInformation, // q: PROCESS_HANDLE_SNAPSHOT_INFORMATION // since WIN8
-    ProcessMitigationPolicy, // s: PROCESS_MITIGATION_POLICY_INFORMATION // Themida antianalisys, й antidebug? Pesquisar mais
+    ProcessMitigationPolicy, // s: PROCESS_MITIGATION_POLICY_INFORMATION // RESEARCH_BACKLOG Themida Ч no spoof without oracle
     ProcessDynamicFunctionTableInformation, // s: PROCESS_DYNAMIC_FUNCTION_TABLE_INFORMATION
     ProcessHandleCheckingMode, // qs: ULONG; s: 0 disables, otherwise enables
     ProcessKeepAliveCount, // q: PROCESS_KEEPALIVE_COUNT_INFORMATION
@@ -203,7 +203,7 @@ typedef enum _PROCESSINFOCLASS
     ProcessManageWritesToExecutableMemory, // MANAGE_WRITES_TO_EXECUTABLE_MEMORY // since REDSTONE3
     ProcessCaptureTrustletLiveDump,
     ProcessTelemetryCoverage, // q: TELEMETRY_COVERAGE_HEADER; s: TELEMETRY_COVERAGE_POINT
-    ProcessEnclaveInformation, // Themida antianalisys, й antidebug? Pesquisar mais <-----------------
+    ProcessEnclaveInformation, // RESEARCH_BACKLOG Themida Ч no spoof without dedicated oracle
     ProcessEnableReadWriteVmLogging, // qs: PROCESS_READWRITEVM_LOGGING_INFORMATION
     ProcessUptimeInformation, // q: PROCESS_UPTIME_INFORMATION
     ProcessImageSection, // q: HANDLE
@@ -233,22 +233,11 @@ typedef enum _PROCESSINFOCLASS
 } PROCESSINFOCLASS;
 
 ///*
-//classes usadas para detecзгo de debug e antianalise:
-//    ProcessBasicInformation, // q: PROCESS_BASIC_INFORMATION, PROCESS_EXTENDED_BASIC_INFORMATION // Themida antianalisys, й antidebug?
-//    ProcessQuotaLimits, // qs: QUOTA_LIMITS, QUOTA_LIMITS_EX // Themida antianalisys, й antidebug?
-//    ProcessVmCounters, // q: VM_COUNTERS, VM_COUNTERS_EX, VM_COUNTERS_EX2 // Themida antianalisys, й antidebug?
-//    ProcessDebugPort, // q: HANDLE // Debug present
-//    ProcessSessionInformation, // q: PROCESS_SESSION_INFORMATION // Themida antianalisys, й antidebug?
-//    ProcessWow64Information, // q: ULONG_PTR // Themida antianalisys, й antidebug? Pesquisar mais
-//    ProcessImageFileName, // q: UNICODE_STRING // Themida antianalisys, й antidebug? Pesquisar mais e ver o processamento posterior se tem algum tratamento para nomes de arquivos ou processos
-//    ProcessDebugObjectHandle, // q: HANDLE // 30 // Debug present
-//    ProcessDebugFlags, // qs: ULONG // Debug present
-//    ProcessImageInformation, // q: SECTION_IMAGE_INFORMATION // Themida antianalisys, й antidebug? Pesquisar mais
-//    ProcessInstrumentationCallback, // s: PVOID or PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION // 40  // Debug present
-//    ProcessTokenVirtualizationEnabled, // s: ULONG  // pode ser antidebug? Pesquisar mais
-//    ProcessMitigationPolicy, // s: PROCESS_MITIGATION_POLICY_INFORMATION // Themida antianalisys, й antidebug? Pesquisar mais
-//    ProcessEnclaveInformation, // Themida antianalisys, й antidebug? Pesquisar mais <-----------------
-//
+// RESEARCH_BACKLOG Ч Themida/anti-analysis PROCESSINFOCLASS notes (do NOT spoof
+// without a dedicated oracle + FP audit). Handled today elsewhere:
+//   DebugPort/Object/Flags ? AntiDebugMask; VmCounters ? SkewMask; BasicInformation PPID ? ProcessEnumMask.
+// Open: Wow64Information, ImageFileName, ImageInformation, InstrumentationCallback,
+//       TokenVirtualizationEnabled, MitigationPolicy, EnclaveInformation, Session/Quota.
 //*/
 
 typedef CHAR* PCHAR, * LPCH, * PCH;
