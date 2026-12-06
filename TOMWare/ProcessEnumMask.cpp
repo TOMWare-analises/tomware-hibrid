@@ -812,6 +812,31 @@ static void OnNtQuerySystemInformationExit(
     {
         FilterSystemHandleInformation(buf, len, true, isTarget, state->isDirectSyscall);
     }
+    else if (g_peEnableStructural && infoClass == static_cast<ULONG>(SystemFirmwareTableInformation)
+        && buf && len > 16)
+    {
+        // Check Point / Raspberry Robin / VMProtect: RSMB/FIRM via NtQuerySystemInformation(76).
+        // Layout: ProviderSignature, Action, TableID, TableBufferLength, TableBuffer[]
+        uint8_t hdr[16];
+        if (PIN_SafeCopy(hdr, buf, sizeof(hdr)) == sizeof(hdr))
+        {
+            ULONG tableLen = 0;
+            std::memcpy(&tableLen, &hdr[12], sizeof(tableLen));
+            const size_t payloadOff = 16;
+            const size_t payloadLen = (tableLen > 0 && payloadOff + tableLen <= len)
+                ? static_cast<size_t>(tableLen)
+                : (len > payloadOff ? len - payloadOff : 0);
+            if (payloadLen > 0)
+            {
+                uint8_t* payload = static_cast<uint8_t*>(buf) + payloadOff;
+                if (DbiRegistry_ScrubVmFirmwareBuffer(payload, payloadLen))
+                {
+                    ModuleCounters_Taxonomy_RecordWithOrigin(
+                        TAX_DBI_FINGERPRINTS, isTarget, state->isDirectSyscall, true);
+                }
+            }
+        }
+    }
 }
 
 static void OnNtOpenProcessEntry(
@@ -938,59 +963,6 @@ static GetFileAttributesW_t pGetFileAttributesW = nullptr;
 static FindWindowA_t        pFindWindowA = nullptr;
 static FindWindowW_t        pFindWindowW = nullptr;
 
-static bool IsVmRegistryPathA(const char* s)
-{
-    if (!s) return false;
-    const std::string low = DbiRegistry_ToLowerA(s);
-    return low.find("vmware") != std::string::npos
-        || low.find("vbox") != std::string::npos
-        || low.find("virtualbox") != std::string::npos
-        || low.find("qemu") != std::string::npos
-        || low.find("parallels") != std::string::npos
-        || low.find("acpi\\dsdt\\vbox") != std::string::npos;
-}
-
-static bool IsVmRegistryPathW(const wchar_t* s)
-{
-    if (!s) return false;
-    const std::wstring low = DbiRegistry_ToLowerW(s);
-    return low.find(L"vmware") != std::wstring::npos
-        || low.find(L"vbox") != std::wstring::npos
-        || low.find(L"virtualbox") != std::wstring::npos
-        || low.find(L"qemu") != std::wstring::npos
-        || low.find(L"parallels") != std::wstring::npos
-        || low.find(L"acpi\\dsdt\\vbox") != std::wstring::npos;
-}
-
-static bool IsVmArtifactFileA(const char* s)
-{
-    if (!s) return false;
-    const std::string low = DbiRegistry_ToLowerA(s);
-    return low.find("vboxmouse.sys") != std::string::npos
-        || low.find("vboxguest.sys") != std::string::npos
-        || low.find("vboxsf.sys") != std::string::npos
-        || low.find("vboxvideo.sys") != std::string::npos
-        || low.find("vboxhook.dll") != std::string::npos
-        || low.find("vmmouse.sys") != std::string::npos
-        || low.find("vmhgfs.sys") != std::string::npos
-        || low.find("vmmemctl.sys") != std::string::npos
-        || low.find("vmusbmouse.sys") != std::string::npos;
-}
-
-static bool IsVmArtifactFileW(const wchar_t* s)
-{
-    if (!s) return false;
-    const std::wstring low = DbiRegistry_ToLowerW(s);
-    return low.find(L"vboxmouse.sys") != std::wstring::npos
-        || low.find(L"vboxguest.sys") != std::wstring::npos
-        || low.find(L"vboxsf.sys") != std::wstring::npos
-        || low.find(L"vboxvideo.sys") != std::wstring::npos
-        || low.find(L"vboxhook.dll") != std::wstring::npos
-        || low.find(L"vmmouse.sys") != std::wstring::npos
-        || low.find(L"vmhgfs.sys") != std::wstring::npos
-        || low.find(L"vmmemctl.sys") != std::wstring::npos
-        || low.find(L"vmusbmouse.sys") != std::wstring::npos;
-}
 
 static bool IsVmWindowNameA(const char* s)
 {
@@ -1016,7 +988,7 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExA(
     WindowsAPI::HKEY hKey, WindowsAPI::LPCSTR lpSubKey, WindowsAPI::DWORD ulOptions,
     WindowsAPI::REGSAM samDesired, WindowsAPI::PHKEY phkResult)
 {
-    if (g_peEnableStructural && IsVmRegistryPathA(lpSubKey))
+    if (g_peEnableStructural && DbiRegistry_IsVmRegistryPathA(lpSubKey))
     {
         if (phkResult) *phkResult = nullptr;
         ModuleCounters_Taxonomy_RecordWithOrigin(
@@ -1032,7 +1004,7 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExW(
     WindowsAPI::HKEY hKey, WindowsAPI::LPCWSTR lpSubKey, WindowsAPI::DWORD ulOptions,
     WindowsAPI::REGSAM samDesired, WindowsAPI::PHKEY phkResult)
 {
-    if (g_peEnableStructural && IsVmRegistryPathW(lpSubKey))
+    if (g_peEnableStructural && DbiRegistry_IsVmRegistryPathW(lpSubKey))
     {
         if (phkResult) *phkResult = nullptr;
         ModuleCounters_Taxonomy_RecordWithOrigin(
@@ -1046,7 +1018,7 @@ static WindowsAPI::LSTATUS WINAPI Hook_RegOpenKeyExW(
 
 static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesA(WindowsAPI::LPCSTR lpFileName)
 {
-    if (g_peEnableStructural && IsVmArtifactFileA(lpFileName))
+    if (g_peEnableStructural && DbiRegistry_IsVmArtifactFileA(lpFileName))
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
@@ -1060,7 +1032,7 @@ static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesA(WindowsAPI::LPCSTR lpFil
 
 static WindowsAPI::DWORD WINAPI Hook_GetFileAttributesW(WindowsAPI::LPCWSTR lpFileName)
 {
-    if (g_peEnableStructural && IsVmArtifactFileW(lpFileName))
+    if (g_peEnableStructural && DbiRegistry_IsVmArtifactFileW(lpFileName))
     {
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DBI_FINGERPRINTS,
@@ -1100,6 +1072,129 @@ static WindowsAPI::HWND WINAPI Hook_FindWindowW(WindowsAPI::LPCWSTR lpClassName,
     return pFindWindowW ? pFindWindowW(lpClassName, lpWindowName) : nullptr;
 }
 
+// Microsoft Learn: GetSystemFirmwareTable('RSMB') — scrub hypervisor vendor strings in place.
+typedef WindowsAPI::UINT(WINAPI* GetSystemFirmwareTable_t)(
+    WindowsAPI::DWORD, WindowsAPI::DWORD, WindowsAPI::PVOID, WindowsAPI::DWORD);
+static GetSystemFirmwareTable_t pGetSystemFirmwareTable = nullptr;
+
+static WindowsAPI::UINT WINAPI Hook_GetSystemFirmwareTable(
+    WindowsAPI::DWORD provider, WindowsAPI::DWORD tableId,
+    WindowsAPI::PVOID buffer, WindowsAPI::DWORD bufferSize)
+{
+    WindowsAPI::UINT ret = pGetSystemFirmwareTable
+        ? pGetSystemFirmwareTable(provider, tableId, buffer, bufferSize)
+        : 0;
+    if (g_peEnableStructural && buffer && bufferSize > 0 && ret > 0 && ret <= bufferSize)
+    {
+        if (DbiRegistry_ScrubVmFirmwareBuffer(buffer, ret))
+        {
+            ModuleCounters_Taxonomy_RecordWithOrigin(
+                TAX_DBI_FINGERPRINTS,
+                CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
+                false, true);
+        }
+    }
+    return ret;
+}
+
+// Direct-syscall anti-VM: deny open/query when ObjectName or ValueName matches VM artifacts.
+static bool ReadObjectNameW(POBJECT_ATTRIBUTES oa, std::wstring& out)
+{
+    if (!oa)
+        return false;
+    OBJECT_ATTRIBUTES localOa;
+    if (PIN_SafeCopy(&localOa, oa, sizeof(localOa)) != sizeof(localOa) || !localOa.ObjectName)
+        return false;
+    UNICODE_STRING localUs;
+    if (PIN_SafeCopy(&localUs, localOa.ObjectName, sizeof(localUs)) != sizeof(localUs))
+        return false;
+    if (!localUs.Buffer || localUs.Length == 0 || localUs.Length > 2048)
+        return false;
+    const size_t chars = localUs.Length / sizeof(wchar_t);
+    out.assign(chars, L'\0');
+    return PIN_SafeCopy(&out[0], localUs.Buffer, localUs.Length) == localUs.Length;
+}
+
+static void OnNtOpenVmPathEntry(
+    THREADID, CONTEXT* ctxt, SYSCALL_STANDARD std, SyscallCallState* state)
+{
+    if (!g_peEnableStructural)
+        return;
+    // NtOpenKey/NtOpenKeyEx/NtCreateFile: ObjectAttributes at arg index 2
+    // NtQueryAttributesFile/NtQueryFullAttributesFile: ObjectAttributes at arg index 0
+    const UINT32 oaIndex = (state->id == SYSCALL_NT_QUERY_ATTRIBUTES_FILE
+        || state->id == SYSCALL_NT_QUERY_FULL_ATTRIBUTES_FILE) ? 0 : 2;
+    POBJECT_ATTRIBUTES oa = reinterpret_cast<POBJECT_ATTRIBUTES>(state->args[oaIndex]);
+    std::wstring name;
+    if (!ReadObjectNameW(oa, name))
+        return;
+    if (DbiRegistry_IsVmArtifactPathW(name.c_str()) || DbiRegistry_IsHiddenPathW(name.c_str()))
+    {
+        state->userData[0] = 1;
+        PIN_SetSyscallArgument(ctxt, std, oaIndex, static_cast<ADDRINT>(0));
+    }
+}
+
+static void OnNtOpenVmPathExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT)
+{
+    if (state->userData[0] != 1)
+        return;
+    if (state->id == SYSCALL_NT_OPEN_KEY || state->id == SYSCALL_NT_OPEN_KEY_EX
+        || state->id == SYSCALL_NT_CREATE_FILE)
+    {
+        HANDLE* outHandle = reinterpret_cast<HANDLE*>(state->args[0]);
+        if (outHandle && PIN_CheckWriteAccess(outHandle))
+            *outHandle = nullptr;
+    }
+    state->overrideReturn = true;
+    state->forcedReturnValue = static_cast<ADDRINT>(STATUS_OBJECT_NAME_NOT_FOUND);
+    ModuleCounters_Taxonomy_RecordWithOrigin(
+        TAX_DBI_FINGERPRINTS,
+        CallerAttribution_IsTargetOrigin(state->callerOrigin),
+        state->isDirectSyscall,
+        true);
+}
+
+static void OnNtQueryValueKeyEntry(
+    THREADID, CONTEXT* ctxt, SYSCALL_STANDARD std, SyscallCallState* state)
+{
+    if (!g_peEnableStructural)
+        return;
+    // NtQueryValueKey(KeyHandle, ValueName, KeyValueInformationClass, ...)
+    PUNICODE_STRING valueName = reinterpret_cast<PUNICODE_STRING>(state->args[1]);
+    if (!valueName)
+        return;
+    UNICODE_STRING localUs;
+    if (PIN_SafeCopy(&localUs, valueName, sizeof(localUs)) != sizeof(localUs))
+        return;
+    if (!localUs.Buffer || localUs.Length == 0 || localUs.Length > 1024)
+        return;
+    const size_t chars = localUs.Length / sizeof(wchar_t);
+    std::wstring name(chars, L'\0');
+    if (PIN_SafeCopy(&name[0], localUs.Buffer, localUs.Length) != localUs.Length)
+        return;
+    if (DbiRegistry_IsVmArtifactPathW(name.c_str()))
+    {
+        state->userData[0] = 1;
+        PIN_SetSyscallArgument(ctxt, std, 1, static_cast<ADDRINT>(0));
+    }
+}
+
+static void OnNtQueryValueKeyExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT)
+{
+    if (state->userData[0] != 1)
+        return;
+    state->overrideReturn = true;
+    state->forcedReturnValue = static_cast<ADDRINT>(STATUS_OBJECT_NAME_NOT_FOUND);
+    ModuleCounters_Taxonomy_RecordWithOrigin(
+        TAX_DBI_FINGERPRINTS,
+        CallerAttribution_IsTargetOrigin(state->callerOrigin),
+        state->isDirectSyscall,
+        true);
+}
+
 static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
 {
     const std::string low = DbiRegistry_ToLowerA(IMG_Name(img).c_str());
@@ -1126,6 +1221,8 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
             reinterpret_cast<AFUNPTR*>(&pGetFileAttributesA));
         PatchApiSafe(img, "GetFileAttributesW", AFUNPTR(Hook_GetFileAttributesW),
             reinterpret_cast<AFUNPTR*>(&pGetFileAttributesW));
+        PatchApiSafe(img, "GetSystemFirmwareTable", AFUNPTR(Hook_GetSystemFirmwareTable),
+            reinterpret_cast<AFUNPTR*>(&pGetSystemFirmwareTable));
     }
 
     if (g_peEnableStructural && isUser32)
@@ -1231,5 +1328,17 @@ VOID ProcessEnumMask_Init(bool enableStructural, bool enableTemporal)
             SYSCALL_NT_OPEN_MUTANT, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
         SyscallDispatcher_Register(
             SYSCALL_NT_OPEN_SECTION, OnNtOpenIpcObjectEntry, OnNtOpenIpcObjectExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_KEY, OnNtOpenVmPathEntry, OnNtOpenVmPathExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_OPEN_KEY_EX, OnNtOpenVmPathEntry, OnNtOpenVmPathExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_CREATE_FILE, OnNtOpenVmPathEntry, OnNtOpenVmPathExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_ATTRIBUTES_FILE, OnNtOpenVmPathEntry, OnNtOpenVmPathExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_FULL_ATTRIBUTES_FILE, OnNtOpenVmPathEntry, OnNtOpenVmPathExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_VALUE_KEY, OnNtQueryValueKeyEntry, OnNtQueryValueKeyExit);
     }
 }
