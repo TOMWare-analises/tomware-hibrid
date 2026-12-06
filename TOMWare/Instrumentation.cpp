@@ -69,7 +69,9 @@ BOOL simulateOverhead = false;
 
 // Strict taxonomy-orthogonal module flags (Refinement #1):
 //   -ms (Transp-Structural): 11 structural leaves ONLY
+//       (includes Anti-VM CPUID INS + registry/file/SMBIOS scrub)
 //   -mt (Transp-Temporal):    4 temporal leaves ONLY
+//       (INT2D/ICEBP/FPU IP, handle-count, PAGE_GUARD, RAM/CPU floors)
 //   -mo (Overhead):           4 overhead leaves ONLY
 // Legacy flags (-dd/-de/-dp/-dm/-do) retain full v1 paired-ablation semantics.
 static bool g_adStructural = false;

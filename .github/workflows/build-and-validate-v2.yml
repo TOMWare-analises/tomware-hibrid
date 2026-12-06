@@ -220,6 +220,8 @@ jobs:
           .\pin\pin.exe -t .\x86\Release\TOMWare32.dll -da -mc -mcf "$out\taxonomy32_module_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite32.exe --json "$out\taxonomy32_tomware_da.json"
           Write-Host "`n>>> [x86 Hybrid Orchestrator Auto-Arch Selection (EvasiveMalwareSim32.exe)]" -ForegroundColor Cyan
           python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe --sample-args="--profile packer" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --tomware-dll32 .\x86\Release\TOMWare32.dll --out-dir "$out\hybrid32"
+          Write-Host "`n>>> [x86 Hybrid antivm under -ms (CPUID structural)]" -ForegroundColor Cyan
+          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --tomware-dll32 .\x86\Release\TOMWare32.dll --modules="Transp-Structural" --out-dir "$out\hybrid32"
 
           Write-Host "`n================ [10] TOMWare.M Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {
