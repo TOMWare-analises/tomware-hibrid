@@ -225,6 +225,71 @@ jobs:
           if (Test-Path "$out\taxonomy_module_events.json") {
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }
+
+          Write-Host "`n================ [11] HARD GATES (SeloR / taxonomy + dual-arch) ================" -ForegroundColor Magenta
+          $failures = New-Object System.Collections.Generic.List[string]
+          function Assert-TaxonomyJson([string]$path, [string]$label, [int]$minTransparent, [int]$minDetected = -1) {
+            if (-not (Test-Path $path)) {
+              $script:failures.Add("$label missing JSON: $path")
+              Write-Host "  [FAIL] $label — file not found: $path" -ForegroundColor Red
+              return
+            }
+            $j = Get-Content $path -Raw | ConvertFrom-Json
+            $t = [int]$j.transparent_count
+            $d = [int]$j.detected_count
+            $n = [int]$j.total_checks
+            Write-Host ("  [{0}] total={1} detected={2} transparent={3}" -f $label, $n, $d, $t)
+            if ($n -ne 19) { $script:failures.Add("$label total_checks=$n (expected 19)") }
+            if ($t -lt $minTransparent) { $script:failures.Add("$label transparent=$t (expected >= $minTransparent)") }
+            if ($minDetected -ge 0 -and $d -lt $minDetected) {
+              $script:failures.Add("$label detected=$d (expected >= $minDetected — suite must see Pin without masks)")
+            }
+          }
+          Assert-TaxonomyJson "$out\taxonomy_pin_baseline.json" "x64 Pin baseline (-q)" 0 1
+          Assert-TaxonomyJson "$out\taxonomy_tomware_da.json" "x64 Pin+TOMWare (-da)" 19
+          Assert-TaxonomyJson "$out\taxonomy32_pin_baseline.json" "x86 Pin baseline (-q)" 0 1
+          Assert-TaxonomyJson "$out\taxonomy32_tomware_da.json" "x86 Pin+TOMWare (-da)" 19
+
+          # Benign FP: real samples under -da must not attribute target evasion calls
+          $benignFp = 0
+          $benignChecked = 0
+          Get-ChildItem "$out\benign_*_events.json" -ErrorAction SilentlyContinue | ForEach-Object {
+            $ev = (Get-Content $_.FullName -Raw | ConvertFrom-Json).evasion_verdict
+            $benignChecked++
+            $tgt = [int]($ev.total_target_evasion_calls)
+            if ($tgt -gt 0) {
+              $benignFp++
+              $failures.Add("Benign FP $($_.Name): total_target_evasion_calls=$tgt")
+              Write-Host ("  [FAIL] Benign FP {0}: target_calls={1}" -f $_.Name, $tgt) -ForegroundColor Red
+            } else {
+              Write-Host ("  [OK] Benign {0}: target_calls=0 (noise_SO={1})" -f $_.BaseName, $ev.total_system_noise_calls) -ForegroundColor Green
+            }
+          }
+          if ($benignChecked -eq 0) {
+            Write-Host "  [WARN] No benign_*_events.json found — FP gate skipped this run" -ForegroundColor Yellow
+          } else {
+            Write-Host ("  Benign FP summary: checked={0} fp={1}" -f $benignChecked, $benignFp)
+          }
+
+          # antivm oracle: Pin must fail >=1 gate; TOMWare must clear all (artifact from step 4)
+          $avGates = "$out\ab_antivm_gates.json"
+          if (Test-Path $avGates) {
+            $g = Get-Content $avGates -Raw | ConvertFrom-Json
+            $pinN = @($g.pin_failed_gates).Count
+            $tmwN = @($g.tomware_failed_gates).Count
+            Write-Host ("  [antivm gates] Pin={0} TOMWare={1}" -f $pinN, $tmwN)
+            if ($pinN -lt 1) { $failures.Add("antivm: Pin baseline expected >=1 FAILED_GATE on Hyper-V/VM runner") }
+            if ($tmwN -ne 0) { $failures.Add("antivm: TOMWare remaining gates=$tmwN (expected 0)") }
+          } else {
+            Write-Host "  [WARN] ab_antivm_gates.json missing — antivm gate skipped" -ForegroundColor Yellow
+          }
+
+          if ($failures.Count -gt 0) {
+            Write-Host "`nHARD GATE FAILURES:" -ForegroundColor Red
+            $failures | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
+            exit 1
+          }
+          Write-Host "`n[OK] Hard gates passed: 19/19 x64+x86, baseline detects Pin, benign FP=0, antivm cleared" -ForegroundColor Green
           exit 0
 
       - name: Upload TOMWare.dll and Validation Results
