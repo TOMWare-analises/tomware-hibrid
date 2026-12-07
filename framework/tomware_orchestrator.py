@@ -156,17 +156,28 @@ def _get_win_peak_mem_mb(handle: Any) -> float:
     return 0.0
 
 
+def _decode_pipe(raw: bytes | None) -> str:
+    if not raw:
+        return ""
+    for enc in ("utf-8", "cp1252", "latin-1"):
+        try:
+            return raw.decode(enc)
+        except UnicodeDecodeError:
+            continue
+    return raw.decode("utf-8", errors="replace")
+
+
 def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
     t0 = time.perf_counter()
     try:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
-            stdout, stderr = proc.communicate(timeout=timeout_sec)
+            stdout_b, stderr_b = proc.communicate(timeout=timeout_sec)
             peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
             return {
                 "returncode": proc.returncode,
-                "stdout": stdout or "",
-                "stderr": stderr or "",
+                "stdout": _decode_pipe(stdout_b),
+                "stderr": _decode_pipe(stderr_b),
                 "timed_out": False,
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
                 "peak_mem_mb": peak_mb,
@@ -175,11 +186,11 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
         except subprocess.TimeoutExpired:
             peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
             proc.kill()
-            stdout, stderr = proc.communicate()
+            stdout_b, stderr_b = proc.communicate()
             return {
                 "returncode": -1,
-                "stdout": stdout or "",
-                "stderr": stderr or "",
+                "stdout": _decode_pipe(stdout_b),
+                "stderr": _decode_pipe(stderr_b),
                 "timed_out": True,
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
                 "peak_mem_mb": peak_mb,
@@ -252,15 +263,28 @@ GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
     "CPUs_Below_2": ("SandboxHW", "SkewMask GetSystemInfo floor", "-mt"),
     "IsDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
     "CheckRemoteDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
+    "DebugPort": ("AntiDebug", "AntiDebugMask NtQueryInformationProcess", "-ms / -dd"),
     "ProcessDebugPort": ("AntiDebug", "AntiDebugMask NtQueryInformationProcess", "-ms / -dd"),
     "ProcessDebugFlags": ("AntiDebug", "AntiDebugMask NtQueryInformationProcess", "-ms / -dd"),
+    "ProcessDebugObjectHandle": ("AntiDebug", "AntiDebugMask NtQueryInformationProcess", "-ms / -dd"),
+    "DebugRegisters_DR0_DR3": ("AntiDebug", "AntiDebugMask NtGetContextThread DR*", "-ms / -dd"),
     "EnvVars_PIN": ("Environment", "SanitizePinEnvVars", "-ms / -de"),
     "EnvVar_PIN": ("Environment", "SanitizePinEnvVars", "-ms / -de"),
+    "EnvVar_ZZZ_Residue": ("Environment", "SanitizePinEnvVars", "-ms / -de"),
+    "CommandLine_Pin": ("Environment", "SanitizePinEnvVars cmdline", "-ms / -de"),
     "ProcessEnum_pin.exe": ("ProcessEnum", "ProcessEnumMask", "-ms / -dp"),
     "ParentProcess_pin": ("ProcessEnum", "ProcessEnumMask PPID spoof", "-ms / -dp"),
     "DbiFingerprint_Module": ("ProcessEnum", "ProcessEnumMask module hide", "-ms / -dp"),
     "MaxHandles": ("Temporal", "ProcessEnumMask handle-count", "-mt / -dp"),
+    "PageGuard_NotDelivered": ("Temporal", "InstMemcmpMask PAGE_GUARD observe", "-mt / -dm"),
+    "SEH_AccessViolation_NotDelivered": ("Temporal", "AntiDebugMask unsupported traps", "-mt / -dd"),
     "RamUsage_WS_MB": ("Temporal", "SkewMask RAM compensate", "-mt / -do"),
+    "Park2024_Alg1_ExecTime_ms": ("Overhead", "SkewMask execution time", "-mo / -do"),
+    "Park2024_Alg2_LoadTime_cycles": ("Overhead", "SkewMask LoadLibrary", "-mo / -do"),
+    "Park2024_Alg3_CompileTime": ("Overhead", "SkewMask RDTSC/JIT", "-mo / -do"),
+    "Park2024_Alg22_TLS_Count": ("Structural", "AntiDebugMask TLS scrub", "-ms / -dd"),
+    "Park2024_Alg15_DEP_Bypassed": ("Temporal", "unsupported / DEP probe", "-mt"),
+    "Park2024_Alg24_RamUsage_MB": ("Temporal", "SkewMask RAM compensate", "-mt / -do"),
     "CompilingTime_ColdCycles": ("Overhead", "SkewMask RDTSC/JIT", "-mo / -do"),
     "Vmp_CompilingTime_ColdCycles": ("Overhead", "SkewMask RDTSC/JIT", "-mo / -do"),
     "LoadingTime_ms": ("Overhead", "SkewMask LoadLibrary", "-mo / -do"),
@@ -277,7 +301,11 @@ def _gate_base_name(gate: str) -> str:
 
 
 def parse_oracle_stdout(stdout: str) -> Dict[str, Any]:
-    """Parse EvasiveMalwareSim EmitResult lines into structured gate triage."""
+    """Parse EvasiveMalwareSim EmitResult lines into structured gate triage.
+
+    Without PROFILE= and PAYLOAD_EXECUTED=, the result is marked parse_ok=False
+    so empty/crash stdout cannot look like a successful all-cleared run.
+    """
     profile = ""
     failed_count: int | None = None
     gates: List[str] = []
@@ -295,15 +323,17 @@ def parse_oracle_stdout(stdout: str) -> Dict[str, Any]:
             gates.append(line.split("=", 1)[1].strip())
         elif line.startswith("PAYLOAD_EXECUTED="):
             payload_executed = line.split("=", 1)[1].strip().lower() == "true"
+    parse_ok = bool(profile) and payload_executed is not None
     if failed_count is None:
-        failed_count = len(gates)
+        failed_count = len(gates) if parse_ok else -1
     if payload_executed is None:
-        payload_executed = failed_count == 0
+        payload_executed = False
     return {
         "profile": profile,
         "failed_gate_count": failed_count,
         "failed_gates": gates,
         "payload_executed": payload_executed,
+        "parse_ok": parse_ok,
     }
 
 
@@ -331,13 +361,20 @@ def compare_oracle_gates(r1: Dict[str, Any], r2: Dict[str, Any]) -> Dict[str, An
     cleared = sorted(set1 - set2)
     remaining = sorted(set2)
     introduced = sorted(set2 - set1)
+    parse_ok = bool(r1.get("parse_ok")) and bool(r2.get("parse_ok"))
+    all_cleared = (
+        parse_ok
+        and len(remaining) == 0
+        and bool(r2.get("payload_executed"))
+    )
     return {
         "round1_pin_only": r1,
         "round2_tomware": r2,
         "cleared_by_tomware": annotate_gates(cleared),
         "remaining_after_tomware": annotate_gates(remaining),
         "introduced_under_tomware": annotate_gates(introduced),
-        "all_cleared": len(remaining) == 0 and bool(r2.get("payload_executed")),
+        "all_cleared": all_cleared,
+        "parse_ok": parse_ok,
     }
 
 
@@ -349,7 +386,11 @@ def main() -> int:
     ap.add_argument("--tomware-dll", required=True, help="Path to 64-bit TOMWare.dll")
     ap.add_argument("--tomware-dll32", default="", help="Optional path to 32-bit TOMWare32.dll (auto-detected if omitted)")
     ap.add_argument("--out-dir", default="hybrid_results", help="Output directory for JSON reports")
-    ap.add_argument("--modules", default="", help="Optional comma-separated module override: Transp-Structural,Transp-Temporal,Overhead")
+    ap.add_argument(
+        "--modules",
+        default="",
+        help="Module override: Transp-Structural,Transp-Temporal,Overhead or -ms,-mt,-mo,-da (unknown tokens abort)",
+    )
     ap.add_argument("--timeout", type=int, default=30, help="Per-run timeout in seconds")
     ap.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors")
     args = ap.parse_args()
@@ -381,13 +422,31 @@ def main() -> int:
         "Transp-Structural": "-ms", "ms": "-ms", "-ms": "-ms",
         "Transp-Temporal": "-mt", "mt": "-mt", "-mt": "-mt",
         "Overhead": "-mo", "mo": "-mo", "-mo": "-mo",
+        "Defend-all": "-da", "da": "-da", "-da": "-da", "all": "-da",
     }
     forced_flags: List[str] = []
+    unknown_modules: List[str] = []
     if args.modules.strip():
         for tok in args.modules.split(","):
             tok = tok.strip()
-            if tok in mod_to_flag and mod_to_flag[tok] not in forced_flags:
-                forced_flags.append(mod_to_flag[tok])
+            if not tok:
+                continue
+            if tok not in mod_to_flag:
+                unknown_modules.append(tok)
+                continue
+            flag = mod_to_flag[tok]
+            if flag == "-da":
+                forced_flags = ["-ms", "-mt", "-mo"]
+                break
+            if flag not in forced_flags:
+                forced_flags.append(flag)
+    if unknown_modules:
+        ui.err(
+            "Tokens desconhecidos em --modules (abortando)",
+            "invalidos=" + ", ".join(unknown_modules)
+            + " | use Transp-Structural,Transp-Temporal,Overhead ou -ms/-mt/-mo/-da",
+        )
+        return 5
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -500,8 +559,17 @@ def main() -> int:
         ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
     elif r1["returncode"] == 0:
         ui.ok(f"Rodada 1 concluída | ExitCode=0 | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
+    elif r1["returncode"] in (1,):
+        # EvasiveMalwareSim uses exit 1 when gates fail — expected under Pin baseline.
+        ui.warn(
+            f"Rodada 1 ExitCode=1 (oracle gates falharam sob Pin — esperado) | "
+            f"tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB"
+        )
     else:
-        ui.err(f"Rodada 1 encerrada com ExitCode={r1['returncode']} | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB", r1["error"] or r1["stderr"])
+        ui.err(
+            f"Rodada 1 encerrada com ExitCode={r1['returncode']} | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB",
+            r1["error"] or r1["stderr"],
+        )
     for line in r1["stdout"].strip().splitlines():
         print(f"    | {line}", flush=True)
 
@@ -528,7 +596,12 @@ def main() -> int:
     oracle_r1 = parse_oracle_stdout(r1.get("stdout", ""))
     oracle_r2 = parse_oracle_stdout(r2.get("stdout", ""))
     gate_triage = compare_oracle_gates(oracle_r1, oracle_r2)
-    if oracle_r1["failed_gates"] or oracle_r2["failed_gates"] or oracle_r1["profile"] or oracle_r2["profile"]:
+    if not gate_triage.get("parse_ok"):
+        ui.err(
+            "GATE TRIAGE invalido — stdout sem PROFILE=/PAYLOAD_EXECUTED= (nao assumir all_cleared)",
+            f"r1_parse={oracle_r1.get('parse_ok')} r2_parse={oracle_r2.get('parse_ok')}",
+        )
+    elif oracle_r1["failed_gates"] or oracle_r2["failed_gates"] or oracle_r1["profile"] or oracle_r2["profile"]:
         ui._safe_print(f"\n  {ui.cyan('[GATE TRIAGE: Pin Nativo vs TOMWare.M]')}")
         prof = oracle_r2.get("profile") or oracle_r1.get("profile") or "?"
         ui._safe_print(
@@ -675,6 +748,23 @@ def main() -> int:
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     ui.ok(f"Relatório híbrido salvo em: {report_path}")
     print("  Evasion Verdict:", json.dumps(report["evasion_verdict"]), flush=True)
+
+    # Non-zero exit on infra / invalid triage — oracle gate fail (exit 1) on R1 is OK.
+    if r1["timed_out"] or r2["timed_out"]:
+        ui.err("Harness: timeout em Round 1 ou Round 2")
+        return 10
+    if r1["returncode"] not in (0, 1) or r2["returncode"] not in (0, 1):
+        ui.err(
+            "Harness: ExitCode inesperado (infra/Pin)",
+            f"r1={r1['returncode']} r2={r2['returncode']}",
+        )
+        return 11
+    if not gate_triage.get("parse_ok"):
+        ui.err("Harness: oracle stdout nao parseavel (PROFILE/PAYLOAD ausentes)")
+        return 12
+    if not events_path.exists():
+        ui.err("Harness: telemetria -mcf ausente apos Round 2")
+        return 13
     return 0
 
 
