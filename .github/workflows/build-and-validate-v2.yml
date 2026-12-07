@@ -196,12 +196,25 @@ jobs:
           }
 
           Write-Host "`n================ [7] HYBRID 2-PHASE PIPELINE (Phase 1 Static -> Phase 2 Dynamic) ================" -ForegroundColor Magenta
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile packer" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_debug" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile temporal_stress" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Temporal" --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile park2024_suite" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Transp-Structural" --out-dir "$out\hybrid"
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe --sample-args="--profile evade_time" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --modules="Overhead" --out-dir "$out\hybrid_overhead_cal"
+          # Orchestrator exits 10–13 are harness failures (timeout/infra/parse/mcf) — must not soft-skip.
+          $hybridHarnessFails = New-Object System.Collections.Generic.List[string]
+          function Invoke-HybridOrch([string]$Label, [string[]]$PyArgs) {
+            Write-Host ">>> hybrid: $Label" -ForegroundColor Yellow
+            & python @PyArgs
+            $rc = $LASTEXITCODE
+            if ($rc -ne 0) {
+              $script:hybridHarnessFails.Add("${Label}: exit=$rc")
+              Write-Host "  [FAIL] hybrid orchestrator $Label exit=$rc (0 expected; 10=timeout 11=infra 12=parse 13=mcf)" -ForegroundColor Red
+            } else {
+              Write-Host "  [OK] hybrid orchestrator $Label exit=0" -ForegroundColor Green
+            }
+          }
+          Invoke-HybridOrch "packer" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile packer","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--out-dir","$out\hybrid")
+          Invoke-HybridOrch "evade_debug/-ms" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile evade_debug","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--modules=Transp-Structural","--out-dir","$out\hybrid")
+          Invoke-HybridOrch "temporal_stress/-mt" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile temporal_stress","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--modules=Transp-Temporal","--out-dir","$out\hybrid")
+          Invoke-HybridOrch "park2024_suite" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile park2024_suite","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--out-dir","$out\hybrid")
+          Invoke-HybridOrch "antivm/-ms" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile antivm","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--modules=Transp-Structural","--out-dir","$out\hybrid")
+          Invoke-HybridOrch "evade_time/-mo" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim.exe","--sample-args=--profile evade_time","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--modules=Overhead","--out-dir","$out\hybrid_overhead_cal")
 
           Write-Host "`n================ [8] STRICT MODULE ORTHOGONALITY MATRIX (-ms vs -mt vs -mo vs -da) ================" -ForegroundColor Cyan
           foreach ($mode in @(
@@ -219,9 +232,9 @@ jobs:
           Write-Host "`n>>> [x86 Pin + TOMWare.M (-da -mc)]" -ForegroundColor Green
           .\pin\pin.exe -t .\x86\Release\TOMWare32.dll -da -mc -mcf "$out\taxonomy32_module_events.json" -q -- .\experiment\apps\oracles\TestTaxonomySuite32.exe --json "$out\taxonomy32_tomware_da.json"
           Write-Host "`n>>> [x86 Hybrid Orchestrator Auto-Arch Selection (EvasiveMalwareSim32.exe)]" -ForegroundColor Cyan
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe --sample-args="--profile packer" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --tomware-dll32 .\x86\Release\TOMWare32.dll --out-dir "$out\hybrid32"
+          Invoke-HybridOrch "x86/packer" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim32.exe","--sample-args=--profile packer","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--tomware-dll32",".\x86\Release\TOMWare32.dll","--out-dir","$out\hybrid32")
           Write-Host "`n>>> [x86 Hybrid antivm under -ms (CPUID structural)]" -ForegroundColor Cyan
-          python .\framework\tomware_orchestrator.py --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe --sample-args="--profile antivm" --pin .\pin\pin.exe --tomware-dll .\x64\Release\TOMWare.dll --tomware-dll32 .\x86\Release\TOMWare32.dll --modules="Transp-Structural" --out-dir "$out\hybrid32"
+          Invoke-HybridOrch "x86/antivm/-ms" @(".\framework\tomware_orchestrator.py","--sample",".\experiment\apps\oracles\EvasiveMalwareSim32.exe","--sample-args=--profile antivm","--pin",".\pin\pin.exe","--tomware-dll",".\x64\Release\TOMWare.dll","--tomware-dll32",".\x86\Release\TOMWare32.dll","--modules=Transp-Structural","--out-dir","$out\hybrid32")
 
           Write-Host "`n================ [10] TOMWare.M Telemetry Summary ================" -ForegroundColor Cyan
           if (Test-Path "$out\taxonomy_module_events.json") {
@@ -230,6 +243,9 @@ jobs:
 
           Write-Host "`n================ [11] HARD GATES (SeloR / taxonomy + dual-arch) ================" -ForegroundColor Magenta
           $failures = New-Object System.Collections.Generic.List[string]
+          foreach ($h in $hybridHarnessFails) {
+            $failures.Add("hybrid harness $h")
+          }
           function Assert-TaxonomyJson([string]$path, [string]$label, [int]$minTransparent, [int]$minDetected = -1) {
             if (-not (Test-Path $path)) {
               $script:failures.Add("$label missing JSON: $path")
