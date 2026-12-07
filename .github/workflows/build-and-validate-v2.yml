@@ -268,9 +268,34 @@ jobs:
             }
           }
           if ($benignChecked -eq 0) {
-            Write-Host "  [WARN] No benign_*_events.json found — FP gate skipped this run" -ForegroundColor Yellow
+            $failures.Add("Benign FP: no benign_*_events.json — FP gate soft-skip forbidden")
+            Write-Host "  [FAIL] No benign_*_events.json found" -ForegroundColor Red
           } else {
             Write-Host ("  Benign FP summary: checked={0} fp={1}" -f $benignChecked, $benignFp)
+            if ($benignChecked -lt 1) { $failures.Add("Benign FP: checked < 1") }
+          }
+
+          # Orthogonality: each isolated module must improve vs full transparency without equaling -da
+          Write-Host "  [orthogonality] -ms / -mt / -mo must be partial (not 19/19, not baseline-empty)..."
+          $baseT = 0
+          if (Test-Path "$out\taxonomy_pin_baseline.json") {
+            $baseT = [int](Get-Content "$out\taxonomy_pin_baseline.json" -Raw | ConvertFrom-Json).transparent_count
+          }
+          foreach ($tag in @("ms", "mt", "mo")) {
+            $path = "$out\taxonomy_tomware_$tag.json"
+            if (-not (Test-Path $path)) {
+              $failures.Add("orthogonality missing $path")
+              continue
+            }
+            $j = Get-Content $path -Raw | ConvertFrom-Json
+            $t = [int]$j.transparent_count
+            $d = [int]$j.detected_count
+            Write-Host ("    [-{0}] transparent={1} detected={2} (baseline_transparent={3})" -f $tag, $t, $d, $baseT)
+            if ($t -ge 19) { $failures.Add("orthogonality -$tag transparent=$t (must be < 19; -da-only is full)") }
+            if ($d -lt 1) { $failures.Add("orthogonality -$tag detected=$d (module must leave some Pin artifacts)") }
+            if ($tag -eq "ms" -and $t -le $baseT) {
+              $failures.Add("orthogonality -ms transparent=$t must exceed Pin baseline transparent=$baseT")
+            }
           }
 
           # antivm oracle: Pin must fail >=1 gate; TOMWare must clear all (artifact from step 4)
@@ -283,22 +308,28 @@ jobs:
             if ($pinN -lt 1) { $failures.Add("antivm: Pin baseline expected >=1 FAILED_GATE on Hyper-V/VM runner") }
             if ($tmwN -ne 0) { $failures.Add("antivm: TOMWare remaining gates=$tmwN (expected 0)") }
           } else {
-            Write-Host "  [WARN] ab_antivm_gates.json missing — antivm gate skipped" -ForegroundColor Yellow
+            $failures.Add("ab_antivm_gates.json missing — antivm gate required")
           }
 
-          # Orthogonality: CPUID Anti-VM must clear under -ms alone (structural INS, not -mt)
-          Write-Host "  [antivm -ms only] proving CPUID structural gating..."
+          # Orthogonality: CPUID + MAC Anti-VM must clear under -ms alone (structural, not -mt)
+          Write-Host "  [antivm -ms only] proving CPUID/MAC structural gating..."
           $msLog = "$out\ab_antivm_ms_only.txt"
           & .\pin\pin.exe -t .\x64\Release\TOMWare.dll -ms -q -- .\experiment\apps\oracles\EvasiveMalwareSim.exe --profile antivm *> $msLog
           [string[]]$msGates = @(Get-Content $msLog | ForEach-Object {
             if ($_ -match 'DETECTED_BY=(.+)$') { [string]$Matches[1].Trim() }
           } | Where-Object { $_ -ne $null -and $_ -ne '' })
           $cpuidLeft = @($msGates | Where-Object { $_ -like 'CPUID_*' })
-          Write-Host ("    remaining_gates={0} cpuid_remaining={1}" -f $msGates.Length, $cpuidLeft.Length)
+          $macLeft = @($msGates | Where-Object { $_ -like 'MAC_*' })
+          Write-Host ("    remaining_gates={0} cpuid_remaining={1} mac_remaining={2}" -f $msGates.Length, $cpuidLeft.Length, $macLeft.Length)
           if ($cpuidLeft.Length -gt 0) {
             $failures.Add(("antivm -ms only: CPUID still failing: {0}" -f ($cpuidLeft -join ', ')))
           } else {
             Write-Host "  [OK] CPUID cleared under -ms alone" -ForegroundColor Green
+          }
+          if ($macLeft.Length -gt 0) {
+            $failures.Add(("antivm -ms only: MAC still failing: {0}" -f ($macLeft -join ', ')))
+          } else {
+            Write-Host "  [OK] MAC cleared under -ms alone (or no VM NIC OUI on runner)" -ForegroundColor Green
           }
 
           if ($failures.Count -gt 0) {
@@ -306,7 +337,7 @@ jobs:
             $failures | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
             exit 1
           }
-          Write-Host "`n[OK] Hard gates passed: 19/19 x64+x86, baseline detects Pin, benign FP=0, antivm cleared" -ForegroundColor Green
+          Write-Host "`n[OK] Hard gates passed: 19/19 x64+x86, ortho partial, benign FP, antivm cleared" -ForegroundColor Green
           exit 0
 
       - name: Upload TOMWare.dll and Validation Results
