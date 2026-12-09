@@ -5,7 +5,7 @@
 | Knob | Name | Leaves | Primary sources |
 |------|------|--------|-----------------|
 | `-ms` | Transp-Structural | 11 structural | `AntiDebugMask`, `SanitizePinEnvVars`, `ProcessEnumMask`, `InstMemcmpMask` |
-| `-mt` | Transp-Temporal | 4 temporal | traps / handle-count / PAGE_GUARD / RAM floors across AD/PE/Mem/Skew |
+| `-mt` | Transp-Temporal | 4 temporal | traps / handle-count / Shadow Page Table (NX/DEP + PAGE_GUARD) / RAM floors |
 | `-mo` | Overhead | 4 overhead | `SkewMask` (RDTSC/JIT, CPU time, exec/sleep, LoadLibrary) |
 | `-da` | Defend-all | 19 | enables `-ms`+`-mt`+`-mo` semantics |
 
@@ -22,7 +22,9 @@ Under **`-ms`** (Transp-Structural):
 | Registry / guest drivers / windows | Hide VM tools keys, drivers, tray windows | `ProcessEnumMask.cpp` + `DbiArtifactRegistry` |
 | SMBIOS / firmware | Scrub VM markers in `GetSystemFirmwareTable('RSMB')` | `ProcessEnumMask.cpp` |
 | MAC OUI | Scrub guest NIC OUIs via `GetAdaptersInfo` + `GetAdaptersAddresses` | `ProcessEnumMask.cpp` + `DbiArtifactRegistry` |
-| Anti-Debug syscalls | `NtQueryInformationProcess`, `NtSetInformationThread(0x11)`, `NtCreateThreadEx(0x04)`, `NtQueryObject(DebugObject)`, `NtGetContextThread` | `AntiDebugMask.cpp` + `SyscallDispatcher` |
+| Anti-Debug syscalls | `NtQueryInformationProcess`, `NtSetInformationThread(0x11)`, `NtCreateThreadEx(0x04)`, `NtQueryObject(DebugObject)`, `NtClose(invalid)`, `NtGetContextThread`, `NtSetContextThread(DR)` | `AntiDebugMask.cpp` + `SyscallDispatcher` |
+| Direct KUSER reads | Target-origin reads to `0x7FFE02D4` (`KdDebuggerEnabled`) masked; timing offsets (`+0x008/+0x014/+0x320`) observed (Phase A, SkewMask-safe) | `AntiDebugMask.cpp` |
+| Syscall provenance | Direct (`ip` outside `ntdll`) + indirect (`SysWhispers3`/`Tartarus` mismatched `ntdll` stub SSN) attribution | `CallerAttribution.cpp` + `SyscallDispatcher` |
 
 Sandbox hardware floors (low RAM / CPU count) live under **`-mt`** / `SkewMask`, not a separate anti-VM module.
 

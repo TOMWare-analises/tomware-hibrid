@@ -28,12 +28,15 @@ static const SyscallDescriptor g_descriptors[] = {
     { SYSCALL_NT_QUERY_SYSTEM_INFORMATION,  "NtQuerySystemInformation",  4 },
     { SYSCALL_NT_QUERY_VIRTUAL_MEMORY,      "NtQueryVirtualMemory",      6 },
     { SYSCALL_NT_PROTECT_VIRTUAL_MEMORY,    "NtProtectVirtualMemory",    5 },
+    { SYSCALL_NT_ALLOCATE_VIRTUAL_MEMORY,   "NtAllocateVirtualMemory",   6 },
+    { SYSCALL_NT_FREE_VIRTUAL_MEMORY,       "NtFreeVirtualMemory",       4 },
     { SYSCALL_NT_OPEN_PROCESS,              "NtOpenProcess",             4 },
     { SYSCALL_NT_OPEN_EVENT,                "NtOpenEvent",               3 },
     { SYSCALL_NT_OPEN_MUTANT,               "NtOpenMutant",              3 },
     { SYSCALL_NT_OPEN_SECTION,              "NtOpenSection",             3 },
     { SYSCALL_NT_QUERY_OBJECT,              "NtQueryObject",             5 },
     { SYSCALL_NT_GET_CONTEXT_THREAD,        "NtGetContextThread",        2 },
+    { SYSCALL_NT_SET_CONTEXT_THREAD,        "NtSetContextThread",        2 },
     { SYSCALL_NT_CREATE_THREAD_EX,          "NtCreateThreadEx",          11 },
     { SYSCALL_NT_DELAY_EXECUTION,           "NtDelayExecution",          2 },
     { SYSCALL_NT_QUERY_SYSTEM_TIME,         "NtQuerySystemTime",         1 },
@@ -206,10 +209,11 @@ static VOID OnSyscallEntry(THREADID tid, CONTEXT* ctxt, SYSCALL_STANDARD std, VO
     for (uint8_t i = 0; i < argc && i < 6; ++i)
         state->args[i] = PIN_GetSyscallArgument(ctxt, std, i);
 
-    const CallerInfo caller = CallerAttribution_ClassifySyscall(ctxt);
+    const CallerInfo caller = CallerAttribution_ClassifySyscall(ctxt, sysnum);
     state->callerOrigin = caller.origin;
     state->isDirectSyscall = caller.isDirectSyscall;
-    if (caller.isDirectSyscall)
+    state->isIndirectSyscall = caller.isIndirectSyscall;
+    if (caller.isDirectSyscall || caller.isIndirectSyscall)
         ModuleCounters_RecordDirectSyscall();
 
     const auto& list = g_handlers[id];

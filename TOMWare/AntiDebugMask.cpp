@@ -509,7 +509,64 @@ static void OnNtCreateThreadExExit(
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_DEBUG_FLAG,
             CallerAttribution_IsTargetOrigin(state->callerOrigin),
-            state->isDirectSyscall,
+            state->isDirectSyscall || state->isIndirectSyscall,
+            true);
+    }
+}
+
+// L1 (Peekaboo JISA 2025 / Evasion Games ACM TOPS 2025): invalid-handle NtClose
+// anti-debug probe (raises STATUS_INVALID_HANDLE exception under an attached debugger).
+static void OnNtCloseExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    const NTSTATUS status = static_cast<NTSTATUS>(retVal);
+    if (status == static_cast<NTSTATUS>(0xC0000008L)
+        && CallerAttribution_IsTargetOrigin(state->callerOrigin))
+    {
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            true,
+            state->isDirectSyscall || state->isIndirectSyscall,
+            true);
+    }
+}
+
+// L7 (Evasion Games ACM TOPS 2025 Table 6): NtSetContextThread hardware debug
+// register manipulation (CONTEXT_DEBUG_REGISTERS bit 0x10).
+static void OnNtSetContextThreadEntry(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state)
+{
+    if (!CallerAttribution_IsTargetOrigin(state->callerOrigin))
+        return;
+
+    const ADDRINT ctxPtr = state->args[1];
+    if (ctxPtr == 0)
+        return;
+
+    WindowsAPI::CONTEXT localCtx;
+    std::memset(&localCtx, 0, sizeof(localCtx));
+    if (PIN_SafeCopy(&localCtx, reinterpret_cast<const void*>(ctxPtr), sizeof(localCtx))
+        != sizeof(localCtx))
+        return;
+
+    // Bit 0x10 is the architecture-independent CONTEXT_DEBUG_REGISTERS mask bit on x86/x64.
+    if ((localCtx.ContextFlags & 0x00000010U) != 0)
+    {
+        state->userData[0] = 1;
+    }
+}
+
+static void OnNtSetContextThreadExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (state->userData[0] == 1 && static_cast<NTSTATUS>(retVal) == STATUS_SUCCESS)
+    {
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            true,
+            state->isDirectSyscall || state->isIndirectSyscall,
             true);
     }
 }
@@ -682,6 +739,48 @@ static VOID OnRdmsrAfter(THREADID tid, CONTEXT* ctxt, ADDRINT ip)
     PIN_ExecuteAt(ctxt);
 }
 
+// L9 (Arancino DIMVA 2017 / Filho DTRAP 2022 / Evasion Games TOPS 2025):
+// Direct reads to KUSER_SHARED_DATA (0x7FFE0000) bypass API & syscall hooks.
+// Phase A (SkewMask-safe): JIT-time static displacement check ONLY in target code
+// (0% runtime overhead on OS/CRT and non-KUSER instructions).
+static VOID OnKuserKdDebuggerReadAfter(CONTEXT* ctxt, UINT32 regId, ADDRINT ip)
+{
+    if (!g_adEnableStructural || !ctxt)
+        return;
+    const REG dstReg = static_cast<REG>(regId);
+    if (REG_valid(dstReg) && REG_is_gr(dstReg))
+    {
+        PIN_SetContextReg(ctxt, dstReg, 0);
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip)),
+            false,
+            true);
+        PIN_ExecuteAt(ctxt);
+    }
+}
+
+static VOID OnKuserDirectReadObserved(ADDRINT ip, UINT32 kind)
+{
+    if (!g_adEnableStructural)
+        return;
+    const bool isTarget = CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(ip));
+    if (!isTarget)
+        return;
+    if (kind == 1U)
+    {
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DEBUG_FLAG, true, false, true);
+    }
+    else if (kind == 2U)
+    {
+        // Timing field read (InterruptTime +0x008 / SystemTime +0x014 / TickCountQuad +0x320):
+        // Phase A telemetry only (does not alter SkewMask.cpp / N=30 frozen timing math).
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EXECUTION_TIME, true, false, false);
+    }
+}
+
 static VOID AntiDebugMask_InstrumentStructural(INS ins, VOID*)
 {
     const OPCODE op = INS_Opcode(ins);
@@ -711,6 +810,64 @@ static VOID AntiDebugMask_InstrumentStructural(INS ins, VOID*)
             IARG_CONTEXT,
             IARG_INST_PTR,
             IARG_END);
+        return;
+    }
+
+    // L9: Direct KUSER_SHARED_DATA (0x7FFE0000) reads in target-origin code only.
+    const ADDRINT insAddr = INS_Address(ins);
+    if (!CallerAttribution_IsTargetOrigin(CallerAttribution_ClassifyAddress(insAddr)))
+        return;
+
+    const UINT32 opCount = INS_OperandCount(ins);
+    for (UINT32 i = 0; i < opCount; ++i)
+    {
+        if (INS_OperandIsMemory(ins, i) && INS_OperandRead(ins, i))
+        {
+            const uint64_t disp = static_cast<uint64_t>(
+                static_cast<ADDRINT>(INS_OperandMemoryDisplacement(ins, i)));
+            if (disp == 0x7FFE02D4ULL)
+            {
+                if (INS_IsValidForIpointAfter(ins) && opCount > 0 && INS_OperandIsReg(ins, 0))
+                {
+                    const REG dstReg = INS_OperandReg(ins, 0);
+                    if (REG_valid(dstReg) && REG_is_gr(dstReg))
+                    {
+                        INS_InsertCall(ins, IPOINT_AFTER, AFUNPTR(OnKuserKdDebuggerReadAfter),
+                            IARG_CONTEXT,
+                            IARG_UINT32, static_cast<UINT32>(dstReg),
+                            IARG_INST_PTR,
+                            IARG_END);
+                        return;
+                    }
+                }
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnKuserDirectReadObserved),
+                    IARG_INST_PTR, IARG_UINT32, 1U, IARG_END);
+                return;
+            }
+            if (disp == 0x7FFE0008ULL || disp == 0x7FFE0014ULL
+                || disp == 0x7FFE0320ULL || disp == 0x7FFE0324ULL)
+            {
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnKuserDirectReadObserved),
+                    IARG_INST_PTR, IARG_UINT32, 2U, IARG_END);
+                return;
+            }
+        }
+        else if (INS_OperandIsImmediate(ins, i))
+        {
+            const uint64_t imm = static_cast<uint64_t>(INS_OperandImmediate(ins, i));
+            if (imm == 0x7FFE02D4ULL)
+            {
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnKuserDirectReadObserved),
+                    IARG_INST_PTR, IARG_UINT32, 1U, IARG_END);
+                return;
+            }
+            if (imm == 0x7FFE0008ULL || imm == 0x7FFE0014ULL || imm == 0x7FFE0320ULL)
+            {
+                INS_InsertCall(ins, IPOINT_BEFORE, AFUNPTR(OnKuserDirectReadObserved),
+                    IARG_INST_PTR, IARG_UINT32, 2U, IARG_END);
+                return;
+            }
+        }
     }
 }
 
@@ -763,6 +920,10 @@ VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
             SYSCALL_NT_GET_CONTEXT_THREAD, nullptr, OnNtGetContextThreadExit);
         SyscallDispatcher_Register(
             SYSCALL_NT_QUERY_OBJECT, nullptr, OnNtQueryObjectExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_CLOSE, nullptr, OnNtCloseExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_SET_CONTEXT_THREAD, OnNtSetContextThreadEntry, OnNtSetContextThreadExit);
         SyscallDispatcher_Register(
             SYSCALL_NT_CREATE_THREAD_EX, OnNtCreateThreadExEntry, OnNtCreateThreadExExit);
     }

@@ -136,11 +136,54 @@ bool CallerAttribution_IsTargetOrigin(CallerOrigin origin)
         || origin == ORIGIN_USER_DLL;
 }
 
-CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt)
+// Detect indirect syscall gadgets (SysWhispers3 / Halo's & Tartarus' Gate):
+// the caller sets EAX = desired SSN and jumps to a `syscall; ret` inside a DIFFERENT
+// ntdll stub. Inspect up to 24 bytes preceding ip for `mov eax, <stubSsn>`.
+static bool DetectIndirectSyscallGadget(ADDRINT ip, ADDRINT actualSysnum)
+{
+    if (ip < 0x10020 || actualSysnum == 0 || actualSysnum >= 0x4000)
+        return false;
+
+    uint8_t window[28];
+    std::memset(window, 0, sizeof(window));
+    const ADDRINT scanStart = ip - 24;
+    if (PIN_SafeCopy(window, reinterpret_cast<const void*>(scanStart), sizeof(window)) < 24)
+        return false;
+
+#if defined(TARGET_IA32E) || defined(_WIN64)
+    // x64 ntdll stub prologue: 4C 8B D1 B8 <ssn32>
+    for (size_t i = 0; i + 8 <= 24; ++i)
+    {
+        if (window[i] == 0x4C && window[i + 1] == 0x8B && window[i + 2] == 0xD1 && window[i + 3] == 0xB8)
+        {
+            uint32_t stubSsn = 0;
+            std::memcpy(&stubSsn, &window[i + 4], sizeof(stubSsn));
+            if (stubSsn < 0x4000)
+                return stubSsn != static_cast<uint32_t>(actualSysnum);
+        }
+    }
+#else
+    // x86 WoW64 ntdll stub prologue: B8 <ssn32> BA <wow64Transition>
+    for (size_t i = 0; i + 6 <= 24; ++i)
+    {
+        if (window[i] == 0xB8 && window[i + 5] == 0xBA)
+        {
+            uint32_t stubSsn = 0;
+            std::memcpy(&stubSsn, &window[i + 1], sizeof(stubSsn));
+            if (stubSsn < 0x4000)
+                return stubSsn != static_cast<uint32_t>(actualSysnum);
+        }
+    }
+#endif
+    return false;
+}
+
+CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt, ADDRINT sysnum)
 {
     CallerInfo info;
     info.origin = ORIGIN_SYSTEM_DLL;
     info.isDirectSyscall = false;
+    info.isIndirectSyscall = false;
     info.callerIp = 0;
 
     if (!ctxt)
@@ -189,6 +232,8 @@ CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt)
             {
                 info.origin = candOrigin;
                 info.callerIp = cand;
+                if (isNtdll && i == 0 && DetectIndirectSyscallGadget(ip, sysnum))
+                    info.isIndirectSyscall = true;
                 return info;
             }
         }

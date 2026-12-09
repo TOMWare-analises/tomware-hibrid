@@ -19,11 +19,13 @@ static bool g_memEnableStructural = false;
 static bool g_memEnableTemporal = false;
 
 #include <cctype>
+#include <cstdint>
 #include <cstring>
 #include <cwctype>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 struct MemcmpSignature
@@ -680,6 +682,101 @@ static void OnNtQueryVirtualMemoryExit(
     }
 }
 
+// -----------------------------------------------------------------------------
+// L8 (D'Elia SoK / BluePill / PinVMShield; Park & Park 2024 Alg. 15 & 17):
+// Compact Shadow Page Table under -mt for active NX/DEP and PAGE_GUARD tracking.
+// Fast path (JIT-time TRACE lookup) has zero instrumentation overhead on normal
+// executable code; slow path double-checks live VirtualQuery before raising
+// EXCEPTCODE_ACCESS_DENIED (FAULTY_ACCESS_EXECUTE) via PIN_RaiseException.
+// -----------------------------------------------------------------------------
+static PIN_LOCK g_shadowPageLock;
+static bool g_shadowPageLockInit = false;
+static std::unordered_map<ADDRINT, uint32_t> g_shadowPages;
+static const size_t TOMWARE_SHADOW_MAX_PAGES = 65536;
+static const size_t TOMWARE_SHADOW_MAX_SPAN  = 1024;
+
+static bool ShadowIsExecutableProtect(uint32_t prot)
+{
+    const uint32_t base = prot & 0xFFU;
+    return base == PAGE_EXECUTE
+        || base == PAGE_EXECUTE_READ
+        || base == PAGE_EXECUTE_READWRITE
+        || base == PAGE_EXECUTE_WRITECOPY;
+}
+
+static void ShadowUpdateRange(ADDRINT baseAddr, size_t regionSize, uint32_t protect, bool erase)
+{
+    if (!g_shadowPageLockInit || baseAddr == 0 || regionSize == 0)
+        return;
+
+    const ADDRINT firstPage = baseAddr >> 12;
+    size_t numPages = ((baseAddr + regionSize - 1) >> 12) - firstPage + 1;
+    if (numPages > TOMWARE_SHADOW_MAX_SPAN)
+        numPages = TOMWARE_SHADOW_MAX_SPAN;
+
+    PIN_GetLock(&g_shadowPageLock, 1);
+    if (erase)
+    {
+        for (size_t i = 0; i < numPages; ++i)
+            g_shadowPages.erase(firstPage + i);
+    }
+    else
+    {
+        for (size_t i = 0; i < numPages; ++i)
+        {
+            if (g_shadowPages.size() >= TOMWARE_SHADOW_MAX_PAGES
+                && g_shadowPages.find(firstPage + i) == g_shadowPages.end())
+                break;
+            g_shadowPages[firstPage + i] = protect;
+        }
+    }
+    PIN_ReleaseLock(&g_shadowPageLock);
+}
+
+static void OnNtAllocateVirtualMemoryExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc))
+        return;
+
+    ADDRINT baseAddr = 0;
+    WindowsAPI::SIZE_T regionSize = 0;
+    if (state->args[1] == 0 || state->args[3] == 0)
+        return;
+    if (PIN_SafeCopy(&baseAddr, reinterpret_cast<const void*>(state->args[1]), sizeof(baseAddr)) != sizeof(baseAddr))
+        return;
+    if (PIN_SafeCopy(&regionSize, reinterpret_cast<const void*>(state->args[3]), sizeof(regionSize)) != sizeof(regionSize))
+        return;
+
+    const uint32_t prot = static_cast<uint32_t>(state->args[5]);
+    ShadowUpdateRange(baseAddr, static_cast<size_t>(regionSize), prot, false);
+}
+
+static void OnNtFreeVirtualMemoryExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+    const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc))
+        return;
+
+    ADDRINT baseAddr = 0;
+    WindowsAPI::SIZE_T regionSize = 0;
+    if (state->args[1] == 0 || state->args[2] == 0)
+        return;
+    if (PIN_SafeCopy(&baseAddr, reinterpret_cast<const void*>(state->args[1]), sizeof(baseAddr)) != sizeof(baseAddr))
+        return;
+    PIN_SafeCopy(&regionSize, reinterpret_cast<const void*>(state->args[2]), sizeof(regionSize));
+    if (regionSize == 0)
+        regionSize = 4096;
+
+    ShadowUpdateRange(baseAddr, static_cast<size_t>(regionSize), 0, true);
+}
+
 static void OnNtProtectVirtualMemoryExit(
     THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
 {
@@ -688,14 +785,98 @@ static void OnNtProtectVirtualMemoryExit(
 
     const WindowsAPI::HANDLE hProc = reinterpret_cast<WindowsAPI::HANDLE>(state->args[0]);
     const ULONG newProtect = static_cast<ULONG>(state->args[3]);
-    if (DbiRegistry_IsCurrentProcessHandle(hProc) && ((newProtect & PAGE_GUARD) != 0))
+    if (!DbiRegistry_IsCurrentProcessHandle(hProc))
+        return;
+
+    ADDRINT baseAddr = 0;
+    WindowsAPI::SIZE_T regionSize = 0;
+    if (state->args[1] != 0
+        && PIN_SafeCopy(&baseAddr, reinterpret_cast<const void*>(state->args[1]), sizeof(baseAddr)) == sizeof(baseAddr))
+    {
+        if (state->args[2] != 0)
+            PIN_SafeCopy(&regionSize, reinterpret_cast<const void*>(state->args[2]), sizeof(regionSize));
+        if (regionSize == 0)
+            regionSize = 4096;
+        ShadowUpdateRange(baseAddr, static_cast<size_t>(regionSize), static_cast<uint32_t>(newProtect), false);
+    }
+
+    if ((newProtect & PAGE_GUARD) != 0)
     {
         ModuleCounters_Mem_OnPageGuardPreserved();
         ModuleCounters_Taxonomy_RecordWithOrigin(
             TAX_MEMORY_PAGE_GUARD,
             CallerAttribution_IsTargetOrigin(state->callerOrigin),
-            state->isDirectSyscall,
+            state->isDirectSyscall || state->isIndirectSyscall,
             true);
+    }
+}
+
+static VOID EnforceShadowDepOrGuard(CONTEXT* ctxt, THREADID tid, ADDRINT execAddr)
+{
+    if (!g_memEnableTemporal || !ctxt)
+        return;
+
+    WindowsAPI::MEMORY_BASIC_INFORMATION mbi;
+    std::memset(&mbi, 0, sizeof(mbi));
+    if (WindowsAPI::VirtualQuery(reinterpret_cast<WindowsAPI::LPCVOID>(execAddr), &mbi, sizeof(mbi)) == 0)
+        return;
+
+    if (mbi.State != MEM_COMMIT)
+        return;
+
+    const uint32_t liveProt = static_cast<uint32_t>(mbi.Protect);
+    if (!ShadowIsExecutableProtect(liveProt) && liveProt != 0)
+    {
+        // Park & Park (2024) Alg. 15: Pin's JIT would otherwise execute RW/non-exec
+        // memory from the RWX code cache. Enforce native Windows NX/DEP semantics.
+        ModuleCounters_Mem_OnPageGuardPreserved();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_MEMORY_PAGE_GUARD, true, false, true);
+        EXCEPTION_INFO exInfo;
+        PIN_InitAccessFaultInfo(
+            &exInfo,
+            EXCEPTCODE_ACCESS_DENIED,
+            execAddr,
+            execAddr,
+            FAULTY_ACCESS_EXECUTE);
+        PIN_RaiseException(ctxt, tid, &exInfo);
+        return;
+    }
+
+    // Live OS says page became executable; refresh shadow entry so future hits stay clean.
+    ShadowUpdateRange(execAddr & ~static_cast<ADDRINT>(0xFFF), 4096, liveProt, false);
+}
+
+static VOID OnTraceShadowPageCheck(TRACE trace, VOID*)
+{
+    if (!g_memEnableTemporal || !g_shadowPageLockInit)
+        return;
+
+    const ADDRINT traceAddr = TRACE_Address(trace);
+    const ADDRINT pageKey = traceAddr >> 12;
+    bool needsCheck = false;
+
+    PIN_GetLock(&g_shadowPageLock, 1);
+    auto it = g_shadowPages.find(pageKey);
+    if (it != g_shadowPages.end())
+    {
+        const uint32_t prot = it->second;
+        if (!ShadowIsExecutableProtect(prot) || (prot & PAGE_GUARD) != 0)
+            needsCheck = true;
+    }
+    PIN_ReleaseLock(&g_shadowPageLock);
+
+    if (needsCheck)
+    {
+        TRACE_InsertCall(
+            trace,
+            IPOINT_BEFORE,
+            AFUNPTR(EnforceShadowDepOrGuard),
+            IARG_CONTEXT,
+            IARG_THREAD_ID,
+            IARG_ADDR_VAL,
+            traceAddr,
+            IARG_END);
     }
 }
 
@@ -715,7 +896,17 @@ void InstMemcmpMask_Init(bool enableStructural, bool enableTemporal)
 
     if (g_memEnableTemporal)
     {
+        if (!g_shadowPageLockInit)
+        {
+            PIN_InitLock(&g_shadowPageLock);
+            g_shadowPageLockInit = true;
+        }
+        SyscallDispatcher_Register(
+            SYSCALL_NT_ALLOCATE_VIRTUAL_MEMORY, nullptr, OnNtAllocateVirtualMemoryExit);
         SyscallDispatcher_Register(
             SYSCALL_NT_PROTECT_VIRTUAL_MEMORY, nullptr, OnNtProtectVirtualMemoryExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_FREE_VIRTUAL_MEMORY, nullptr, OnNtFreeVirtualMemoryExit);
+        TRACE_AddInstrumentFunction(OnTraceShadowPageCheck, nullptr);
     }
 }
