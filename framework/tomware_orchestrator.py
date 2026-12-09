@@ -103,26 +103,26 @@ class UI:
 # ---------------------------------------------------------------------------
 
 TAXONOMY_CATALOG: Dict[str, Tuple[str, str, str, str]] = {
-    # leaf_key: (Human Name, Module, Countermeasure + Flag, MITRE ID)
-    "cache_signature":        ("Code-Cache RWX Signature Scan",    "Transp-Structural", "InstMemcmpMask / NtQueryVirtualMemory (-ms)", "T1497.001"),
-    "code_patterns":          ("DBI Code/Memory Pattern Scan",     "Transp-Structural", "InstMemcmpMask memcmp/str wrappers (-ms)",    "T1497.001"),
-    "command_line_arguments": ("Command-Line Launcher Inspection", "Transp-Structural", "SanitizePinEnvVars PEB CmdLine (-ms)",        "T1497.001"),
-    "dbi_fingerprints":       ("DBI DLL/Process Fingerprinting",   "Transp-Structural", "ProcessEnumMask + InstMemcmpMask (-ms)",      "T1497.001"),
-    "debug_flag":             ("PEB/Heap/Syscall Anti-Debug",      "Transp-Structural", "AntiDebugMask PEB & Syscalls (-ms)",          "T1622"),
-    "environment_variables":  ("PIN_* Environment Inspection",     "Transp-Structural", "SanitizePinEnvVars PEB Compaction (-ms)",     "T1497.001"),
-    "event_handles":          ("DBI IPC / Event / Mutex Probing",  "Transp-Structural", "ProcessEnumMask IPC Filtering (-ms)",         "T1497.001"),
-    "parent_process":         ("Parent Process (pin.exe) Check",   "Transp-Structural", "ProcessEnumMask Parent PID Spoof (-ms)",      "T1497.001"),
-    "process_handles":        ("Process & Handle Enumeration",     "Transp-Structural", "ProcessEnumMask Toolhelp/NtQuery (-ms)",      "T1057"),
-    "system_library_hooks":   ("System DLL Hook Integrity Check",  "Transp-Structural", "Zero-Patch JIT Interception (-ms)",           "T1562.001"),
-    "thread_local_storage":   ("TLS Callback / Slot Inspection",   "Transp-Structural", "AntiDebugMask TlsAlloc/TlsGetValue (-ms)",    "T1622"),
-    "unsupported_behaviors":  ("Anti-DBI Exception Traps (2D/F1)", "Transp-Temporal",   "AntiDebugMask Trap & Exception Handler (-mt)","T1497.001"),
-    "maximum_handles":        ("Process Handle-Count Anomaly",     "Transp-Temporal",   "ProcessEnumMask Handle Delta Norm. (-mt)",    "T1497.001"),
-    "memory_page_guard":      ("PAGE_GUARD Exception Tracking",    "Transp-Temporal",   "InstMemcmpMask PageGuard Tracker (-mt)",      "T1497.001"),
-    "ram_usage":              ("Working-Set RAM Overhead Check",   "Transp-Temporal",   "SkewMask RAM Delta Compensation (-mt)",       "T1497.001"),
-    "compiling_time":         ("JIT Compilation Latency (RDTSC)",  "Overhead",          "SkewMask RDTSC/JIT Cycle Clamp (-mo)",        "T1497.003"),
-    "cpu_time":               ("Process/Thread CPU-Time Skew",     "Overhead",          "SkewMask CPU/CycleTime Scaling (-mo)",        "T1497.003"),
-    "execution_time":         ("Execution/Sleep Timing Skew",      "Overhead",          "SkewMask 64-bit Monotonic Clock (-mo)",       "T1497.003"),
-    "loading_time":           ("DLL LoadLibrary Latency Check",    "Overhead",          "SkewMask Image-Load Absorption (-mo)",        "T1497.003"),
+    # leaf_key: (Human Name, Module, Unique Countermeasure + Flag, MITRE ID)
+    "cache_signature":        ("Code-Cache RWX Signature Scan",    "Transp-Structural", "CodeCacheHider (-ms)",         "T1497.001"),
+    "code_patterns":          ("DBI Code/Memory Pattern Scan",     "Transp-Structural", "PatternScrubber (-ms)",        "T1497.001"),
+    "command_line_arguments": ("Command-Line Launcher Inspection", "Transp-Structural", "CmdLineSanitizer (-ms)",       "T1497.001"),
+    "dbi_fingerprints":       ("DBI DLL/Process Fingerprinting",   "Transp-Structural", "ArtifactCloak (-ms)",          "T1497.001"),
+    "debug_flag":             ("PEB/Heap/Syscall Anti-Debug",      "Transp-Structural", "DebugStateMask (-ms)",         "T1622"),
+    "environment_variables":  ("PIN_* Environment Inspection",     "Transp-Structural", "EnvVarCompactor (-ms)",        "T1497.001"),
+    "event_handles":          ("DBI IPC / Event / Mutex Probing",  "Transp-Structural", "IpcObjectFilter (-ms)",        "T1497.001"),
+    "parent_process":         ("Parent Process (pin.exe) Check",   "Transp-Structural", "PpidSpoofer (-ms)",            "T1497.001"),
+    "process_handles":        ("Process & Handle Enumeration",     "Transp-Structural", "ProcessEnumFilter (-ms)",      "T1057"),
+    "system_library_hooks":   ("System DLL Hook Integrity Check",  "Transp-Structural", "ZeroPatchGate (-ms)",          "T1562.001"),
+    "thread_local_storage":   ("TLS Callback / Slot Inspection",   "Transp-Structural", "TlsSlotGuard (-ms)",           "T1622"),
+    "unsupported_behaviors":  ("Anti-DBI Exception Traps (2D/F1)", "Transp-Temporal",   "TrapNormalizer (-mt)",         "T1497.001"),
+    "maximum_handles":        ("Process Handle-Count Anomaly",     "Transp-Temporal",   "HandleDeltaNormalizer (-mt)",  "T1497.001"),
+    "memory_page_guard":      ("PAGE_GUARD & NX/DEP Enforcement",  "Transp-Temporal",   "ShadowPageEnforcer (-mt)",     "T1497.001"),
+    "ram_usage":              ("Working-Set RAM Overhead Check",   "Transp-Temporal",   "WorkingSetCompensator (-mt)",  "T1497.001"),
+    "compiling_time":         ("JIT Compilation Latency (RDTSC)",  "Overhead",          "JitCycleClamp (-mo)",          "T1497.003"),
+    "cpu_time":               ("Process/Thread CPU-Time Skew",     "Overhead",          "CpuTimeScaler (-mo)",          "T1497.003"),
+    "execution_time":         ("Execution/Sleep Timing Skew",      "Overhead",          "MonotonicVirtualClock (-mo)",  "T1497.003"),
+    "loading_time":           ("DLL LoadLibrary Latency Check",    "Overhead",          "LoaderLatencyAbsorber (-mo)",  "T1497.003"),
 }
 
 
