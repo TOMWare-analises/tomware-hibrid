@@ -776,8 +776,9 @@ static VOID OnKuserDirectReadObserved(ADDRINT ip, UINT32 kind)
     else if (kind == 2U)
     {
         // Timing field read (InterruptTime +0x008 / SystemTime +0x014 / TickCountQuad +0x320):
-        // Phase A telemetry only (does not alter SkewMask.cpp / N=30 frozen timing math).
-        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_EXECUTION_TIME, true, false, false);
+        // Phase A structural observation only (stays strictly within -ms / TAX_DBI_FINGERPRINTS
+        // to preserve -ms/-mo orthogonality without touching SkewMask.cpp / N=30).
+        ModuleCounters_Taxonomy_RecordWithOrigin(TAX_DBI_FINGERPRINTS, true, false, false);
     }
 }
 
