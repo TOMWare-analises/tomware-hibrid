@@ -40,7 +40,11 @@ static bool IsApiForwarderDll(const std::string& lowerPath)
         || lowerPath.find("\\kernelbase.dll") != std::string::npos
         || lowerPath.find("\\psapi.dll") != std::string::npos
         || lowerPath.find("\\winmm.dll") != std::string::npos
-        || lowerPath.find("\\winmmbase.dll") != std::string::npos;
+        || lowerPath.find("\\winmmbase.dll") != std::string::npos
+        || lowerPath.find("\\advapi32.dll") != std::string::npos
+        || lowerPath.find("\\sechost.dll") != std::string::npos
+        || lowerPath.find("\\iphlpapi.dll") != std::string::npos
+        || lowerPath.find("\\user32.dll") != std::string::npos;
 }
 
 void CallerAttribution_OnImageLoad(IMG img)

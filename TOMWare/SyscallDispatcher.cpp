@@ -34,6 +34,7 @@ static const SyscallDescriptor g_descriptors[] = {
     { SYSCALL_NT_OPEN_SECTION,              "NtOpenSection",             3 },
     { SYSCALL_NT_QUERY_OBJECT,              "NtQueryObject",             5 },
     { SYSCALL_NT_GET_CONTEXT_THREAD,        "NtGetContextThread",        2 },
+    { SYSCALL_NT_CREATE_THREAD_EX,          "NtCreateThreadEx",          11 },
     { SYSCALL_NT_DELAY_EXECUTION,           "NtDelayExecution",          2 },
     { SYSCALL_NT_QUERY_SYSTEM_TIME,         "NtQuerySystemTime",         1 },
     { SYSCALL_NT_QUERY_PERFORMANCE_COUNTER, "NtQueryPerformanceCounter", 2 },

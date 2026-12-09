@@ -376,6 +376,144 @@ static void OnNtGetContextThreadExit(
     }
 }
 
+// Peekaboo (JISA 2025) / Evasion Games (ACM TOPS): NtQueryObject(ObjectType[s]Information)
+// exposes active DebugObject count even when IsDebuggerPresent is masked.
+struct TomwareObjectTypeInfoPrefix
+{
+    UNICODE_STRING TypeName;
+    ULONG TotalNumberOfObjects;
+    ULONG TotalNumberOfHandles;
+};
+
+static bool IsDebugObjectTypeName(const UNICODE_STRING& us)
+{
+    // "DebugObject" is 11 UTF-16 chars (22 bytes).
+    if (!us.Buffer || us.Length != 22)
+        return false;
+    wchar_t buf[12] = { 0 };
+    if (PIN_SafeCopy(buf, us.Buffer, 22) != 22)
+        return false;
+    const std::wstring low = DbiRegistry_ToLowerW(buf);
+    return low == L"debugobject";
+}
+
+static bool ScrubDebugObjectEntry(ADDRINT entryAddr, ADDRINT bufEnd, ADDRINT* outNextAddr)
+{
+    if (entryAddr + sizeof(TomwareObjectTypeInfoPrefix) > bufEnd)
+        return false;
+    TomwareObjectTypeInfoPrefix local;
+    if (PIN_SafeCopy(&local, reinterpret_cast<const void*>(entryAddr), sizeof(local)) != sizeof(local))
+        return false;
+
+    bool masked = false;
+    if (IsDebugObjectTypeName(local.TypeName))
+    {
+        if (local.TotalNumberOfObjects != 0 || local.TotalNumberOfHandles != 0)
+        {
+            local.TotalNumberOfObjects = 0;
+            local.TotalNumberOfHandles = 0;
+            PIN_SafeCopy(reinterpret_cast<void*>(entryAddr), &local, sizeof(local));
+            masked = true;
+        }
+    }
+
+    if (outNextAddr)
+    {
+        const ADDRINT nameBuf = reinterpret_cast<ADDRINT>(local.TypeName.Buffer);
+        const ADDRINT alignMask = static_cast<ADDRINT>(sizeof(ADDRINT) - 1);
+        if (nameBuf >= entryAddr + sizeof(TomwareObjectTypeInfoPrefix) && nameBuf < bufEnd)
+        {
+            ADDRINT next = nameBuf + local.TypeName.MaximumLength;
+            next = (next + alignMask) & ~alignMask;
+            *outNextAddr = (next > entryAddr && next < bufEnd) ? next : bufEnd;
+        }
+        else
+        {
+            *outNextAddr = bufEnd;
+        }
+    }
+    return masked;
+}
+
+static void OnNtQueryObjectExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT retVal)
+{
+    if (static_cast<NTSTATUS>(retVal) != STATUS_SUCCESS)
+        return;
+
+    const ULONG infoClass = static_cast<ULONG>(state->args[1]);
+    const ADDRINT bufAddr = state->args[2];
+    const ULONG bufLen = static_cast<ULONG>(state->args[3]);
+    if (bufAddr == 0 || bufLen < sizeof(TomwareObjectTypeInfoPrefix))
+        return;
+    const ADDRINT bufEnd = bufAddr + bufLen;
+    if (bufEnd < bufAddr)
+        return;
+
+    bool masked = false;
+    if (infoClass == 2) // ObjectTypeInformation
+    {
+        masked = ScrubDebugObjectEntry(bufAddr, bufEnd, nullptr);
+    }
+    else if (infoClass == 3 && bufLen >= sizeof(ADDRINT) + sizeof(TomwareObjectTypeInfoPrefix))
+    {
+        // ObjectTypesInformation: ULONG NumberOfTypes padded to pointer size, then entries
+        ULONG numTypes = 0;
+        if (PIN_SafeCopy(&numTypes, reinterpret_cast<const void*>(bufAddr), sizeof(numTypes)) != sizeof(numTypes))
+            return;
+        if (numTypes > 256)
+            numTypes = 256;
+        ADDRINT cur = bufAddr + sizeof(ADDRINT);
+        for (ULONG i = 0; i < numTypes && cur + sizeof(TomwareObjectTypeInfoPrefix) <= bufEnd; ++i)
+        {
+            ADDRINT next = bufEnd;
+            if (ScrubDebugObjectEntry(cur, bufEnd, &next))
+                masked = true;
+            if (next <= cur)
+                break;
+            cur = next;
+        }
+    }
+
+    if (masked)
+    {
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
+    }
+}
+
+// Evasion Games (ACM TOPS Table 6): strip THREAD_CREATE_FLAGS_HIDE_FROM_DEBUGGER (0x04)
+// on NtCreateThreadEx before kernel execution so new threads remain observable.
+static void OnNtCreateThreadExEntry(
+    THREADID, CONTEXT* ctxt, SYSCALL_STANDARD std, SyscallCallState* state)
+{
+    const ADDRINT createFlags = PIN_GetSyscallArgument(ctxt, std, 6);
+    const ADDRINT kHideFromDebugger = static_cast<ADDRINT>(0x00000004);
+    if ((createFlags & kHideFromDebugger) != 0)
+    {
+        state->userData[0] = 1;
+        PIN_SetSyscallArgument(ctxt, std, 6, createFlags & ~kHideFromDebugger);
+    }
+}
+
+static void OnNtCreateThreadExExit(
+    THREADID, CONTEXT*, SYSCALL_STANDARD, SyscallCallState* state, ADDRINT)
+{
+    if (state->userData[0] == 1)
+    {
+        ModuleCounters_AntiDebug_OnSyscallMasked();
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DEBUG_FLAG,
+            CallerAttribution_IsTargetOrigin(state->callerOrigin),
+            state->isDirectSyscall,
+            true);
+    }
+}
+
 // -----------------------------------------------------------------------------
 // Layer 4: Instruction-level trap interception (Unsupported Behaviors:
 //          INT 2D / ICEBP & Park & Park 2024 Alg. 8 FPU State FLDZ/FSTENV)
@@ -623,6 +761,10 @@ VOID AntiDebugMask_Init(bool enableStructural, bool enableTemporal)
             SYSCALL_NT_QUERY_SYSTEM_INFORMATION, nullptr, OnNtQuerySystemInformationExit);
         SyscallDispatcher_Register(
             SYSCALL_NT_GET_CONTEXT_THREAD, nullptr, OnNtGetContextThreadExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_QUERY_OBJECT, nullptr, OnNtQueryObjectExit);
+        SyscallDispatcher_Register(
+            SYSCALL_NT_CREATE_THREAD_EX, OnNtCreateThreadExEntry, OnNtCreateThreadExExit);
     }
 
     if (g_adEnableTemporal)

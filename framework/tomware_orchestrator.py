@@ -249,6 +249,52 @@ def summarize_telemetry_by_module(events: Dict[str, Any]) -> Dict[str, Any]:
     return summary
 
 
+# Peekaboo (JISA 2025) + EvDetector (IEEE Access 2022) signal stratification:
+# separate high-discriminative DBI/VM/evasion checks from dual-use APIs that
+# frequently appear in benign executables (e.g., IsDebuggerPresent/GetTickCount/GetEnv).
+TIER_B_DUAL_USE_LEAVES = frozenset({
+    "debug_flag",
+    "environment_variables",
+    "execution_time",
+    "cpu_time",
+})
+
+
+def classify_evasion_signal_tiers(module_summary: Dict[str, Any]) -> Dict[str, Any]:
+    tier_a: List[str] = []
+    tier_b: List[str] = []
+    direct_syscalls_total = 0
+    for _mod, ms in (module_summary or {}).items():
+        for leaf_key, stats in (ms.get("active_leaves") or {}).items():
+            tgt = int(stats.get("target_calls", 0))
+            dsys = int(stats.get("direct_syscalls", 0))
+            direct_syscalls_total += dsys
+            if tgt <= 0 and dsys <= 0:
+                continue
+            # Any direct syscall elevates to Tier-A high signal.
+            if dsys > 0 or leaf_key not in TIER_B_DUAL_USE_LEAVES:
+                if leaf_key not in tier_a:
+                    tier_a.append(leaf_key)
+            else:
+                if leaf_key not in tier_b:
+                    tier_b.append(leaf_key)
+    tier_a.sort()
+    tier_b.sort()
+    if tier_a:
+        confidence = "high"
+    elif tier_b:
+        confidence = "moderate_dual_use"
+    else:
+        confidence = "none"
+    return {
+        "confidence": confidence,
+        "tier_a_high_signal": tier_a,
+        "tier_b_dual_use": tier_b,
+        "direct_syscalls_total": direct_syscalls_total,
+        "basis": "Peekaboo (JISA 2025) & EvDetector (IEEE Access 2022) benign-overlap stratification",
+    }
+
+
 # Oracle stdout gate tags -> (channel, countermeasure, module_flags)
 GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
     "CPUID_HypervisorBit": ("CPUID", "AntiDebugMask CPUID leaf-1", "-ms"),
@@ -258,7 +304,7 @@ GATE_CHANNEL_MAP: Dict[str, Tuple[str, str, str]] = {
     "File_VBoxGuest.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
     "File_vmmouse.sys": ("Driver/File", "ProcessEnumMask GetFileAttributes", "-ms"),
     "SMBIOS_FirmwareVmMarker": ("SMBIOS", "ProcessEnumMask GetSystemFirmwareTable scrub", "-ms"),
-    "MAC_VmOui": ("MAC", "ProcessEnumMask GetAdaptersInfo OUI scrub", "-ms"),
+    "MAC_VmOui": ("MAC", "ProcessEnumMask GetAdaptersInfo/Addresses OUI scrub", "-ms"),
     "RAM_Below_4GB": ("SandboxHW", "SkewMask GlobalMemoryStatusEx floor", "-mt"),
     "CPUs_Below_2": ("SandboxHW", "SkewMask GetSystemInfo floor", "-mt"),
     "IsDebuggerPresent": ("AntiDebug", "AntiDebugMask", "-ms / -dd"),
@@ -391,6 +437,12 @@ def main() -> int:
         default="",
         help="Module override: Transp-Structural,Transp-Temporal,Overhead or -ms,-mt,-mo,-da (unknown tokens abort)",
     )
+    ap.add_argument(
+        "--smc-strict",
+        choices=["off", "auto", "on"],
+        default="auto",
+        help="Pin -smc_strict mode (Park Alg. 7): auto enables on packed/RWX PEs detected in Phase 1",
+    )
     ap.add_argument("--timeout", type=int, default=30, help="Per-run timeout in seconds")
     ap.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors")
     args = ap.parse_args()
@@ -470,11 +522,20 @@ def main() -> int:
     triage_path.write_text(json.dumps(triage, indent=2), encoding="utf-8")
     packers = triage.get("packers_detected", [])
     packer_str = ", ".join(packers) if packers else "Nenhum detectado"
+    imp_sum = triage.get("imports_summary", {})
+    tls_dir = triage.get("tls_directory", {})
     ui.ok(
         f"PE analisado em memória | Arch={triage['arch']} | "
-        f"Entropia={triage['entropy']} | Empacotador/Protetor={packer_str} | "
-        f"Empacotado/Ofuscado={triage['is_packed_or_obfuscated']}"
+        f"Entropia={triage['entropy']} (max_sec={triage.get('max_section_entropy', 0.0)}) | "
+        f"IAT={imp_sum.get('dll_count', 0)} DLLs/{imp_sum.get('function_count', 0)} APIs | "
+        f"TLS_cb={tls_dir.get('callback_count', 0)} | "
+        f"Empacotador={packer_str} | Empacotado={triage['is_packed_or_obfuscated']}"
     )
+    if triage.get("heavens_gate_hint"):
+        ui.warn(
+            "[HEAVEN'S GATE HINT] Padrão x86->x64 (CS=0x33) detectado em seção executável — "
+            "Pin 3.28 encerra em FAR RET (Park Alg. 21 / Janus SURE 2026)."
+        )
 
     high_ent_secs = [
         f"{s['name']}({s['entropy']:.2f})"
@@ -576,10 +637,16 @@ def main() -> int:
     # ------------------------------------------------------------------
     # STEP 5: Phase 2 — Round 2 (Pin + TOMWare.M with Selected Modules)
     # ------------------------------------------------------------------
-    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({triage.get('arch', 'x64')} | {' '.join(flags)} -mc)")
+    smc_strict_enabled = (
+        args.smc_strict == "on"
+        or (args.smc_strict == "auto" and bool(triage.get("is_packed_or_obfuscated")))
+    )
+    pin_prefix = ["-smc_strict"] if smc_strict_enabled else []
+    smc_note = " | -smc_strict" if smc_strict_enabled else ""
+    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({triage.get('arch', 'x64')} | {' '.join(flags)} -mc{smc_note})")
     events_path = out_dir / f"{tag}_phase2_events.json"
     round2_cmd = [
-        args.pin, "-t", active_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
+        args.pin, *pin_prefix, "-t", active_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
         "--", args.sample, *sample_args,
     ]
     r2 = run_cmd(round2_cmd, timeout_sec=args.timeout)
@@ -684,10 +751,13 @@ def main() -> int:
                     f"      ↳ Métricas     : alvo={tgt} | ruído_SO={sys_n} | mitigadas={mit} | direct_syscalls={dsys}"
                 )
 
+    signal_tiers = classify_evasion_signal_tiers(module_summary)
     verdict = events.get("evasion_verdict", {})
     if verdict.get("evasion_detected"):
         ui.warn(
             f"VEREDITO FINAL: {ui.bold('EVASÃO DETECTADA E CONTIDA')} | "
+            f"confiança={signal_tiers['confidence']} "
+            f"(TierA={len(signal_tiers['tier_a_high_signal'])} TierB={len(signal_tiers['tier_b_dual_use'])}) | "
             f"técnicas_alvo={verdict.get('distinct_target_techniques', 0)} | "
             f"chamadas_alvo={verdict.get('total_target_evasion_calls', 0)} | "
             f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
@@ -697,6 +767,20 @@ def main() -> int:
             f"VEREDITO FINAL: {ui.green('NENHUMA EVASÃO DO ALVO (COMPORTAMENTO BENIGNO / 0% FP)')} | "
             f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
         )
+
+    lifecycle = {
+        "round1_started": r1["returncode"] != -1 or bool(r1.get("stdout")),
+        "round2_started": r2["returncode"] != -1 or bool(r2.get("stdout")) or events_path.exists(),
+        "round2_completed_clean": (not r2["timed_out"]) and r2["returncode"] in (0, 1),
+        "wall_slowdown_ratio": t_ratio,
+        "smc_strict_enabled": smc_strict_enabled,
+        "timeout_budget_s": args.timeout,
+        "timeout_warning": (
+            r2["timed_out"]
+            or r2["elapsed_ms"] >= args.timeout * 800.0
+            or (t_ratio >= 3.0 and r2["elapsed_ms"] >= 5000.0)
+        ),
+    }
 
     skew = events.get("skew_mask", {}) if isinstance(events, dict) else {}
     if skew:
@@ -711,10 +795,12 @@ def main() -> int:
         )
 
     report = {
+        "schema_version": "2.1",
         "sample": args.sample,
         "sample_args": args.sample_args,
         "phase1_static_triage": triage,
         "phase2_selected_flags": flags,
+        "phase2_pin_prefix": pin_prefix,
         "phase2_round1_pin_only": {
             "returncode": r1["returncode"],
             "timed_out": r1["timed_out"],
@@ -730,6 +816,7 @@ def main() -> int:
             "oracle": oracle_r2,
         },
         "oracle_gate_triage": gate_triage,
+        "run_lifecycle": lifecycle,
         "overhead_wall_clock": {
             "pin_ms": r1["elapsed_ms"],
             "tomware_ms": r2["elapsed_ms"],
@@ -742,6 +829,7 @@ def main() -> int:
         },
         "skew_mask_calibration": skew,
         "phase2_module_actions": module_summary,
+        "signal_confidence": signal_tiers,
         "evasion_verdict": verdict,
     }
     report_path = out_dir / f"{tag}_hybrid_report.json"

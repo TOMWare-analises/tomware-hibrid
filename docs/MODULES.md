@@ -21,7 +21,8 @@ Under **`-ms`** (Transp-Structural):
 | RDMSR | Zero hypervisor MSR range `0x40000000..0x400000FF` (if reached) | `AntiDebugMask.cpp` |
 | Registry / guest drivers / windows | Hide VM tools keys, drivers, tray windows | `ProcessEnumMask.cpp` + `DbiArtifactRegistry` |
 | SMBIOS / firmware | Scrub VM markers in `GetSystemFirmwareTable('RSMB')` | `ProcessEnumMask.cpp` |
-| MAC OUI | Scrub guest NIC OUIs via `GetAdaptersInfo` | `ProcessEnumMask.cpp` + `DbiArtifactRegistry` |
+| MAC OUI | Scrub guest NIC OUIs via `GetAdaptersInfo` + `GetAdaptersAddresses` | `ProcessEnumMask.cpp` + `DbiArtifactRegistry` |
+| Anti-Debug syscalls | `NtQueryInformationProcess`, `NtSetInformationThread(0x11)`, `NtCreateThreadEx(0x04)`, `NtQueryObject(DebugObject)`, `NtGetContextThread` | `AntiDebugMask.cpp` + `SyscallDispatcher` |
 
 Sandbox hardware floors (low RAM / CPU count) live under **`-mt`** / `SkewMask`, not a separate anti-VM module.
 
