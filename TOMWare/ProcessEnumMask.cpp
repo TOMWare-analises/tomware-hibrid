@@ -1123,6 +1123,76 @@ struct TomwareIpAdapterInfo
 typedef WindowsAPI::DWORD(WINAPI* GetAdaptersInfo_t)(void* adapterInfo, WindowsAPI::PULONG sizePointer);
 static GetAdaptersInfo_t pGetAdaptersInfo = nullptr;
 
+// Minimal IP_ADAPTER_ADDRESSES_LH prefix (iptypes.h) — Win10/11 recommended MAC query
+// (Peekaboo JISA 2025 / Evasion Games ACM TOPS parity under -ms).
+#pragma pack(push, 8)
+struct TomwareIpAdapterAddressesPrefix
+{
+    WindowsAPI::ULONG Length;
+    WindowsAPI::DWORD IfIndex;
+    TomwareIpAdapterAddressesPrefix* Next;
+    void* AdapterName;
+    void* FirstUnicastAddress;
+    void* FirstAnycastAddress;
+    void* FirstMulticastAddress;
+    void* FirstDnsServerAddress;
+    void* DnsSuffix;
+    void* Description;
+    void* FriendlyName;
+    unsigned char PhysicalAddress[TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH];
+    WindowsAPI::DWORD PhysicalAddressLength;
+};
+#pragma pack(pop)
+
+typedef WindowsAPI::ULONG(WINAPI* GetAdaptersAddresses_t)(
+    WindowsAPI::ULONG family, WindowsAPI::ULONG flags, void* reserved,
+    void* adapterAddresses, WindowsAPI::PULONG sizePointer);
+static GetAdaptersAddresses_t pGetAdaptersAddresses = nullptr;
+
+static WindowsAPI::ULONG WINAPI Hook_GetAdaptersAddresses(
+    WindowsAPI::ULONG family, WindowsAPI::ULONG flags, void* reserved,
+    void* adapterAddresses, WindowsAPI::PULONG sizePointer)
+{
+    WindowsAPI::ULONG ret = pGetAdaptersAddresses
+        ? pGetAdaptersAddresses(family, flags, reserved, adapterAddresses, sizePointer)
+        : static_cast<WindowsAPI::ULONG>(-1);
+    if (!g_peEnableStructural || ret != 0 || !adapterAddresses)
+        return ret;
+
+    bool scrubbed = false;
+    TomwareIpAdapterAddressesPrefix* cur = reinterpret_cast<TomwareIpAdapterAddressesPrefix*>(adapterAddresses);
+    for (int hops = 0; cur != nullptr && hops < 64; ++hops)
+    {
+        TomwareIpAdapterAddressesPrefix local{};
+        if (PIN_SafeCopy(&local, cur, sizeof(local)) != sizeof(local))
+            break;
+        if (local.Length >= sizeof(TomwareIpAdapterAddressesPrefix)
+            && local.PhysicalAddressLength > 0
+            && local.PhysicalAddressLength <= TOMWARE_MAX_ADAPTER_ADDRESS_LENGTH
+            && DbiRegistry_IsVmMacOui(local.PhysicalAddress, local.PhysicalAddressLength))
+        {
+            if (DbiRegistry_ScrubVmMacOui(local.PhysicalAddress, local.PhysicalAddressLength))
+            {
+                const size_t off = offsetof(TomwareIpAdapterAddressesPrefix, PhysicalAddress);
+                PIN_SafeCopy(reinterpret_cast<unsigned char*>(cur) + off,
+                    local.PhysicalAddress, local.PhysicalAddressLength);
+                scrubbed = true;
+            }
+        }
+        if (local.Next == cur)
+            break;
+        cur = local.Next;
+    }
+    if (scrubbed)
+    {
+        ModuleCounters_Taxonomy_RecordWithOrigin(
+            TAX_DBI_FINGERPRINTS,
+            CallerAttribution_IsWinApiCallerTarget(_ReturnAddress(), _AddressOfReturnAddress()),
+            false, true);
+    }
+    return ret;
+}
+
 static WindowsAPI::DWORD WINAPI Hook_GetAdaptersInfo(void* adapterInfo, WindowsAPI::PULONG sizePointer)
 {
     WindowsAPI::DWORD ret = pGetAdaptersInfo ? pGetAdaptersInfo(adapterInfo, sizePointer) : static_cast<WindowsAPI::DWORD>(-1);
@@ -1274,6 +1344,8 @@ static VOID ProcessEnumMask_ImageLoad(IMG img, VOID*)
     {
         PatchApiSafe(img, "GetAdaptersInfo", AFUNPTR(Hook_GetAdaptersInfo),
             reinterpret_cast<AFUNPTR*>(&pGetAdaptersInfo));
+        PatchApiSafe(img, "GetAdaptersAddresses", AFUNPTR(Hook_GetAdaptersAddresses),
+            reinterpret_cast<AFUNPTR*>(&pGetAdaptersAddresses));
     }
 
     if (g_peEnableStructural && (isAdvapi32 || isKernelBase))
