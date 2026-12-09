@@ -22,6 +22,7 @@ struct CallerInfo
 {
     CallerOrigin origin;
     bool isDirectSyscall;     // True if syscall instruction executed outside ntdll.dll
+    bool isIndirectSyscall;   // True if jumped into mismatched ntdll syscall;ret gadget (SysWhispers3/Tartarus)
     ADDRINT callerIp;
 };
 
@@ -30,7 +31,7 @@ void CallerAttribution_OnImageLoad(IMG img);
 
 CallerOrigin CallerAttribution_ClassifyAddress(ADDRINT ip);
 bool CallerAttribution_IsTargetOrigin(CallerOrigin origin);
-CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt);
+CallerInfo CallerAttribution_ClassifySyscall(CONTEXT* ctxt, ADDRINT sysnum = 0);
 CallerOrigin CallerAttribution_ClassifyWinApiCaller(void* returnAddr, void* addrOfReturnAddr);
 bool CallerAttribution_IsWinApiCallerTarget(void* returnAddr, void* addrOfReturnAddr);
 
