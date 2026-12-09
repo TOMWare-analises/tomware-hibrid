@@ -260,6 +260,51 @@ TIER_B_DUAL_USE_LEAVES = frozenset({
 })
 
 
+def classify_trajectory(run_res: Dict[str, Any]) -> str:
+    """Classify execution trajectory so RAM/wall drops are never misread as efficiency."""
+    if run_res.get("timed_out"):
+        return "stalled_timeout"
+    rc = int(run_res.get("returncode", -1))
+    if rc in (0, 1):
+        return "completed_clean"
+    if rc < 0 or rc >= 0x80000000:
+        return "crashed_exception"
+    return "nonzero_exit"
+
+
+def evaluate_recovery_chain(
+    r1: Dict[str, Any],
+    r2: Dict[str, Any],
+    oracle_r1: Optional[Dict[str, Any]],
+    oracle_r2: Optional[Dict[str, Any]],
+    verdict: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Evaluate 4-link causal recovery chain (hook_seen -> result_changed -> extra_behavior -> chain_complete)."""
+    hook_seen = int(verdict.get("total_target_evasion_calls", 0)) > 0
+    r1_gates = len((oracle_r1 or {}).get("failed_gates", [])) if oracle_r1 else None
+    r2_gates = len((oracle_r2 or {}).get("failed_gates", [])) if oracle_r2 else None
+    r1_payload = bool((oracle_r1 or {}).get("payload_unlocked", False)) if oracle_r1 else False
+    r2_payload = bool((oracle_r2 or {}).get("payload_unlocked", False)) if oracle_r2 else False
+
+    gates_reduced = (
+        r1_gates is not None and r2_gates is not None and r2_gates < r1_gates
+    )
+    payload_recovered = (not r1_payload) and r2_payload
+    rc_changed = r1.get("returncode") != r2.get("returncode")
+    r2_clean = (not r2.get("timed_out")) and classify_trajectory(r2) == "completed_clean"
+
+    result_changed = bool(gates_reduced or payload_recovered or rc_changed)
+    extra_behavior = bool(r2_clean and (payload_recovered or gates_reduced))
+    return {
+        "hook_seen": hook_seen,
+        "result_changed": result_changed,
+        "extra_behavior_vs_pin": extra_behavior,
+        "chain_complete": bool(hook_seen and result_changed and extra_behavior),
+        "r1_trajectory": classify_trajectory(r1),
+        "r2_trajectory": classify_trajectory(r2),
+    }
+
+
 def classify_evasion_signal_tiers(module_summary: Dict[str, Any]) -> Dict[str, Any]:
     tier_a: List[str] = []
     tier_b: List[str] = []
@@ -768,9 +813,16 @@ def main() -> int:
             f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
         )
 
+    r1_traj = classify_trajectory(r1)
+    r2_traj = classify_trajectory(r2)
+    skew_active = any(f in ("-mo", "-da", "-do") for f in flags)
+    recovery_chain = evaluate_recovery_chain(r1, r2, oracle_r1, oracle_r2, verdict)
+
     lifecycle = {
         "round1_started": r1["returncode"] != -1 or bool(r1.get("stdout")),
         "round2_started": r2["returncode"] != -1 or bool(r2.get("stdout")) or events_path.exists(),
+        "round1_trajectory": r1_traj,
+        "round2_trajectory": r2_traj,
         "round2_completed_clean": (not r2["timed_out"]) and r2["returncode"] in (0, 1),
         "wall_slowdown_ratio": t_ratio,
         "smc_strict_enabled": smc_strict_enabled,
@@ -779,6 +831,16 @@ def main() -> int:
             r2["timed_out"]
             or r2["elapsed_ms"] >= args.timeout * 800.0
             or (t_ratio >= 3.0 and r2["elapsed_ms"] >= 5000.0)
+        ),
+        "wait_coherence_note": (
+            "timeout_under_skew_mask_check_alertable_sleepex_or_overlap_tickcount"
+            if (r2["timed_out"] and skew_active)
+            else None
+        ),
+        "ram_drop_warning": (
+            "lower_peak_ram_reflects_stalled_or_altered_trajectory_not_efficiency"
+            if (m_delta < 0 and r2_traj in ("stalled_timeout", "crashed_exception"))
+            else None
         ),
     }
 
@@ -795,7 +857,7 @@ def main() -> int:
         )
 
     report = {
-        "schema_version": "2.1",
+        "schema_version": "2.2",
         "sample": args.sample,
         "sample_args": args.sample_args,
         "phase1_static_triage": triage,
@@ -816,6 +878,7 @@ def main() -> int:
             "oracle": oracle_r2,
         },
         "oracle_gate_triage": gate_triage,
+        "recovery_chain": recovery_chain,
         "run_lifecycle": lifecycle,
         "overhead_wall_clock": {
             "pin_ms": r1["elapsed_ms"],
