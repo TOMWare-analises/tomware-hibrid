@@ -23,9 +23,9 @@ static bool g_memEnableTemporal = false;
 #include <cstring>
 #include <cwctype>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 struct MemcmpSignature
@@ -691,7 +691,7 @@ static void OnNtQueryVirtualMemoryExit(
 // -----------------------------------------------------------------------------
 static PIN_LOCK g_shadowPageLock;
 static bool g_shadowPageLockInit = false;
-static std::unordered_map<ADDRINT, uint32_t> g_shadowPages;
+static std::map<ADDRINT, uint32_t> g_shadowPages;
 static const size_t TOMWARE_SHADOW_MAX_PAGES = 65536;
 static const size_t TOMWARE_SHADOW_MAX_SPAN  = 1024;
 
@@ -874,7 +874,7 @@ static VOID OnTraceShadowPageCheck(TRACE trace, VOID*)
             AFUNPTR(EnforceShadowDepOrGuard),
             IARG_CONTEXT,
             IARG_THREAD_ID,
-            IARG_ADDR_VAL,
+            IARG_ADDRINT,
             traceAddr,
             IARG_END);
     }
