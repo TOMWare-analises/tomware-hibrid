@@ -12,13 +12,14 @@ Interactive research-grade terminal checklist:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from tomware_static_triage import analyze_pe_bytes, read_sample_bytes
 
@@ -167,13 +168,131 @@ def _decode_pipe(raw: bytes | None) -> str:
     return raw.decode("utf-8", errors="replace")
 
 
-def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
+def _list_win_child_pids(root_pid: int) -> List[int]:
+    """Return all live descendant PIDs of root_pid on Windows via Toolhelp32 (stdlib ctypes)."""
+    if os.name != "nt" or root_pid <= 0:
+        return []
+    try:
+        import ctypes
+
+        TH32CS_SNAPPROCESS = 0x00000002
+        INVALID_HANDLE_VALUE = ctypes.c_void_p(-1).value
+
+        class PROCESSENTRY32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", ctypes.c_uint32),
+                ("cntUsage", ctypes.c_uint32),
+                ("th32ProcessID", ctypes.c_uint32),
+                ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", ctypes.c_uint32),
+                ("cntThreads", ctypes.c_uint32),
+                ("th32ParentProcessID", ctypes.c_uint32),
+                ("pcPriClassBase", ctypes.c_long),
+                ("dwFlags", ctypes.c_uint32),
+                ("szExeFile", ctypes.c_wchar * 260),
+            ]
+
+        k32 = ctypes.windll.kernel32
+        snap = k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+        if snap == INVALID_HANDLE_VALUE:
+            return []
+        parent_map: Dict[int, List[int]] = {}
+        try:
+            entry = PROCESSENTRY32W()
+            entry.dwSize = ctypes.sizeof(PROCESSENTRY32W)
+            ok = k32.Process32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                parent_map.setdefault(int(entry.th32ParentProcessID), []).append(
+                    int(entry.th32ProcessID)
+                )
+                ok = k32.Process32NextW(snap, ctypes.byref(entry))
+        finally:
+            k32.CloseHandle(snap)
+
+        descendants: List[int] = []
+        queue = list(parent_map.get(root_pid, []))
+        seen = {root_pid}
+        while queue:
+            pid = queue.pop(0)
+            if pid in seen:
+                continue
+            seen.add(pid)
+            descendants.append(pid)
+            queue.extend(parent_map.get(pid, []))
+        return descendants
+    except Exception:
+        return []
+
+
+def _kill_process_tree(proc: subprocess.Popen) -> None:
+    """Terminate proc and all descendants so timed-out runs leave no orphan children."""
+    if os.name == "nt" and getattr(proc, "pid", None):
+        try:
+            subprocess.run(
+                ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+            )
+        except Exception:
+            pass
+    try:
+        proc.kill()
+    except Exception:
+        pass
+
+
+def _snapshot_dir_files(work_dir: Optional[Path]) -> Dict[str, Tuple[int, int]]:
+    """Capture {rel_path: (size, mtime_ns)} for files in work_dir (non-recursive cap 2000)."""
+    if not work_dir or not work_dir.is_dir():
+        return {}
+    snap: Dict[str, Tuple[int, int]] = {}
+    try:
+        for idx, p in enumerate(work_dir.rglob("*")):
+            if idx >= 2000:
+                break
+            if p.is_file():
+                st = p.stat()
+                snap[str(p.relative_to(work_dir))] = (st.st_size, st.st_mtime_ns)
+    except Exception:
+        pass
+    return snap
+
+
+def _diff_new_files_sha256(
+    before: Dict[str, Tuple[int, int]], work_dir: Optional[Path]
+) -> List[Dict[str, Any]]:
+    """Return newly created files in work_dir with SHA-256 (up to 16 MB per file)."""
+    if not work_dir or not work_dir.is_dir():
+        return []
+    after = _snapshot_dir_files(work_dir)
+    created: List[Dict[str, Any]] = []
+    for rel, (size, _) in after.items():
+        if rel in before:
+            continue
+        digest = ""
+        if size <= 16 * 1024 * 1024:
+            try:
+                digest = hashlib.sha256((work_dir / rel).read_bytes()).hexdigest()
+            except Exception:
+                digest = ""
+        created.append({"path": rel, "size": size, "sha256": digest})
+    return created
+
+
+def run_cmd(
+    cmd: List[str],
+    timeout_sec: int = 30,
+    track_workdir: Optional[Path] = None,
+) -> Dict[str, Any]:
     t0 = time.perf_counter()
+    before_files = _snapshot_dir_files(track_workdir) if track_workdir else {}
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             stdout_b, stderr_b = proc.communicate(timeout=timeout_sec)
             peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
+            new_files = _diff_new_files_sha256(before_files, track_workdir) if track_workdir else []
             return {
                 "returncode": proc.returncode,
                 "stdout": _decode_pipe(stdout_b),
@@ -181,12 +300,16 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
                 "timed_out": False,
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
                 "peak_mem_mb": peak_mb,
+                "live_children_at_timeout": [],
+                "new_files": new_files,
                 "error": "",
             }
         except subprocess.TimeoutExpired:
             peak_mb = _get_win_peak_mem_mb(getattr(proc, "_handle", None))
-            proc.kill()
+            children = _list_win_child_pids(proc.pid)
+            _kill_process_tree(proc)
             stdout_b, stderr_b = proc.communicate()
+            new_files = _diff_new_files_sha256(before_files, track_workdir) if track_workdir else []
             return {
                 "returncode": -1,
                 "stdout": _decode_pipe(stdout_b),
@@ -194,6 +317,8 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
                 "timed_out": True,
                 "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
                 "peak_mem_mb": peak_mb,
+                "live_children_at_timeout": children,
+                "new_files": new_files,
                 "error": f"Timeout apos {timeout_sec}s",
             }
     except FileNotFoundError as exc:
@@ -204,6 +329,8 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
             "timed_out": False,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
             "peak_mem_mb": 0.0,
+            "live_children_at_timeout": [],
+            "new_files": [],
             "error": f"Executavel nao encontrado: {exc}",
         }
     except Exception as exc:
@@ -214,6 +341,8 @@ def run_cmd(cmd: List[str], timeout_sec: int = 30) -> Dict[str, Any]:
             "timed_out": False,
             "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 1),
             "peak_mem_mb": 0.0,
+            "live_children_at_timeout": [],
+            "new_files": [],
             "error": f"Falha ao executar processo: {exc}",
         }
 
@@ -279,12 +408,14 @@ def evaluate_recovery_chain(
     oracle_r2: Optional[Dict[str, Any]],
     verdict: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Evaluate 4-link causal recovery chain (hook_seen -> result_changed -> extra_behavior -> chain_complete)."""
+    """Evaluate 4-link causal recovery chain (hook_seen -> result_changed -> extra_behavior -> chain_status)."""
     hook_seen = int(verdict.get("total_target_evasion_calls", 0)) > 0
-    r1_gates = len((oracle_r1 or {}).get("failed_gates", [])) if oracle_r1 else None
-    r2_gates = len((oracle_r2 or {}).get("failed_gates", [])) if oracle_r2 else None
-    r1_payload = bool((oracle_r1 or {}).get("payload_unlocked", False)) if oracle_r1 else False
-    r2_payload = bool((oracle_r2 or {}).get("payload_unlocked", False)) if oracle_r2 else False
+    r1_ok = bool((oracle_r1 or {}).get("parse_ok", False))
+    r2_ok = bool((oracle_r2 or {}).get("parse_ok", False))
+    r1_gates = len((oracle_r1 or {}).get("failed_gates", [])) if r1_ok else None
+    r2_gates = len((oracle_r2 or {}).get("failed_gates", [])) if r2_ok else None
+    r1_payload = bool((oracle_r1 or {}).get("payload_executed", False)) if r1_ok else False
+    r2_payload = bool((oracle_r2 or {}).get("payload_executed", False)) if r2_ok else False
 
     gates_reduced = (
         r1_gates is not None and r2_gates is not None and r2_gates < r1_gates
@@ -293,13 +424,31 @@ def evaluate_recovery_chain(
     rc_changed = r1.get("returncode") != r2.get("returncode")
     r2_clean = (not r2.get("timed_out")) and classify_trajectory(r2) == "completed_clean"
 
-    result_changed = bool(gates_reduced or payload_recovered or rc_changed)
-    extra_behavior = bool(r2_clean and (payload_recovered or gates_reduced))
+    r1_files = {f.get("path") for f in r1.get("new_files", [])}
+    r2_files = {f.get("path") for f in r2.get("new_files", [])}
+    extra_files = sorted(r2_files - r1_files)
+    artifact_recovered = bool(r2_clean and extra_files)
+    oracle_recovered = bool(r2_clean and (payload_recovered or gates_reduced))
+
+    result_changed = bool(gates_reduced or payload_recovered or rc_changed or bool(extra_files))
+    extra_behavior = bool(artifact_recovered or oracle_recovered)
+
+    if hook_seen and result_changed and artifact_recovered:
+        chain_status = "complete_artifact"
+    elif hook_seen and result_changed and oracle_recovered:
+        chain_status = "complete_oracle"
+    elif hook_seen or result_changed:
+        chain_status = "partial"
+    else:
+        chain_status = "none"
+
     return {
         "hook_seen": hook_seen,
         "result_changed": result_changed,
         "extra_behavior_vs_pin": extra_behavior,
-        "chain_complete": bool(hook_seen and result_changed and extra_behavior),
+        "extra_files_vs_pin": extra_files,
+        "chain_status": chain_status,
+        "chain_complete": chain_status in ("complete_artifact", "complete_oracle"),
         "r1_trajectory": classify_trajectory(r1),
         "r2_trajectory": classify_trajectory(r2),
     }
@@ -489,6 +638,11 @@ def main() -> int:
         help="Pin -smc_strict mode (Park Alg. 7): auto enables on packed/RWX PEs detected in Phase 1",
     )
     ap.add_argument("--timeout", type=int, default=30, help="Per-run timeout in seconds")
+    ap.add_argument(
+        "--track-workdir",
+        default="",
+        help="Optional directory to snapshot before/after runs for newly created files + SHA-256",
+    )
     ap.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors")
     args = ap.parse_args()
 
@@ -660,7 +814,8 @@ def main() -> int:
     ui.step(4, 6, f"Fase 2 (Rodada 1/2) — Baseline Intel Pin ({triage.get('arch', 'x64')}) SEM Contramedidas")
     print("================ [PHASE 2: DYNAMIC A/B INTERCEPTION] ================", flush=True)
     round1_cmd = [args.pin, "-t", active_dll, "-q", "--", args.sample, *sample_args]
-    r1 = run_cmd(round1_cmd, timeout_sec=args.timeout)
+    track_dir = Path(args.track_workdir).resolve() if args.track_workdir.strip() else None
+    r1 = run_cmd(round1_cmd, timeout_sec=args.timeout, track_workdir=track_dir)
     if r1["timed_out"]:
         ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
     elif r1["returncode"] == 0:
@@ -694,7 +849,7 @@ def main() -> int:
         args.pin, *pin_prefix, "-t", active_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
         "--", args.sample, *sample_args,
     ]
-    r2 = run_cmd(round2_cmd, timeout_sec=args.timeout)
+    r2 = run_cmd(round2_cmd, timeout_sec=args.timeout, track_workdir=track_dir)
     if r2["timed_out"]:
         ui.warn(f"Rodada 2 atingiu timeout ({args.timeout}s) | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB")
     elif r2["returncode"] == 0:
@@ -832,8 +987,8 @@ def main() -> int:
             or r2["elapsed_ms"] >= args.timeout * 800.0
             or (t_ratio >= 3.0 and r2["elapsed_ms"] >= 5000.0)
         ),
-        "wait_coherence_note": (
-            "timeout_under_skew_mask_check_alertable_sleepex_or_overlap_tickcount"
+        "trajectory_note": (
+            "stalled_timeout_under_skew_mask_verify_wait_behavior"
             if (r2["timed_out"] and skew_active)
             else None
         ),
@@ -868,6 +1023,8 @@ def main() -> int:
             "timed_out": r1["timed_out"],
             "elapsed_ms": r1["elapsed_ms"],
             "peak_mem_mb": r1.get("peak_mem_mb", 0.0),
+            "live_children_at_timeout": r1.get("live_children_at_timeout", []),
+            "new_files": r1.get("new_files", []),
             "oracle": oracle_r1,
         },
         "phase2_round2_tomware": {
@@ -875,6 +1032,8 @@ def main() -> int:
             "timed_out": r2["timed_out"],
             "elapsed_ms": r2["elapsed_ms"],
             "peak_mem_mb": r2.get("peak_mem_mb", 0.0),
+            "live_children_at_timeout": r2.get("live_children_at_timeout", []),
+            "new_files": r2.get("new_files", []),
             "oracle": oracle_r2,
         },
         "oracle_gate_triage": gate_triage,
