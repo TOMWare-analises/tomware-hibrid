@@ -1,14 +1,14 @@
 # Getting started (~15 minutes)
 
-Happy path: unpack **Intel Pin 3.28**, obtain `TOMWare.dll` / `TOMWare32.dll`, run the hybrid orchestrator on `EvasiveMalwareSim` (A/B).
+Happy path on **Windows 10/11 x64**: unpack **Intel Pin 3.28**, obtain `TOMWare.dll`, run the hybrid orchestrator on `EvasiveMalwareSim` (A/B). Pin and the pintool are Windows binaries.
 
 ## 1. Prerequisites
 
 | Need | Notes |
 |------|--------|
-| Windows 10/11 x64 VM (recommended) | Isolated lab; see [SECURITY.md](SECURITY.md) |
+| Windows 10/11 x64 | Required. Isolated lab VM for samples; see [SECURITY.md](SECURITY.md) |
 | Intel Pin **3.28.98749** MSVC | Unpack into `pin/` so `pin\pin.exe` exists — [pin/README.md](../pin/README.md) |
-| Python **3** | For `framework/tomware_orchestrator.py` |
+| Python **3** for Windows | `py -3` or `python`, for `framework/tomware_orchestrator.py` |
 | Pintool DLLs | Build locally **or** download CI artifact `tomware-v2-win64-artifacts` |
 
 Optional build: Visual Studio with toolset **v142**, Windows SDK ≥ 10.0.19041, open root `TOMWare.sln` → Release | x64 (and Win32 for `TOMWare32.dll`).
@@ -35,7 +35,7 @@ Full order (clone, Pin, build, first run, output files): root [README.md](../REA
 From the repo root:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
@@ -56,7 +56,7 @@ A green `[✓]` on Round 2 with `PAYLOAD_EXECUTED=true` / cleared gates is the f
 
 ```powershell
 # Structural only (Anti-VM CPUID / reg / SMBIOS surface)
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile antivm" `
   --pin .\pin\pin.exe `
@@ -65,7 +65,7 @@ python .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 
 # Dual-arch: pass both DLLs; orchestrator picks TOMWare32.dll for x86 samples
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
