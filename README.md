@@ -6,7 +6,9 @@ Repository: [https://github.com/TOMWare-analises/TOMWare](https://github.com/TOM
 
 Este README é o guia do framework híbrido na branch `phd-v2-framework`. A branch `main` é a árvore antiga (campanhas JCVHT / Access) e **não** contém `framework/`.
 
-**Comece pelo passo a passo:** [Como rodar o framework](#como-rodar-o-framework-passo-a-passo).
+A pesquisa e a execução são **somente Windows**. O Pin MSVC, o Visual Studio, as DLLs e os `.exe` não rodam em Linux nem em macOS. Use Windows 10/11 x64, de preferência a VM do laboratório.
+
+**Comece pelo passo a passo Windows:** [Como rodar o framework](#como-rodar-o-framework-passo-a-passo).
 
 ---
 
@@ -94,7 +96,7 @@ cd TOMWare
 O teste mínimo é o passo 8 do [passo a passo](#como-rodar-o-framework-passo-a-passo): orquestrador sobre `EvasiveMalwareSim.exe`, sem malware.
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
@@ -108,9 +110,11 @@ Antes desse comando, `EvasiveMalwareSim.exe` precisa ter sido compilado. O arqui
 
 ## Como rodar o framework, passo a passo
 
-O framework faz duas fases sobre um PE: triagem estática e, em seguida, duas rodadas dinâmicas (Pin sem contramedida, depois Pin com a política TOMWare). O ponto de entrada é `framework/tomware_orchestrator.py`.
+O framework faz duas fases sobre um PE Windows: triagem estática e, em seguida, duas rodadas dinâmicas (Pin sem contramedida, depois Pin com a política TOMWare). O ponto de entrada é `framework/tomware_orchestrator.py`.
 
-Faça estes passos numa máquina Windows 10/11 x64. O Pin, as DLLs e os oráculos `EvasiveMalwareSim` / `TestTaxonomySuite` **não** estão no git.
+Faça todos os passos no **Windows 10/11 x64**. Abra o **PowerShell** na raiz do repositório. Compile no Visual Studio ou no **x64 Native Tools Command Prompt for VS 2022**. O Pin, as DLLs e os oráculos `EvasiveMalwareSim` / `TestTaxonomySuite` **não** estão no git.
+
+O `pin.exe` e o `TOMWare.dll` são binários Windows. A execução da pesquisa fica no PowerShell do Windows.
 
 ### Passo 1 — Clonar a branch do framework
 
@@ -138,13 +142,15 @@ Test-Path .\pin\pin.exe
 
 Faça isto **antes** de compilar. O projeto `TOMWare.vcxproj` inclui os cabeçalhos de `pin\`.
 
-### Passo 3 — Conferir o Python 3
+### Passo 3 — Conferir o Python 3 no Windows
+
+No PowerShell:
 
 ```powershell
-python --version
+py -3 --version
 ```
 
-O orquestrador usa só a biblioteca padrão. Não há `requirements.txt`.
+Se `py` não existir, use `python --version`. O comando dos passos seguintes é `py -3`. O orquestrador usa só a biblioteca padrão. Não há `requirements.txt`. Instale o Python 3 para Windows se nenhum dos dois comandos responder.
 
 ### Passo 4 — Compilar `TOMWare.dll` (x64)
 
@@ -225,7 +231,7 @@ Alternativa ao build local: o workflow `.github/workflows/build-and-validate-v2.
 Ainda na raiz, em PowerShell:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
@@ -245,7 +251,7 @@ O que o programa faz, nesta ordem:
 Cada rodada tem timeout padrão de **30 segundos**. Para mudar:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
@@ -286,7 +292,7 @@ Não copie para o artigo um tempo ou um veredito que esta execução não imprim
 Só módulo estrutural, perfil anti-VM do oráculo:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile antivm" `
   --pin .\pin\pin.exe `
@@ -306,7 +312,7 @@ cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveM
 Depois:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim32.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
@@ -334,7 +340,7 @@ Não execute `samples/infected/` em host com rede. Na VM isolada, sem rede, com 
 Amostra benigna versionada, exemplo de caminho:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\samples\benign\4D6937E8D7D58CD1D9224A11E48549A08505836EFABD6FED17A67D42466265BB.exe `
   --pin .\pin\pin.exe `
   --tomware-dll .\x64\Release\TOMWare.dll `

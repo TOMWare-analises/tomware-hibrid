@@ -7,12 +7,12 @@ Python entry for the **two-phase** pipeline: static PE triage → dynamic A/B (P
 | `tomware_orchestrator.py` | CLI, terminal checklist, A/B runs, gate triage, wall-clock overhead, `*_hybrid_report.json` |
 | `tomware_static_triage.py` | In-memory PE parse: arch, entropy, packer hints, recommended `-ms`/`-mt`/`-mo` |
 
-Requires: Python 3, `pin\pin.exe`, `TOMWare.dll` (and `TOMWare32.dll` for x86 samples).
+Requires **Windows 10/11**, Python 3 (`py -3`), `pin\pin.exe`, and `TOMWare.dll`. `TOMWare32.dll` is only for a Windows x86 sample. Pin and the pintool are Windows binaries.
 
 ## CLI
 
 ```text
-python tomware_orchestrator.py
+py -3 tomware_orchestrator.py
   --sample PATH.exe          # required
   --sample-args "..."        # e.g. --profile packer
   --pin PATH\pin.exe         # required
@@ -31,7 +31,7 @@ python tomware_orchestrator.py
 `EvasiveMalwareSim.exe` is not in git. Build it first (root README, passo 6). From repo root:
 
 ```powershell
-python .\framework\tomware_orchestrator.py `
+py -3 .\framework\tomware_orchestrator.py `
   --sample .\experiment\apps\oracles\EvasiveMalwareSim.exe `
   --sample-args="--profile packer" `
   --pin .\pin\pin.exe `
