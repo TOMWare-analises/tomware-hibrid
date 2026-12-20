@@ -349,6 +349,17 @@ py -3 .\framework\tomware_orchestrator.py `
 
 As tabelas já publicadas das campanhas JCVHT e Access continuam em `experiment\results\`. Elas não são a saída deste orquestrador. Não misture essas células com um `*_hybrid_report.json` novo.
 
+### Pacotes zip
+
+Amostras e resultados deste checkout estão organizados em [`archive/`](archive/README.md):
+
+* `archive/samples/` — benignos JCVHT e os zips infectados, em dois volumes
+* `archive/results/` — corpus 17+14, oráculos, campanha de 9 000 e o estrato de amostras de 2026-12-18
+* `archive/corpus/freeze_3133_hashes.csv` — lista de hashes do freeze
+* `archive/SHA256SUMS.txt` — hashes dos pacotes
+
+Extração no Windows: [archive/README.md](archive/README.md). O freeze N=3133 e os binários das 3161 amostras não estão neste checkout; a lista de hashes não substitui esses arquivos.
+
 ---
 
 ## 8. Experiments
