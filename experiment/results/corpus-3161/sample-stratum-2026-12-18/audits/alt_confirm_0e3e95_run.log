@@ -1,0 +1,15 @@
+MANIFEST=C:\Users\laert\TOMWare-SPEC2006\experiments\dike_pilot\confirm_0e3e95_manifest.csv
+OUTROOT=C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_confirm IdleTimeoutSec=0 TimeoutSec=90
+
+===== [1/1] DIKE MALWARE 0e3e95ee66492381_0e3e95e =====
+  triage: arch=x64 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+DIKE_PILOT_DONE
+
+FullName                                                                                         Length
+--------                                                                                         ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_confirm\malware\0e3e95ee66492381_0e3e95e.zip  14834
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_confirm\malware\a0aeb837cb5e762f_a0aeb83.zip  15137
+
+

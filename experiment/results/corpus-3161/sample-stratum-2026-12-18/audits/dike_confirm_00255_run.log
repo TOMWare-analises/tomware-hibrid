@@ -1,0 +1,15 @@
+MANIFEST=C:\Users\laert\TOMWare-SPEC2006\experiments\dike_pilot\confirm_00255_manifest.csv
+OUTROOT=C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_confirm_00255 IdleTimeoutSec=0 TimeoutSec=120
+
+===== [1/1] DIKE MALWARE 00255bab3a31b108 =====
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+  waiting 60s ...
+  waiting 120s ...
+COLLECT zip=True code=0
+DIKE_PILOT_DONE
+
+FullName                                                                                        Length
+--------                                                                                        ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_confirm_00255\malware\00255bab3a31b108.zip  16759
+
+

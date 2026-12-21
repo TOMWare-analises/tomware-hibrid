@@ -1,0 +1,10 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "REVERSED",
+  "rounds": {
+    "R2": {
+      "state": "ACTIVE",
+      "medium_score": 2
+    }
+  }
+}

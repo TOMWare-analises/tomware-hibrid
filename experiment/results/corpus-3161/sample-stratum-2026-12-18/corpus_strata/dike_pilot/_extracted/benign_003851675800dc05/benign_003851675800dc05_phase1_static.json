@@ -1,0 +1,154 @@
+{
+  "sample": "benign_003851675800dc05.exe",
+  "size_bytes": 54264,
+  "entropy": 5.78,
+  "max_section_entropy": 5.79,
+  "is_pe": true,
+  "arch": "x64",
+  "is_dll": false,
+  "pe_characteristics": 39,
+  "pe_subsystem": 2,
+  "pe_subsystem_name": "WINDOWS_GUI",
+  "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": true,
+    "callback_count": 2
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 12,
+    "function_count": 139
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 5.79,
+      "raw_size": 12288,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 0.26,
+      "raw_size": 2560,
+      "rwx": false
+    },
+    {
+      "name": ".rdata",
+      "entropy": 4.52,
+      "raw_size": 4096,
+      "rwx": false
+    },
+    {
+      "name": ".pdata",
+      "entropy": 2.9,
+      "raw_size": 1024,
+      "rwx": false
+    },
+    {
+      "name": ".xdata",
+      "entropy": 2.84,
+      "raw_size": 1024,
+      "rwx": false
+    },
+    {
+      "name": ".bss",
+      "entropy": 0.0,
+      "raw_size": 0,
+      "rwx": false
+    },
+    {
+      "name": ".idata",
+      "entropy": 4.22,
+      "raw_size": 6656,
+      "rwx": false
+    },
+    {
+      "name": ".CRT",
+      "entropy": 0.27,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".tls",
+      "entropy": 0.2,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".rsrc",
+      "entropy": 5.07,
+      "raw_size": 5120,
+      "rwx": false
+    },
+    {
+      "name": "/4",
+      "entropy": 0.41,
+      "raw_size": 512,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "VirtualQuery"
+        ],
+        "Thread Local Storage": [
+          "TlsGetValue",
+          "PE_TLS_Callbacks(2)"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Unsupported Behaviors": [
+          "SetUnhandledExceptionFilter"
+        ],
+        "Memory Page Guard": [
+          "VirtualProtect"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "QueryPerformanceCounter",
+          "GetTickCount",
+          "GetSystemTimeAsFileTime"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "003851675800DC05CDAC1BAA84CAB8F68534B244906D97CED0C40F50DA27DF0A",
+  "static_analysis_ms": 4.1
+}

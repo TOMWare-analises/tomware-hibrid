@@ -1,0 +1,19 @@
+[
+  {
+    "EventID": 8,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100003,
+    "SourceProcessId": 4000,
+    "TargetProcessId": 1234,
+    "SourceImage": "C:\\TOMWare\\sample_in\\sample.exe"
+  },
+  {
+    "EventID": 10,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100004,
+    "SourceProcessId": 4000,
+    "TargetProcessId": 1234,
+    "SourceImage": "C:\\TOMWare\\sample_in\\sample.exe",
+    "GrantedAccess": "0x1F0FFF"
+  }
+]

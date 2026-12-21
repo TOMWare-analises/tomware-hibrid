@@ -208,20 +208,20 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
                                        "Proves":  "timing overhead masked (no anomaly)",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  16.846,
                                                         "Highlights":  [
-                                                                           "Sleep invocado",
-                                                                           "Ticks + Latencia: 3133.03, Limite: 3000",
-                                                                           "*** Overhead anomalo / possivel DBI ***"
+                                                                           "Sleep invoked",
+                                                                           "Ticks + Latency: 3133.03, Limit: 3000",
+                                                                           "*** Anomalous overhead / possible DBI ***"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -229,17 +229,17 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  33.292,
                                                               "Highlights":  [
-                                                                                 "Sleep invocado",
-                                                                                 "Ticks + Latencia: 2117.82, Limite: 3000",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "Sleep invoked",
+                                                                                 "Ticks + Latency: 2117.82, Limit: 3000",
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -443,20 +443,20 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
                                "Proves":  "timing overhead masked (no anomaly)",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  16.846,
                                                 "Highlights":  [
-                                                                   "Sleep invocado",
-                                                                   "Ticks + Latencia: 3133.03, Limite: 3000",
-                                                                   "*** Overhead anomalo / possivel DBI ***"
+                                                                   "Sleep invoked",
+                                                                   "Ticks + Latency: 3133.03, Limit: 3000",
+                                                                   "*** Anomalous overhead / possible DBI ***"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -464,17 +464,17 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  33.292,
                                                       "Highlights":  [
-                                                                         "Sleep invocado",
-                                                                         "Ticks + Latencia: 2117.82, Limite: 3000",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "Sleep invoked",
+                                                                         "Ticks + Latency: 2117.82, Limit: 3000",
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -702,12 +702,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -735,12 +735,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -768,12 +768,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -801,12 +801,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -834,12 +834,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -867,12 +867,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -900,12 +900,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -933,12 +933,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -966,12 +966,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -999,12 +999,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1032,12 +1032,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1065,12 +1065,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1098,12 +1098,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1131,12 +1131,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1164,12 +1164,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1197,12 +1197,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1230,12 +1230,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1263,12 +1263,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1296,12 +1296,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1329,12 +1329,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3133.03, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2117.82, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3133.03, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2117.82, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); pico de memoria 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.211 -\u003e 8.242 s (delta -1.922 s; -18.915%); peak memory 502.385 -\u003e 66.638 MB (delta -435.774 MB; -86.741%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

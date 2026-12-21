@@ -113,8 +113,8 @@ def main():
 
     dll_host = ROOT / "x64" / "Release" / "TOMWare.dll"
     empty_host = ROOT / "x64" / "Release" / "EmptyPinTool.dll"
-    add_row(rows, dll_host, "dll_host", "DLL no host; pode diferir da usada na VM")
-    add_row(rows, empty_host, "dll_host", "EmptyPinTool no host; pode diferir da usada na VM")
+    add_row(rows, dll_host, "dll_host", "DLL on the host; may differ from the one used in the VM")
+    add_row(rows, empty_host, "dll_host", "EmptyPinTool on the host; may differ from the one used in the VM")
 
     runs_dir = EXP / "campaigns" / "corpus_aligned_10k" / "raw" / "runs"
     run_files = sorted(runs_dir.glob("*.json")) if runs_dir.is_dir() else []

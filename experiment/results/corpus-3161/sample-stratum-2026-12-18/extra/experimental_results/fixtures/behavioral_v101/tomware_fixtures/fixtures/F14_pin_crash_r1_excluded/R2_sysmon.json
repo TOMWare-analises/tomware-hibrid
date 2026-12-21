@@ -1,0 +1,11 @@
+[
+  {
+    "EventID": 13,
+    "UtcTime": "2026-12-11 20:00:02.000",
+    "RecordID": 100025,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "EventType": "SetValue",
+    "TargetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\updater"
+  }
+]

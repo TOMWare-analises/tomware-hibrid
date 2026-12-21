@@ -208,29 +208,29 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
                                        "Proves":  "PEB anti-debug indicators masked",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  2.047,
                                                         "Highlights":  [
                                                                            "\"PEB.NtGlobalFlag\"",
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "IsDebuggerPresent          : 1",
                                                                            "CheckRemoteDebuggerPresent : 0",
                                                                            "ProcessDebugPort           : 0",
                                                                            "ProcessDebugObjectHandle   : 0",
                                                                            "PEB.BeingDebugged          : 1",
                                                                            "PEB.NtGlobalFlag           : 1",
-                                                                           "Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas!",
-                                                                           "Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas!",
-                                                                           "Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!"
+                                                                           "Warning: more than 0 occurrences of \"IsDebuggerPresent\" found!",
+                                                                           "Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found!",
+                                                                           "Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -238,23 +238,23 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  1.325,
                                                               "Highlights":  [
-                                                                                 "Ocorrências:",
-                                                                                 "Resumo de ocorrências:",
+                                                                                 "Occurrences:",
+                                                                                 "Occurrence summary:",
                                                                                  "IsDebuggerPresent          : 0",
                                                                                  "CheckRemoteDebuggerPresent : 0",
                                                                                  "ProcessDebugPort           : 0",
                                                                                  "ProcessDebugObjectHandle   : 0",
                                                                                  "PEB.BeingDebugged          : 0",
                                                                                  "PEB.NtGlobalFlag           : 0",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -458,29 +458,29 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
                                "Proves":  "PEB anti-debug indicators masked",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  2.047,
                                                 "Highlights":  [
                                                                    "\"PEB.NtGlobalFlag\"",
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "IsDebuggerPresent          : 1",
                                                                    "CheckRemoteDebuggerPresent : 0",
                                                                    "ProcessDebugPort           : 0",
                                                                    "ProcessDebugObjectHandle   : 0",
                                                                    "PEB.BeingDebugged          : 1",
                                                                    "PEB.NtGlobalFlag           : 1",
-                                                                   "Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas!",
-                                                                   "Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas!",
-                                                                   "Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!"
+                                                                   "Warning: more than 0 occurrences of \"IsDebuggerPresent\" found!",
+                                                                   "Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found!",
+                                                                   "Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -488,23 +488,23 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  1.325,
                                                       "Highlights":  [
-                                                                         "Ocorrências:",
-                                                                         "Resumo de ocorrências:",
+                                                                         "Occurrences:",
+                                                                         "Occurrence summary:",
                                                                          "IsDebuggerPresent          : 0",
                                                                          "CheckRemoteDebuggerPresent : 0",
                                                                          "ProcessDebugPort           : 0",
                                                                          "ProcessDebugObjectHandle   : 0",
                                                                          "PEB.BeingDebugged          : 0",
                                                                          "PEB.NtGlobalFlag           : 0",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -732,12 +732,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -765,12 +765,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -798,12 +798,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -831,12 +831,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -864,12 +864,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -897,12 +897,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -930,12 +930,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -963,12 +963,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -996,12 +996,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1029,12 +1029,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1062,12 +1062,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1095,12 +1095,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1128,12 +1128,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1161,12 +1161,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1194,12 +1194,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1227,12 +1227,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1260,12 +1260,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1293,12 +1293,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1326,12 +1326,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1359,12 +1359,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dd.",
-                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Alerta: mais de 0 ocorrências de \"IsDebuggerPresent\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.BeingDebugged\" encontradas! | Alerta: mais de 0 ocorrências de \"PEB.NtGlobalFlag\" encontradas!; -dd: Ocorrências: | Resumo de ocorrências: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dd.",
+                     "FunctionalEvidence":  "baseline: \"PEB.NtGlobalFlag\" | Occurrences: | Occurrence summary: | IsDebuggerPresent          : 1 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 1 | PEB.NtGlobalFlag           : 1 | Warning: more than 0 occurrences of \"IsDebuggerPresent\" found! | Warning: more than 0 occurrences of \"PEB.BeingDebugged\" found! | Warning: more than 0 occurrences of \"PEB.NtGlobalFlag\" found!; -dd: Occurrences: | Occurrence summary: | IsDebuggerPresent          : 0 | CheckRemoteDebuggerPresent : 0 | ProcessDebugPort           : 0 | ProcessDebugObjectHandle   : 0 | PEB.BeingDebugged          : 0 | PEB.NtGlobalFlag           : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); pico de memoria 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.156 -\u003e 10.172 s (delta 0.015 s; 0.152%); peak memory 499.98 -\u003e 503.574 MB (delta -1.899 MB; -0.38%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

@@ -1,0 +1,9 @@
+{
+  "T_early_s": 10.0,
+  "M_min": 2,
+  "K_fw": 3,
+  "K_reg": 3,
+  "K_mass": 20,
+  "theta_benign": 0.7,
+  "noise_freq_threshold": 0.20
+}

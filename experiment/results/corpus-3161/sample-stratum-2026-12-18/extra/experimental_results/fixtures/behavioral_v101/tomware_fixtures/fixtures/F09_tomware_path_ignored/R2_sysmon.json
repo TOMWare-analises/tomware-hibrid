@@ -1,0 +1,34 @@
+[
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100012,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\TOMWare\\out\\trace_helper.exe"
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.100",
+    "RecordID": 100013,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\TOMWare\\out\\a.json"
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.200",
+    "RecordID": 100014,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\TOMWare\\out\\b.json"
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.300",
+    "RecordID": 100015,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\TOMWare\\out\\c.json"
+  }
+]

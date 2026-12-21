@@ -82,7 +82,7 @@ function Invoke-BareRep {
     $timedOut = -not $exited
     $blob = "$stdout`n$stderr"
     $assert = ($blob -match "StartServer") -or ($blob -match "assertion failed")
-    $oracleOk = ($stdout -match "OK") -or ($stdout -match "nenhuma anomalia")
+    $oracleOk = ($stdout -match "OK") -or ($stdout -match "no anomaly")
     $completed = ($code -eq 0) -and (-not $timedOut) -and (-not $assert)
     $repConclusion = if ($completed) { "completed_ok" } elseif ($timedOut) { "timed_out" } elseif ($assert) { "startserver_assert" } else { "failed" }
     $meta = [ordered]@{

@@ -2,13 +2,13 @@
 
 **TOMWare.M** (*Transparency and Overhead Measurement for Malware*) is a modular Intel **Pin** pintool plus hybrid orchestrator for Windows **x64/x86**. It applies a **policy layer** (hide / pass / record) for anti-DBI transparency across **19** taxonomy leaves and partial anti-VM surfaces, with wall-clock overhead reporting.
 
-Repository: [https://github.com/TOMWare-analises/TOMWare](https://github.com/TOMWare-analises/TOMWare)
+Repository: [https://github.com/TOMWare-analises/tomware-hibrid](https://github.com/TOMWare-analises/tomware-hibrid)
 
-Este README é o guia do framework híbrido na branch `phd-v2-framework`. A branch `main` é a árvore antiga (campanhas JCVHT / Access) e **não** contém `framework/`.
+This README is the guide to the hybrid framework. The source is based on the `phd-v2-framework` branch of [TOMWare-analises/TOMWare](https://github.com/TOMWare-analises/TOMWare).
 
-A pesquisa e a execução são **somente Windows**. O Pin MSVC, o Visual Studio, as DLLs e os `.exe` não rodam em Linux nem em macOS. Use Windows 10/11 x64, de preferência a VM do laboratório.
+Research and execution are **Windows only**. The MSVC build of Pin, Visual Studio, the DLLs, and the `.exe` files do not run on Linux or macOS. Use Windows 10/11 x64, preferably the laboratory VM.
 
-**Comece pelo passo a passo Windows:** [Como rodar o framework](#como-rodar-o-framework-passo-a-passo).
+**Start with the Windows step-by-step guide:** [How to run the framework](#how-to-run-the-framework-step-by-step).
 
 ---
 
@@ -22,6 +22,7 @@ A pesquisa e a execução são **somente Windows**. O Pin MSVC, o Visual Studio,
 | `docs/` | SBSeg docs (getting started, claims, architecture, modules, security, related work) |
 | `experiment/` | Oracles, protocol, **published** tables under `experiment/results/` |
 | `samples/` | Benign / infected corpus (infected: VM only) |
+| `archive/` | Organized ZIP packages of samples and results — [archive/README.md](archive/README.md) |
 | `EmptyPinTool/` / `FidelityProbe/` | Baseline ladder / fidelity counters |
 
 Nested `TOMWare/TOMWare` is the VS project, not a second clone.
@@ -71,29 +72,27 @@ CI builds DLLs: `.github/workflows/build-and-validate-v2.yml` (artifact `tomware
 
 Isolated VM; **no network** for infected samples; AMSI/AV are **out of** anti-DBI scope. Details: [docs/SECURITY.md](docs/SECURITY.md).
 
-O primeiro teste deste guia usa só o oráculo benigno `EvasiveMalwareSim.exe`. Amostra de `samples/infected/` só na VM isolada, sem rede.
+The first test in this guide uses only the benign oracle `EvasiveMalwareSim.exe`. Run samples from `samples/infected/` only in the isolated VM, with no network.
 
 ---
 
 ## 6. Installation
 
-A instalação completa, na ordem em que o framework exige, está em [Como rodar o framework](#como-rodar-o-framework-passo-a-passo). Resumo:
+The complete installation, in the order required by the framework, is in [How to run the framework](#how-to-run-the-framework-step-by-step). Summary:
 
 ```powershell
-git clone -b phd-v2-framework https://github.com/TOMWare-analises/TOMWare.git
-cd TOMWare
-# 1. Descompacte o Pin 3.28 em pin\  (os cabeçalhos do Pin são necessários para compilar)
-# 2. Compile TOMWare.dll em Release | x64
-# 3. Compile EvasiveMalwareSim.exe — este .exe não vem no git
+git clone https://github.com/TOMWare-analises/tomware-hibrid.git
+cd tomware-hibrid
+# 1. Unpack Pin 3.28 into pin\  (the Pin headers are required to build)
+# 2. Build TOMWare.dll in Release | x64
+# 3. Build EvasiveMalwareSim.exe — this .exe is not in git
 ```
-
-`git clone` sem `-b phd-v2-framework` baixa `main`, que não tem o orquestrador.
 
 ---
 
 ## 7. Minimal test
 
-O teste mínimo é o passo 8 do [passo a passo](#como-rodar-o-framework-passo-a-passo): orquestrador sobre `EvasiveMalwareSim.exe`, sem malware.
+The minimal test is step 8 of the [step-by-step guide](#how-to-run-the-framework-step-by-step): run the orchestrator on `EvasiveMalwareSim.exe`, with no malware.
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -104,66 +103,66 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 ```
 
-Antes desse comando, `EvasiveMalwareSim.exe` precisa ter sido compilado. O arquivo não está no repositório.
+Before running this command, `EvasiveMalwareSim.exe` must have been built. The file is not in the repository.
 
 ---
 
-## Como rodar o framework, passo a passo
+## How to run the framework, step by step
 
-O framework faz duas fases sobre um PE Windows: triagem estática e, em seguida, duas rodadas dinâmicas (Pin sem contramedida, depois Pin com a política TOMWare). O ponto de entrada é `framework/tomware_orchestrator.py`.
+The framework runs two phases on a Windows PE file: static triage, followed by two dynamic rounds (Pin without a countermeasure, then Pin with the TOMWare policy). The entry point is `framework/tomware_orchestrator.py`.
 
-Faça todos os passos no **Windows 10/11 x64**. Abra o **PowerShell** na raiz do repositório. Compile no Visual Studio ou no **x64 Native Tools Command Prompt for VS 2022**. O Pin, as DLLs e os oráculos `EvasiveMalwareSim` / `TestTaxonomySuite` **não** estão no git.
+Perform every step on **Windows 10/11 x64**. Open **PowerShell** at the repository root. Build in Visual Studio or in the **x64 Native Tools Command Prompt for VS 2022**. Pin, the DLLs, and the oracles `EvasiveMalwareSim` / `TestTaxonomySuite` are **not** in git.
 
-O `pin.exe` e o `TOMWare.dll` são binários Windows. A execução da pesquisa fica no PowerShell do Windows.
+`pin.exe` and `TOMWare.dll` are Windows binaries. Run the research in Windows PowerShell.
 
-### Passo 1 — Clonar a branch do framework
+### Step 1 — Clone the repository
 
 ```powershell
-git clone -b phd-v2-framework https://github.com/TOMWare-analises/TOMWare.git
-cd TOMWare
+git clone https://github.com/TOMWare-analises/tomware-hibrid.git
+cd tomware-hibrid
 ```
 
-Confirme que o orquestrador está na árvore:
+Confirm that the orchestrator is in the tree:
 
 ```powershell
 Test-Path .\framework\tomware_orchestrator.py
 Test-Path .\framework\tomware_static_triage.py
 ```
 
-Os dois devem devolver `True`.
+Both commands must return `True`.
 
-### Passo 2 — Descompactar o Intel Pin 3.28
+### Step 2 — Unpack Intel Pin 3.28
 
-Baixe o kit **Pin 3.28.98749 MSVC** para Windows e descompacte o conteúdo direto em `pin\`, de modo que exista `pin\pin.exe`. Detalhe: [pin/README.md](pin/README.md).
+Download the **Pin 3.28.98749 MSVC** kit for Windows and unpack its contents directly into `pin\`, so that `pin\pin.exe` exists. Details: [pin/README.md](pin/README.md).
 
 ```powershell
 Test-Path .\pin\pin.exe
 ```
 
-Faça isto **antes** de compilar. O projeto `TOMWare.vcxproj` inclui os cabeçalhos de `pin\`.
+Do this **before** building. The `TOMWare.vcxproj` project includes the headers from `pin\`.
 
-### Passo 3 — Conferir o Python 3 no Windows
+### Step 3 — Check Python 3 on Windows
 
-No PowerShell:
+In PowerShell:
 
 ```powershell
 py -3 --version
 ```
 
-Se `py` não existir, use `python --version`. O comando dos passos seguintes é `py -3`. O orquestrador usa só a biblioteca padrão. Não há `requirements.txt`. Instale o Python 3 para Windows se nenhum dos dois comandos responder.
+If `py` does not exist, use `python --version`. The command in the following steps is `py -3`. The orchestrator uses only the standard library. Install Python 3 for Windows if neither command responds. The experimental analysis and validation scripts use the dependencies listed in `requirements.txt`.
 
-### Passo 4 — Compilar `TOMWare.dll` (x64)
+### Step 4 — Build `TOMWare.dll` (x64)
 
-Abra `TOMWare.sln` no Visual Studio, mantenha o toolset **v142** se o IDE oferecer atualização, escolha **Release | x64** e compile.
+Open `TOMWare.sln` in Visual Studio, keep toolset **v142** if the IDE offers an upgrade, choose **Release | x64**, and build.
 
-Pela linha de comando, com o MSBuild da instalação do Visual Studio:
+From the command line, with the MSBuild from the Visual Studio installation:
 
 ```powershell
 & "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" `
   TOMWare.sln /p:Configuration=Release /p:Platform=x64
 ```
 
-Se o Visual Studio não for a edição Community, troque o caminho do `MSBuild.exe`. O projeto grava a DLL em:
+If Visual Studio is not the Community edition, change the path to `MSBuild.exe`. The project writes the DLL to:
 
 ```text
 x64\Release\TOMWare.dll
@@ -173,11 +172,11 @@ x64\Release\TOMWare.dll
 Test-Path .\x64\Release\TOMWare.dll
 ```
 
-Uma DLL recompilada **não** é a DLL das campanhas legadas (prefixo SHA-256 `4BBC6270`). Para o framework híbrido, use a DLL que você acabou de gerar, ou a do artefato de CI abaixo.
+A rebuilt DLL is **not** the DLL from the legacy campaigns (SHA-256 prefix `4BBC6270`). For the hybrid framework, use the DLL you just generated, or the one from the CI artifact below.
 
-### Passo 5 — Compilar `TOMWare32.dll` (só para amostra x86)
+### Step 5 — Build `TOMWare32.dll` (only for an x86 sample)
 
-Pule este passo no primeiro teste x64.
+Skip this step for the first x64 test.
 
 ```powershell
 & "${env:ProgramFiles}\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" `
@@ -187,11 +186,11 @@ Copy-Item .\Win32\Release\TOMWare.dll .\x86\Release\TOMWare32.dll -Force
 Test-Path .\x86\Release\TOMWare32.dll
 ```
 
-A solução mapeia `Release | x86` para a plataforma `Win32` do projeto. O arquivo de saída do build é `Win32\Release\TOMWare.dll`; o orquestrador procura `x86\Release\TOMWare32.dll`.
+The solution maps `Release | x86` to the project's `Win32` platform. The build output file is `Win32\Release\TOMWare.dll`; the orchestrator looks for `x86\Release\TOMWare32.dll`.
 
-### Passo 6 — Compilar o oráculo do primeiro teste
+### Step 6 — Build the oracle for the first test
 
-`experiment\apps\oracles\EvasiveMalwareSim.exe` **não** vem no git. Abra o **x64 Native Tools Command Prompt for VS 2022**, entre na raiz do repositório e compile:
+`experiment\apps\oracles\EvasiveMalwareSim.exe` is **not** in git. Open the **x64 Native Tools Command Prompt for VS 2022**, go to the repository root, and build:
 
 ```bat
 cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib advapi32.lib iphlpapi.lib
@@ -201,17 +200,17 @@ cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveM
 Test-Path .\experiment\apps\oracles\EvasiveMalwareSim.exe
 ```
 
-Esse binário é um simulador de laboratório, não uma amostra de malware. Pode rodar no host para validar a instalação.
+This binary is a laboratory simulator, not a malware sample. It can run on the host to validate the installation.
 
-Para o teste de taxonomia (passo 10), compile também, no mesmo prompt:
+For the taxonomy test (step 10), also build the following in the same prompt:
 
 ```bat
 cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\TestTaxonomySuite\TestTaxonomySuite.cpp /Fe:experiment\apps\oracles\TestTaxonomySuite.exe /link psapi.lib winmm.lib
 ```
 
-### Passo 7 — Conferir os quatro arquivos
+### Step 7 — Check the four files
 
-Na raiz do repositório:
+At the repository root:
 
 ```powershell
 @(
@@ -222,13 +221,13 @@ Na raiz do repositório:
 ) | ForEach-Object { "$_ -> $(Test-Path $_)" }
 ```
 
-Os quatro têm de sair `True`. Se algum sair `False`, o orquestrador aborta no passo 1 da execução com código 2.
+All four must show `True`. If any shows `False`, the orchestrator stops at step 1 of the execution with code 2.
 
-Alternativa ao build local: o workflow `.github/workflows/build-and-validate-v2.yml` publica o artefato `tomware-v2-win64-artifacts` com as duas DLLs e os oráculos compilados. Copie `TOMWare.dll` para `x64\Release\` e `EvasiveMalwareSim.exe` para `experiment\apps\oracles\`.
+Alternative to a local build: the workflow `.github/workflows/build-and-validate-v2.yml` publishes the artifact `tomware-v2-win64-artifacts` with both DLLs and the compiled oracles. Copy `TOMWare.dll` to `x64\Release\` and `EvasiveMalwareSim.exe` to `experiment\apps\oracles\`.
 
-### Passo 8 — Primeira execução do framework
+### Step 8 — First run of the framework
 
-Ainda na raiz, em PowerShell:
+Still at the root, in PowerShell:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -239,16 +238,16 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 ```
 
-O que o programa faz, nesta ordem:
+The program performs these actions, in this order:
 
-1. Confere se a amostra, o `pin.exe` e a DLL existem.
-2. Faz a triagem estática do PE (arquitetura, entropia, indícios de packer) e recomenda `-ms` / `-mt` / `-mo`.
-3. Escolhe os módulos. Sem `--modules`, usa a recomendação da triagem; se não houver recomendação, ativa os três.
-4. **Rodada 1:** Pin com a DLL e só `-q` (módulos desligados).
-5. **Rodada 2:** Pin com os módulos escolhidos, mais `-mc` e `-mcf` para a telemetria.
-6. Cruza os gates do oráculo, imprime o overhead de wall-clock e grava o relatório.
+1. Checks that the sample, `pin.exe`, and the DLL exist.
+2. Performs static triage of the PE (architecture, entropy, packer indicators) and recommends `-ms` / `-mt` / `-mo`.
+3. Selects the modules. Without `--modules`, it uses the triage recommendation; if there is no recommendation, it enables all three.
+4. **Round 1:** Pin with the DLL and only `-q` (modules disabled).
+5. **Round 2:** Pin with the selected modules, plus `-mc` and `-mcf` for telemetry.
+6. Cross-checks the oracle gates, prints the wall-clock overhead, and writes the report.
 
-Cada rodada tem timeout padrão de **30 segundos**. Para mudar:
+Each round has a default timeout of **30 seconds**. To change it:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -260,36 +259,36 @@ py -3 .\framework\tomware_orchestrator.py `
   --timeout 60
 ```
 
-### Passo 9 — Ler o resultado
+### Step 9 — Read the result
 
-Com `--sample-args="--profile packer"`, os arquivos desta execução são:
+With `--sample-args="--profile packer"`, the files from this execution are:
 
 ```text
 hybrid_results\EvasiveMalwareSim_packer_hybrid_report.json
 hybrid_results\EvasiveMalwareSim_packer_phase2_events.json
 ```
 
-No relatório, leia `overhead_wall_clock` (tempo de laboratório da rodada 1 contra a rodada 2) e `evasion_verdict`. O wall-clock do laboratório não é o relógio virtual que a amostra vê sob `-mo`.
+In the report, read `overhead_wall_clock` (laboratory time of round 1 compared with round 2) and `evasion_verdict`. The laboratory wall-clock time is not the virtual clock that the sample sees under `-mo`.
 
-Sinal de primeira execução concluída: as duas rodadas terminam, o terminal grava o relatório e o processo sai com código 0. Código de saída:
+Sign of a completed first execution: both rounds finish, the terminal writes the report, and the process exits with code 0. Exit codes:
 
-| Código | Significado |
-|--------|-------------|
-| 0 | Rodadas concluídas, stdout do oráculo legível, telemetria presente |
-| 2 | Caminho de amostra, Pin ou DLL inexistente |
-| 3 | Falha na triagem estática |
-| 4 | Amostra x86 e `TOMWare32.dll` não encontrada |
-| 5 | Token desconhecido em `--modules` |
-| 10 | Timeout na rodada 1 ou na rodada 2 |
-| 11 | Código de saída inesperado do Pin ou do processo |
-| 12 | Stdout do oráculo sem `PROFILE` / `PAYLOAD` |
-| 13 | Arquivo de telemetria `-mcf` ausente depois da rodada 2 |
+| Code | Meaning |
+|------|---------|
+| 0 | Rounds completed, oracle stdout readable, telemetry present |
+| 2 | Sample, Pin, or DLL path does not exist |
+| 3 | Static triage failed |
+| 4 | x86 sample and `TOMWare32.dll` not found |
+| 5 | Unknown token in `--modules` |
+| 10 | Timeout in round 1 or round 2 |
+| 11 | Unexpected exit code from Pin or the process |
+| 12 | Oracle stdout without `PROFILE` / `PAYLOAD` |
+| 13 | `-mcf` telemetry file missing after round 2 |
 
-Não copie para o artigo um tempo ou um veredito que esta execução não imprimiu.
+Do not copy into the article a time or a verdict that this execution did not print.
 
-### Passo 10 — Outras execuções do mesmo framework
+### Step 10 — Other runs of the same framework
 
-Só módulo estrutural, perfil anti-VM do oráculo:
+Structural module only, anti-VM profile of the oracle:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -301,15 +300,15 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 ```
 
-`--modules` aceita `Transp-Structural`, `Transp-Temporal`, `Overhead`, ou `-ms`, `-mt`, `-mo`, `-da`. `-da` liga os três módulos v2.
+`--modules` accepts `Transp-Structural`, `Transp-Temporal`, `Overhead`, or `-ms`, `-mt`, `-mo`, `-da`. `-da` enables the three v2 modules.
 
-Amostra x86, depois do passo 5. No prompt **x86 Native Tools Command Prompt for VS 2022**:
+x86 sample, after step 5. In the **x86 Native Tools Command Prompt for VS 2022**:
 
 ```bat
 cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim32.exe /link psapi.lib winmm.lib advapi32.lib iphlpapi.lib
 ```
 
-Depois:
+Then:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -321,23 +320,23 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results32
 ```
 
-Smoke da taxonomia, sem o orquestrador, depois de compilar `TestTaxonomySuite.exe`:
+Taxonomy smoke test, without the orchestrator, after building `TestTaxonomySuite.exe`:
 
 ```powershell
 .\pin\pin.exe -t .\x64\Release\TOMWare.dll -da -q -- .\experiment\apps\oracles\TestTaxonomySuite.exe
 ```
 
-### Passo 11 — Amostra real, só na VM
+### Step 11 — Real sample, only in the VM
 
-Não execute `samples/infected/` em host com rede. Na VM isolada, sem rede, com snapshot limpo:
+Do not run `samples/infected/` on a host with network access. In the isolated VM, with no network and a clean snapshot:
 
-1. Extraia o `.zip` com a senha em `samples\infected\password.txt`.
-2. Restaure o snapshot entre uma amostra e a seguinte.
-3. Rode o mesmo orquestrador, trocando `--sample` pelo `.exe` extraído e omitindo `--sample-args` se a amostra não recebe argumentos.
-4. Se a rodada estourar os 30 segundos padrão, repita com `--timeout` maior e registre o valor usado.
-5. Copie `hybrid_results\` para fora da VM **antes** de restaurar o snapshot.
+1. Extract the `.zip` with the password in `samples\infected\password.txt`.
+2. Restore the snapshot between one sample and the next.
+3. Run the same orchestrator, replacing `--sample` with the extracted `.exe` and omitting `--sample-args` if the sample takes no arguments.
+4. If the round exceeds the default 30 seconds, repeat it with a larger `--timeout` and record the value used.
+5. Copy `hybrid_results\` out of the VM **before** restoring the snapshot.
 
-Amostra benigna versionada, exemplo de caminho:
+Versioned benign sample, example path:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
@@ -347,18 +346,18 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 ```
 
-As tabelas já publicadas das campanhas JCVHT e Access continuam em `experiment\results\`. Elas não são a saída deste orquestrador. Não misture essas células com um `*_hybrid_report.json` novo.
+The tables already published for the JCVHT and Access campaigns remain in `experiment\results\`. They are not the output of this orchestrator. Do not mix those cells with a new `*_hybrid_report.json`.
 
-### Pacotes zip
+### ZIP packages
 
-Amostras e resultados deste checkout estão organizados em [`archive/`](archive/README.md):
+The samples and results in this checkout are organized in [`archive/`](archive/README.md):
 
-* `archive/samples/` — benignos JCVHT e os zips infectados, em dois volumes
-* `archive/results/` — corpus 17+14, oráculos, campanha de 9 000 e o estrato de amostras de 2026-12-18
-* `archive/corpus/freeze_3133_hashes.csv` — lista de hashes do freeze
-* `archive/SHA256SUMS.txt` — hashes dos pacotes
+* `archive/samples/` — JCVHT benign samples and the infected ZIPs, in two volumes
+* `archive/results/` — the 17+14 corpus, oracles, the 9,000-run campaign, and the sample stratum of 2026-12-18
+* `archive/corpus/freeze_3133_hashes.csv` — list of freeze hashes
+* `archive/SHA256SUMS.txt` — hashes of the packages
 
-Extração no Windows: [archive/README.md](archive/README.md). O freeze N=3133 e os binários das 3161 amostras não estão neste checkout; a lista de hashes não substitui esses arquivos.
+Windows extraction: [archive/README.md](archive/README.md).
 
 ---
 
@@ -366,7 +365,13 @@ Extração no Windows: [archive/README.md](archive/README.md). O freeze N=3133 e
 
 Principal claims (19/19 `-da`, orthogonality, 0% FP, dual-arch, overhead wall-clock, anti-VM under `-ms`): **[docs/CLAIMS.md](docs/CLAIMS.md)**.
 
-Related work (pinVMShield, Park & Park, Arancino BLOQUEIO): [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
+Related work (pinVMShield, Park & Park, Arancino BLOCKED): [docs/RELATED_WORK.md](docs/RELATED_WORK.md).
+
+### Results for the 3161-sample corpus
+
+The index of all **3161 samples** (2000 benign and 1161 malware), the frozen protocol, and the available execution results are in **[experiment/results/corpus-3161/](experiment/results/corpus-3161/README.md)**.
+
+The consolidated scientific execution summary covers **948** samples. Including earlier campaign and oracle results, **1015** samples have at least one available result record. The coverage table records, for every sample, which result sources are available. Individual raw logs for the remaining samples are not present in this repository.
 
 ### Legacy campaigns
 

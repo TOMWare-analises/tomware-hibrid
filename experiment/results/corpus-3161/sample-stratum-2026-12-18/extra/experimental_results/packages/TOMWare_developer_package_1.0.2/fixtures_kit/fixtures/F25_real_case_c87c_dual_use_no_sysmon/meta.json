@@ -1,0 +1,61 @@
+{
+  "sample_id": "F25_real_case_c87c_dual_use_no_sysmon",
+  "rule_tested": "replica of the real case c87c25e553cfef58: 3.2.0 without Sysmon, ExitCode=2 in both rounds, only dual-use -> DUAL_USE_ONLY, no priority",
+  "category": "malware",
+  "comparison_validity": "VALID",
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "noise_profile": "../noise_profile.json",
+  "decoys": "../decoys.json",
+  "rounds": {
+    "R1": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 2,
+      "termination": "EXIT",
+      "t_end_ms": 1508.3,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "debug_flag",
+          "tier": "MODERATE_DUAL_USE",
+          "target_calls": 2,
+          "countermeasure_applied": true
+        },
+        {
+          "leaf": "execution_time",
+          "tier": "MODERATE_DUAL_USE",
+          "target_calls": 7,
+          "countermeasure_applied": true
+        }
+      ],
+      "sysmon": null
+    },
+    "R2": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 2,
+      "termination": "EXIT",
+      "t_end_ms": 4508.6,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "debug_flag",
+          "tier": "MODERATE_DUAL_USE",
+          "target_calls": 2,
+          "countermeasure_applied": true
+        },
+        {
+          "leaf": "execution_time",
+          "tier": "MODERATE_DUAL_USE",
+          "target_calls": 7,
+          "countermeasure_applied": true
+        }
+      ],
+      "sysmon": null
+    }
+  }
+}

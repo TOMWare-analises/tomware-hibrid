@@ -1,0 +1,2 @@
+﻿"dataset","category","label","path","size","sha256","arch","subsystem","packers","dll_count","fn_count","entropy","eligibility","why"
+"local_infected","malware","0e3e95ee66492381_0e3e95e","C:\Users\laert\TOMWare\sample_downloads\malware\local_infected_extracted\0e3e95ee6649238171fb409c143c8a944bc54332f0ce85b94c651b5d0bf95343\0e3e95ee6649238171fb409c143c8a944bc54332f0ce85b94c651b5d0bf95343.exe","275456","0E3E95EE6649238171FB409C143C8A944BC54332F0CE85B94C651B5D0BF95343","x64","WINDOWS_GUI","none","2","88","6.21","EXECUTABLE","local_infected_WINDOWS_GUI"

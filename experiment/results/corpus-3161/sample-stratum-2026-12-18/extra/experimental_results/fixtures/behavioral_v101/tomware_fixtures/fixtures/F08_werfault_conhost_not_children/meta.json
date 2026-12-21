@@ -1,0 +1,61 @@
+{
+  "sample_id": "F08_werfault_conhost_not_children",
+  "rule_tested": "WerFault/conhost target's children do not count as child (M2); R1 CRASH -> CRASH_INVOLVED",
+  "category": "malware",
+  "comparison_validity": "VALID",
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "noise_profile": "../noise_profile.json",
+  "decoys": "../decoys.json",
+  "rounds": {
+    "R1": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 3221226505,
+      "termination": "CRASH",
+      "t_end_ms": 1800,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "parent_process",
+          "tier": "A",
+          "target_calls": 3,
+          "countermeasure_applied": false
+        }
+      ],
+      "sysmon_integrity": {
+        "service_running_start": true,
+        "service_running_end": true,
+        "record_id_gap": false,
+        "overflow": false
+      },
+      "sysmon": "R1_sysmon.json"
+    },
+    "R2": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 0,
+      "termination": "EXIT",
+      "t_end_ms": 2200,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "parent_process",
+          "tier": "A",
+          "target_calls": 3,
+          "countermeasure_applied": true
+        }
+      ],
+      "sysmon_integrity": {
+        "service_running_start": true,
+        "service_running_end": true,
+        "record_id_gap": false,
+        "overflow": false
+      },
+      "sysmon": "R2_sysmon.json"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "eligibility": "EXCLUDED_NOT_MALWARE",
+  "pairwise_class": "NOT_APPLICABLE",
+  "signal_tier_gate": "FAIL"
+}

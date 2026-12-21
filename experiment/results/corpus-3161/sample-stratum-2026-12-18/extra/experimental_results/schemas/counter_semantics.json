@@ -1,0 +1,97 @@
+{
+    "schema":  "tomware_counter_semantics_v1",
+    "protocol_version":  "3.2.0-scientific",
+    "statistical_unit":  "sample_per_stratum",
+    "note":  "Semantic documentation of counters. Aggregate ModuleCounters are complete; evasion_events[] is a capped detail log.",
+    "counters":  [
+                     {
+                         "name":  "total_intercepted",
+                         "unit":  "count",
+                         "scope":  "per_module_aggregate",
+                         "meaning":  "Times a hooked API/instruction path entered the counter path",
+                         "truncated":  false
+                     },
+                     {
+                         "name":  "total_mitigated",
+                         "unit":  "count",
+                         "scope":  "per_module_aggregate",
+                         "meaning":  "Times the Pintool recorded an intervention action (L2). Does NOT prove efficacy (L3)",
+                         "truncated":  false
+                     },
+                     {
+                         "name":  "total_target_calls",
+                         "unit":  "count",
+                         "scope":  "per_module_or_verdict_aggregate",
+                         "meaning":  "Calls attributed to MAIN_EXE/DYNAMIC_CODE (target), not OS noise",
+                         "truncated":  false
+                     },
+                     {
+                         "name":  "total_system_noise_calls / os_noise",
+                         "unit":  "count",
+                         "scope":  "aggregate",
+                         "meaning":  "Calls attributed to system/OS modules filtered as noise",
+                         "truncated":  false
+                     },
+                     {
+                         "name":  "direct_syscalls_detected",
+                         "unit":  "count",
+                         "scope":  "verdict_aggregate",
+                         "meaning":  "Direct syscalls observed (elevates heuristic Tier-A when \u003e0)",
+                         "truncated":  false
+                     },
+                     {
+                         "name":  "evasion_events[] length (events_persisted)",
+                         "unit":  "count",
+                         "scope":  "detail_log",
+                         "meaning":  "Persisted forensic detail records",
+                         "cap":  32,
+                         "truncated_when":  "target_calls \u003e persisted AND persisted\u003e=32",
+                         "presentation_limit_terminal":  16
+                     },
+                     {
+                         "name":  "estimated_unlogged_events",
+                         "unit":  "count",
+                         "scope":  "derived",
+                         "meaning":  "max(0, target_calls_total - events_persisted) when detail log capped; NOT missing aggregate counters"
+                     },
+                     {
+                         "name":  "T_obs / first_detect_ms",
+                         "unit":  "ms",
+                         "scope":  "instrumentation_reference",
+                         "meaning":  "Lab QPC time of first recorded taxonomy observation; NOT containment efficacy latency"
+                     },
+                     {
+                         "name":  "RecLat / avg_contain_us",
+                         "unit":  "us",
+                         "scope":  "telemetry_record_latency",
+                         "meaning":  "Legacy avg_contain_us around ModuleCounters_Record; NOT countermeasure execution latency",
+                         "caveat":  "misnomer retained as RecLat"
+                     },
+                     {
+                         "name":  "lab_wall_clock_r1/r2_ms",
+                         "unit":  "ms",
+                         "scope":  "laboratory_wall_clock",
+                         "meaning":  "Host-measured round duration; distinct from virtualized -mo clock seen by sample"
+                     },
+                     {
+                         "name":  "wall_clock_ratio / delta",
+                         "unit":  "ratio/ms",
+                         "scope":  "A/B_overhead",
+                         "meaning":  "Interpretable ONLY when overhead_comparable=true (both NORMAL_EXIT)",
+                         "otherwise":  "NOT_APPLICABLE"
+                     },
+                     {
+                         "name":  "traces_compiled / jit_ns_per_ins",
+                         "unit":  "count / ns_per_ins",
+                         "scope":  "skew_mask_calibration",
+                         "meaning":  "JIT calibration telemetry from -mo; not behavioral equivalence proof"
+                     },
+                     {
+                         "name":  "heuristic_confidence",
+                         "unit":  "categorical",
+                         "scope":  "sample",
+                         "meaning":  "high | moderate_dual_use | none; independent of validity and L3 efficacy",
+                         "dual_use":  "ambiguous benign-overlap, NOT conclusive intent"
+                     }
+                 ]
+}

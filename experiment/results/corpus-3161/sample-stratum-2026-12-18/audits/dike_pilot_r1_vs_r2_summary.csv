@@ -1,0 +1,14 @@
+metric,r1,r2,delta_note
+n_samples,10,10,same_size_pilot
+ops_zips_collected,10,10,ok
+snapshot_per_sample,yes,yes,unchanged
+overhead_comparable,0,0,still_blocked
+dual_NORMAL_EXIT,0,0,goal_not_reached
+any_NORMAL_EXIT,0,1,r2_first_NORMAL_EXIT_R2_only
+SAMPLE_NOT_EXECUTABLE,1,0,filter_removed_invalid_PE
+NOT_LAUNCHED,0,2,new_failure_mode_pin_launch
+APPLICATION_CRASH_rows,8,4,fewer_crash_rows
+IDLE_or_TIMEOUT_rows,1,4,more_long_observation
+L1_or_L2_nonzero,4,4,similar_signal_count
+L3_verified,0,0,still_NOT_VERIFIED
+freeze_3133_touched,no,no,intact

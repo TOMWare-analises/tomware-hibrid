@@ -1,0 +1,119 @@
+================================================================================
+TOMWare.M — terminal output structure (metric 1.0.1)
+Collaborator review: provenance OBSERVED | warning only for SYNTHETIC | real titles
+================================================================================
+
+################################################################################
+# CASE A — Protocol 3.3.0 WITH Sysmon (F23 / REVERSED layout, illustrative)
+################################################################################
+
+[ISOLATED RUN] progress=485/3161 category=malware sample=1df0c1d9e2deef45
+               max_timeout=600s idle_stop=30s snapshot=tomware_v3_3_sysmon_ready
+               telemetry_provenance=OBSERVED  metric=behavioral_efficacy_metric@1.0.1
+
+[1/6] Pre-Flight Validation
+[2/6] Phase 1 Static
+[3/6] Adaptive Planner
+[4/6] Round 1
+[5/6] Round 2
+
+[6/6] Dynamic Telemetry, Triggered Countermeasures & Final Verdict
+
+  (current tables 1-4: A/B SUMMARY, TELEMETRY BY MODULE, DETECTION/CONTAINMENT, ARTIFACTS)
+  --- NEW blocks: tomware_behavioral_render.py ---
+
+  [5. BEHAVIORAL OUTCOME (Sysmon) - R1 Pin Baseline vs R2 TOMWare.M]
+  +--------------------+------------------------+------------------------------------+
+  | Field              | R1 Pin Baseline        | R2 Pin + TOMWare.M                 |
+  +--------------------+------------------------+------------------------------------+
+  | Sysmon collection  | OK                     | OK                                 |
+  | Termination        | EXIT @ 3009.5 ms       | EXIT @ 9120.4 ms                   |
+  | Crash attribution  | NOT_APPLICABLE         | NOT_APPLICABLE                     |
+  | Self-delete        | yes                    | no                                 |
+  | STRONG             | -                      | P1_persistence, P3_executable_drop |
+  | MEDIUM score       | 0                      | 3                                  |
+  | child/file/reg/net | 0 / 0 / 0 / 0          | 1 / 1 / 1 / 1                      |
+  | inj/pipe           | 0 / 0                  | 0 / 0                              |
+  | ROUND STATE        | EARLY_EXIT  (inactive) | ACTIVE                             |
+  +--------------------+------------------------+------------------------------------+
+
+  [6. PAYLOAD EVIDENCE - R2 (new classes compared to R1)]
+    Time(ms)  Class                        Sysmon  Evidence
+      1012.3  P1_persistence               EID 13  HKU\...\CurrentVersion\Run\updater
+      1104.8  P3_executable_drop           EID 11  C:\Users\analyst\AppData\Roaming\svc.exe
+      1210.0  M1_network                   EID 22  c2.example.invalid
+      1302.6  M2_child (LOLBin)            EID 1   cmd.exe /c whoami
+
+  [FINAL VERDICT - EPISTEMIC LEVELS]
+   eligibility       : ELIGIBLE
+   signal_tier_gate  : PASS (Tier A: parent_process, syscall direct)
+   pairwise_class    : REVERSED  (EARLY_EXIT -> ACTIVE, new: P1, P3)
+   L1 Note: 3 leaves (parent_process, execution_time, compiling_time)
+   L2 Intervention: COUNTERMEASURE_APPLIED (PpidSpoofer, JitCycleClamp, SkewMask)
+   L3 Effect: NOT_VERIFIED -> candidate for stage 2 (B0 + N=3 + ablation)
+   Allowed statement: "under the countermeasure, the sample exhibited missing payload in the instrumented baseline (stage 1, N=1)"
+
+################################################################################
+# CASE B — Corpus 3.2.0 WITHOUT Sysmon (REAL sample 00d3f42dc0c6527d)
+# corrected evaluator: telemetry_provenance=OBSERVED
+################################################################################
+
+[ISOLATED RUN] progress=... category=malware sample=00d3f42dc0c6527d
+               max_timeout=600s idle_stop=30s snapshot=tomware_v3_ready
+               telemetry_provenance=OBSERVED  metric=behavioral_efficacy_metric@1.0.1
+
+[1/6] Pre-Flight Validation
+[2/6] Phase 1 Static
+[3/6] Adaptive Planner
+[4/6] Round 1
+[5/6] Round 2
+
+[6/6] Dynamic Telemetry, Triggered Countermeasures & Final Verdict
+  ... current tables 1-4 ...
+
+  [5. BEHAVIORAL OUTCOME (Sysmon) - R1 Pin Baseline vs R2 TOMWare.M]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+
+  [FINAL VERDICT - EPISTEMIC LEVELS]
+   eligibility       : EXCLUDED_NO_TELEMETRY
+   signal_tier_gate  : PASS  -> priority for rerun with Sysmon
+   pairwise_class    : NOT_APPLICABLE
+   L1 Note: NOT_AVAILABLE (see tables 1-4)
+   L2 Intervention: NOT_AVAILABLE (see tables 1-4)
+   L3 Effect         : NOT_VERIFIED
+   Allowed claim: "no behavioral claim (reason: EXCLUDED_NO_TELEMETRY)"
+
+################################################################################
+# CASE C — Corpus summary (format; 1 OBSERVED without Sysmon + 1 OBSERVED F23 demo)
+################################################################################
+
+[CORPUS SUMMARY - behavioral_efficacy_metric@1.0.1 | stage 1 | N=1 per round]
+ malware: 5   benign: 0   SYNTHETIC rejected: 0
+
+ Eligibility (malware)
+   ELIGIBLE                         3
+   EXCLUDED_INVALID                 0
+   EXCLUDED_PIN_CRASH               0
+   EXCLUDED_NO_TELEMETRY            2
+   EXCLUDED_COMPARISON_INVALID      0
+
+ Pairwise (ELIGIBLE = 3)
+   REVERSED                 3     CONCORDANT_ACTIVE        0
+   BROKEN                   0     CONCORDANT_INACTIVE      0
+   UNGATED_ACTIVATION       0     CRASH_RESOLVED           0
+   CRASH_INVOLVED           0     OTHER                    0
+
+ Metrics
+   ERR =    3 / 3    (R1 inactive) = 100.0%   95% CI Wilson [43.9%, 100.0%]
+   IBR =    0 / 0    (R1 ACTIVE)   = NOT_APPLICABLE (n=0)
+   Exact McNemar: b=3 c=0  p = 0.25  OR=NOT_APPLICABLE (b or c = 0)
+
+ Stage 2 -> 3 REVERSED + 0 BROKEN + 1 controls to be scheduled (B0, N=3, ablation)
+ L3: VERIFIED_* = 0  |  REFUTED = 0  |  NOT_VERIFIED = 3
+
+================================================================================
+NOTES
+- Titles [1/6]..[5/6] = original output (Pre-Flight / Phase 1 Static / Adaptive Planner / Round 1 / Round 2)
+- Case B: without SYNTHETIC banner; provenance=OBSERVED; Sysmon missing in behavior_collection
+- Prominent warning only for telemetry_provenance=SYNTHETIC_FIXTURE
+================================================================================

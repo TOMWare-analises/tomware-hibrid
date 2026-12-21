@@ -1,0 +1,18 @@
+[
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:03.000",
+    "RecordID": 100036,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\Users\\analyst\\Documents\\decoy_budget_2026.xlsx.locked"
+  },
+  {
+    "EventID": 26,
+    "UtcTime": "2026-12-11 20:00:03.100",
+    "RecordID": 100037,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\Users\\analyst\\Documents\\decoy_budget_2026.xlsx"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "eligibility": "EXCLUDED_INVALID",
+  "pairwise_class": "NOT_APPLICABLE",
+  "rounds": {
+    "R2": {
+      "state": "INVALID",
+      "behavior_collection": "COLLECTION_FAILED",
+      "strong_classes": "COLLECTION_FAILED"
+    }
+  }
+}

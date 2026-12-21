@@ -84,8 +84,8 @@ $PocByKnob = @{
         UsesMemscan = $false
         BaselineKnobs = @("-q")
         PocTimeout = 120
-        DetectPattern = "Alerta:"
-        StealthPattern = "OK - nenhuma anomalia"
+        DetectPattern = "Alerta:|Warning:|Alert:"
+        StealthPattern = "OK - no anomaly"
     }
     dm = @{
         Module = "InstMemcmpMask"
@@ -97,7 +97,7 @@ $PocByKnob = @{
         UsesMemscan = $true
         BaselineKnobs = @("-q")
         PocTimeout = 120
-        DetectPattern = "Alerta:"
+        DetectPattern = "Alerta:|Warning:|Alert:"
         StealthMustNotMatch = $true
     }
     do = @{
@@ -108,8 +108,8 @@ $PocByKnob = @{
         BaselineKnobs = @("-go", "-q")
         PocCmExtra = @("-go")
         PocTimeout = 180
-        DetectPattern = "Overhead anomalo|possivel DBI|\*\*\* Overhead"
-        StealthPattern = "OK - nenhuma anomalia"
+        DetectPattern = "Abnormal Overhead|possible DBI|\*\*\* Overhead"
+        StealthPattern = "OK - no anomaly"
     }
     dd = @{
         Module = "AntiDebug"
@@ -121,8 +121,8 @@ $PocByKnob = @{
         # simulated PEB stimulus (matched comparison required by IEEE R1).
         PocCmExtra = @("-gdb")
         PocTimeout = 120
-        DetectPattern = "Alerta:"
-        StealthPattern = "OK - nenhuma anomalia"
+        DetectPattern = "Alerta:|Warning:|Alert:"
+        StealthPattern = "OK - no anomaly"
     }
     dp = @{
         Module = "ProcessEnum"
@@ -133,8 +133,8 @@ $PocByKnob = @{
         FunctionalOnly = $true
         BaselineKnobs = @("-q")
         PocTimeout = 120
-        DetectPattern = "Alerta:"
-        StealthPattern = "OK - nenhuma anomalia"
+        DetectPattern = "Alerta:|Warning:|Alert:"
+        StealthPattern = "OK - no anomaly"
     }
     da = @{
         Module = "All countermeasures"
@@ -146,7 +146,7 @@ $PocByKnob = @{
         UsesMemscan = $true
         BaselineKnobs = @("-q")
         PocTimeout = 300
-        DetectPattern = "Alerta:"
+        DetectPattern = "Alerta:|Warning:|Alert:"
         StealthMustNotMatch = $true
     }
 }
@@ -391,7 +391,7 @@ function Get-PocHighlightLines {
     foreach ($line in ($Stdout -split "`r?`n")) {
         $t = $line.Trim()
         if (-not $t) { continue }
-        if ($t -match 'Resumo de ocorr|Ocorr|Alerta:|PIN_\s*:|pin\.exe\s*:|pinvm\.dll|pinipc\.dll|Ticks \+ Latencia|Sleep invocado|Overhead anomalo|OK - nenhuma anomalia|IsDebuggerPresent|CheckRemoteDebuggerPresent|ProcessDebugPort|ProcessDebugObjectHandle|PEB\.BeingDebugged|PEB\.NtGlobalFlag|BeingDebugged|TOMWare\.dll|PIN_APP_LD|PIN_CRT_TZDATA|Limite:') {
+        if ($t -match 'Occurrence Summary|Occurrence|Alert:|PIN_\s*:|pin\.exe\s*:|pinvm\.dll|pinipc\.dll|Ticks \+ Latency|Sleep invoked|Anomaly Overhead|OK - no anomaly|IsDebuggerPresent|CheckRemoteDebuggerPresent|ProcessDebugPort|ProcessDebugObjectHandle|PEB\.BeingDebugged|PEB\.NtGlobalFlag|BeingDebugged|TOMWare\.dll|PIN_APP_LD|PIN_CRT_TZDATA|Limit:') {
             $hits += $t
         }
     }
@@ -422,7 +422,7 @@ function Show-PocEvidence {
                      ($null -ne $Counts.pinvm_dll) -or ($null -ne $Counts.pinipc_dll)
         if ($hasCounts) {
             $boxLines = @(
-                "Resumo de ocorrências:",
+                "Occurrence summary:",
                 ("PIN_     : {0}" -f $(if ($null -ne $Counts.PIN_) { $Counts.PIN_ } else { "n/a" })),
                 ("pin.exe  : {0}" -f $(if ($null -ne $Counts.pin_exe) { $Counts.pin_exe } else { "n/a" })),
                 ("pinvm.dll : {0}" -f $(if ($null -ne $Counts.pinvm_dll) { $Counts.pinvm_dll } else { "n/a" })),
@@ -458,7 +458,7 @@ function Test-PocDetect {
             return ($null -ne $Counts.PIN_ -and $Counts.PIN_ -gt 4) -or ($PocRun.Stdout -match $cfg.DetectPattern)
         }
         if ($cfg.StealthMustNotMatch) {
-            return ($PocRun.Stdout -notmatch "Alerta:") -and ($null -eq $Counts.PIN_ -or $Counts.PIN_ -le 4)
+            return ($PocRun.Stdout -notmatch "Alerta:|Warning:|Alert:") -and ($null -eq $Counts.PIN_ -or $Counts.PIN_ -le 4)
         }
         return $false
     }

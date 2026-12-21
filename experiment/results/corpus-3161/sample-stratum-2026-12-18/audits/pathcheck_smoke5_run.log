@@ -1,0 +1,35 @@
+SMOKE candidates=5 TimeoutSec=60 OutRoot=C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke
+
+===== SMOKE [1/5] BENIGN pafish_v06 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+  waiting 30s ...
+  waiting 60s ...
+  waiting 90s ...
+COLLECT zip=True code=0
+
+===== SMOKE [2/5] BENIGN 02253301617f5201 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [3/5] BENIGN 02431aa60089b968 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [4/5] BENIGN 04ffb8d60a17d640 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [5/5] BENIGN 1128d0b41456073e =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+SMOKE_DONE
+
+FullName                                                                                    Length
+--------                                                                                    ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke\benign\02253301617f5201.zip   1274
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke\benign\02431aa60089b968.zip   1258
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke\benign\04ffb8d60a17d640.zip   1257
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke\benign\1128d0b41456073e.zip   1509
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_smoke\benign\pafish_v06.zip         1450
+
+

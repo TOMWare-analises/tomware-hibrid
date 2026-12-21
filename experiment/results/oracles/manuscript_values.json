@@ -1308,7 +1308,7 @@
   },
   "etapa8_arancino": {
     "decision": "documented_block",
-    "report": "08_arancino/BLOQUEIO.md"
+    "report": "08_arancino/BLOCKED.md"
   },
   "future_work": {
     "done_strike_from_paper": [
@@ -1322,7 +1322,7 @@
       "AntiDebug beyond BeingDebugged/NtGlobalFlag (NtQueryInformationProcess)",
       "ProcessEnum on NtQuerySystemInformation",
       "RDTSC / RDTSCP and non-intercepted timing sources",
-      "API-trace / coverage fidelity (Etapa 6 was external observer only)"
+      "API-trace / coverage fidelity (Step 6 was external observer only)"
     ],
     "add_requested_2026_10_23": [
       "32-bit: TOMWare Win32 + Pin 3.28 ia32 on 32-bit oracles, then optional 32-bit corpus",

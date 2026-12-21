@@ -32,9 +32,9 @@ Pin-oriented anti-VM / transparency ideas are folded into the existing three mod
 
 In addition to internal oracles (`TestTaxonomySuite`, `EvasiveMalwareSim`), external benign anti-analysis benchmarks such as **Pafish** and **Al-Khaser** (used in Peekaboo 2025 and Evasion Games) can be run on the isolated Windows VM under Pin baseline vs `-da` to corroborate external validity without malware risk.
 
-## Arancino — BLOQUEIO (no bake-off)
+## Arancino — BLOCKED (at bake-off)
 
-Documented block: [`experiment/results/oracles/arancino/BLOQUEIO.md`](../experiment/results/oracles/arancino/BLOQUEIO.md).
+Documented block: [`experiment/results/oracles/arancino/BLOCKED.md`](../experiment/results/oracles/arancino/BLOCKED.md).
 
 | Factor | Why bake-off is invalid here |
 |--------|------------------------------|

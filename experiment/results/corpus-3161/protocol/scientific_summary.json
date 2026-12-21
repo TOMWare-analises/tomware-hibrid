@@ -1,0 +1,459 @@
+﻿{
+    "schema":  "tomware_scientific_summary_v3",
+    "generated_utc":  "2026-12-11T01:00:14Z",
+    "source_root":  "C:\\Users\\laert\\TOMWare\\vm_results\\corpus_isolated",
+    "statistical_unit":  "sample_per_stratum",
+    "note":  "Read-only consolidation of real records by protocol stratum. No L3 claim without independent evidence; intervention (L2) is never equated with efficacy; wall-clock deltas under mismatched exits are not treated as overhead. Historical strata (E4/E5/E5b/E6) remain separated. Rates use explicit sample denominators.",
+    "axes_separated":  [
+                           "heuristic_confidence",
+                           "telemetry_integrity",
+                           "comparison_validity",
+                           "efficacy_l3"
+                       ],
+    "strata":  {
+                   "E6_v3_scientific":  {
+                                            "samples":  3,
+                                            "denominator_note":  "rates below use samples=3 as denominator unless stated",
+                                            "malware":  3,
+                                            "benign":  0,
+                                            "r1_exit_reason":  [
+                                                                   {
+                                                                       "reason":  "APPLICATION_CRASH",
+                                                                       "count":  1,
+                                                                       "rate":  0.3333
+                                                                   },
+                                                                   {
+                                                                       "reason":  "NORMAL_EXIT",
+                                                                       "count":  1,
+                                                                       "rate":  0.3333
+                                                                   },
+                                                                   {
+                                                                       "reason":  "HARD_TIMEOUT",
+                                                                       "count":  1,
+                                                                       "rate":  0.3333
+                                                                   }
+                                                               ],
+                                            "r2_exit_reason":  [
+                                                                   {
+                                                                       "reason":  "TELEMETRY_FAILURE",
+                                                                       "count":  1,
+                                                                       "rate":  0.3333
+                                                                   },
+                                                                   {
+                                                                       "reason":  "NORMAL_EXIT",
+                                                                       "count":  2,
+                                                                       "rate":  0.6667
+                                                                   }
+                                                               ],
+                                            "comparison_validity":  [
+                                                                        {
+                                                                            "status":  "INVALID_TELEMETRY_MISSING",
+                                                                            "count":  1,
+                                                                            "rate":  0.3333
+                                                                        },
+                                                                        {
+                                                                            "status":  "VALID",
+                                                                            "count":  1,
+                                                                            "rate":  0.3333
+                                                                        },
+                                                                        {
+                                                                            "status":  "VALID_PARTIAL_OBSERVATION",
+                                                                            "count":  1,
+                                                                            "rate":  0.3333
+                                                                        }
+                                                                    ],
+                                            "valid_comparisons":  1,
+                                            "valid_comparison_rate":  0.3333,
+                                            "overhead_comparable_true":  1,
+                                            "overhead_comparable_false":  2,
+                                            "scientific_outcome":  [
+                                                                       {
+                                                                           "outcome":  "INCONCLUSIVE",
+                                                                           "count":  1,
+                                                                           "rate":  0.3333
+                                                                       },
+                                                                       {
+                                                                           "outcome":  "COUNTERMEASURE_APPLIED",
+                                                                           "count":  2,
+                                                                           "rate":  0.6667
+                                                                       }
+                                                                   ],
+                                            "efficacy_status":  [
+                                                                    {
+                                                                        "status":  "INCONCLUSIVE",
+                                                                        "count":  1,
+                                                                        "rate":  0.3333
+                                                                    },
+                                                                    {
+                                                                        "status":  "NOT_VERIFIED",
+                                                                        "count":  2,
+                                                                        "rate":  0.6667
+                                                                    }
+                                                                ],
+                                            "transparency_status":  [
+                                                                        {
+                                                                            "status":  "INCONCLUSIVE",
+                                                                            "count":  2,
+                                                                            "rate":  0.6667
+                                                                        },
+                                                                        {
+                                                                            "status":  "NOT_VERIFIED",
+                                                                            "count":  1,
+                                                                            "rate":  0.3333
+                                                                        }
+                                                                    ],
+                                            "heuristic_confidence":  [
+                                                                         {
+                                                                             "tier":  "none",
+                                                                             "count":  1,
+                                                                             "rate":  0.3333
+                                                                         },
+                                                                         {
+                                                                             "tier":  "moderate_dual_use",
+                                                                             "count":  1,
+                                                                             "rate":  0.3333
+                                                                         },
+                                                                         {
+                                                                             "tier":  "high",
+                                                                             "count":  1,
+                                                                             "rate":  0.3333
+                                                                         }
+                                                                     ],
+                                            "effects_verified_level3":  0,
+                                            "samples_with_l2_intervention":  2,
+                                            "detail_event_log_truncated_samples":  1,
+                                            "incomplete_or_partial_comparison":  2,
+                                            "timeouts_or_idle":  1,
+                                            "x86_wow64_direct_syscall_anomaly_samples":  0,
+                                            "note":  "Stratum preserved; incomplete/partial runs counted separately; L2 never promoted to L3; heuristic tier != validity != efficacy; unit=sample_per_stratum."
+                                        },
+                   "E4_v2_pre_kuser_25s":  {
+                                               "samples":  719,
+                                               "denominator_note":  "rates below use samples=719 as denominator unless stated",
+                                               "malware":  682,
+                                               "benign":  37,
+                                               "r1_exit_reason":  [
+                                                                      {
+                                                                          "reason":  "APPLICATION_CRASH",
+                                                                          "count":  208,
+                                                                          "rate":  0.2893
+                                                                      },
+                                                                      {
+                                                                          "reason":  "NORMAL_EXIT",
+                                                                          "count":  198,
+                                                                          "rate":  0.2754
+                                                                      },
+                                                                      {
+                                                                          "reason":  "HARD_TIMEOUT",
+                                                                          "count":  313,
+                                                                          "rate":  0.4353
+                                                                      }
+                                                                  ],
+                                               "r2_exit_reason":  [
+                                                                      {
+                                                                          "reason":  "TELEMETRY_FAILURE",
+                                                                          "count":  81,
+                                                                          "rate":  0.1127
+                                                                      },
+                                                                      {
+                                                                          "reason":  "APPLICATION_CRASH",
+                                                                          "count":  412,
+                                                                          "rate":  0.573
+                                                                      },
+                                                                      {
+                                                                          "reason":  "NORMAL_EXIT",
+                                                                          "count":  153,
+                                                                          "rate":  0.2128
+                                                                      },
+                                                                      {
+                                                                          "reason":  "HARD_TIMEOUT",
+                                                                          "count":  73,
+                                                                          "rate":  0.1015
+                                                                      }
+                                                                  ],
+                                               "comparison_validity":  [
+                                                                           {
+                                                                               "status":  "INVALID_TELEMETRY_MISSING",
+                                                                               "count":  81,
+                                                                               "rate":  0.1127
+                                                                           },
+                                                                           {
+                                                                               "status":  "VALID_PARTIAL_OBSERVATION",
+                                                                               "count":  514,
+                                                                               "rate":  0.7149
+                                                                           },
+                                                                           {
+                                                                               "status":  "VALID",
+                                                                               "count":  124,
+                                                                               "rate":  0.1725
+                                                                           }
+                                                                       ],
+                                               "valid_comparisons":  124,
+                                               "valid_comparison_rate":  0.1725,
+                                               "overhead_comparable_true":  124,
+                                               "overhead_comparable_false":  595,
+                                               "scientific_outcome":  [
+                                                                          {
+                                                                              "outcome":  "INCONCLUSIVE",
+                                                                              "count":  104,
+                                                                              "rate":  0.1446
+                                                                          },
+                                                                          {
+                                                                              "outcome":  "NOT_EVALUATED",
+                                                                              "count":  153,
+                                                                              "rate":  0.2128
+                                                                          },
+                                                                          {
+                                                                              "outcome":  "COUNTERMEASURE_APPLIED",
+                                                                              "count":  454,
+                                                                              "rate":  0.6314
+                                                                          },
+                                                                          {
+                                                                              "outcome":  "OBSERVED",
+                                                                              "count":  8,
+                                                                              "rate":  0.0111
+                                                                          }
+                                                                      ],
+                                               "efficacy_status":  [
+                                                                       {
+                                                                           "status":  "INCONCLUSIVE",
+                                                                           "count":  104,
+                                                                           "rate":  0.1446
+                                                                       },
+                                                                       {
+                                                                           "status":  "NOT_EVALUATED",
+                                                                           "count":  161,
+                                                                           "rate":  0.2239
+                                                                       },
+                                                                       {
+                                                                           "status":  "NOT_VERIFIED",
+                                                                           "count":  454,
+                                                                           "rate":  0.6314
+                                                                       }
+                                                                   ],
+                                               "transparency_status":  [
+                                                                           {
+                                                                               "status":  "INCONCLUSIVE",
+                                                                               "count":  595,
+                                                                               "rate":  0.8275
+                                                                           },
+                                                                           {
+                                                                               "status":  "NOT_VERIFIED",
+                                                                               "count":  124,
+                                                                               "rate":  0.1725
+                                                                           }
+                                                                       ],
+                                               "heuristic_confidence":  [
+                                                                            {
+                                                                                "tier":  "none",
+                                                                                "count":  257,
+                                                                                "rate":  0.3574
+                                                                            },
+                                                                            {
+                                                                                "tier":  "high",
+                                                                                "count":  430,
+                                                                                "rate":  0.5981
+                                                                            },
+                                                                            {
+                                                                                "tier":  "moderate_dual_use",
+                                                                                "count":  32,
+                                                                                "rate":  0.0445
+                                                                            }
+                                                                        ],
+                                               "effects_verified_level3":  0,
+                                               "samples_with_l2_intervention":  454,
+                                               "detail_event_log_truncated_samples":  98,
+                                               "incomplete_or_partial_comparison":  595,
+                                               "timeouts_or_idle":  339,
+                                               "x86_wow64_direct_syscall_anomaly_samples":  36,
+                                               "note":  "Stratum preserved; incomplete/partial runs counted separately; L2 never promoted to L3; heuristic tier != validity != efficacy; unit=sample_per_stratum."
+                                           },
+                   "E5b_v3_p0":  {
+                                     "samples":  3,
+                                     "denominator_note":  "rates below use samples=3 as denominator unless stated",
+                                     "malware":  3,
+                                     "benign":  0,
+                                     "r1_exit_reason":  [
+                                                            {
+                                                                "reason":  "IDLE_STOP",
+                                                                "count":  1,
+                                                                "rate":  0.3333
+                                                            },
+                                                            {
+                                                                "reason":  "NORMAL_EXIT",
+                                                                "count":  2,
+                                                                "rate":  0.6667
+                                                            }
+                                                        ],
+                                     "r2_exit_reason":  [
+                                                            {
+                                                                "reason":  "APPLICATION_CRASH",
+                                                                "count":  1,
+                                                                "rate":  0.3333
+                                                            },
+                                                            {
+                                                                "reason":  "NORMAL_EXIT",
+                                                                "count":  2,
+                                                                "rate":  0.6667
+                                                            }
+                                                        ],
+                                     "comparison_validity":  [
+                                                                 {
+                                                                     "status":  "VALID_PARTIAL_OBSERVATION",
+                                                                     "count":  1,
+                                                                     "rate":  0.3333
+                                                                 },
+                                                                 {
+                                                                     "status":  "VALID",
+                                                                     "count":  2,
+                                                                     "rate":  0.6667
+                                                                 }
+                                                             ],
+                                     "valid_comparisons":  2,
+                                     "valid_comparison_rate":  0.6667,
+                                     "overhead_comparable_true":  2,
+                                     "overhead_comparable_false":  1,
+                                     "scientific_outcome":  [
+                                                                {
+                                                                    "outcome":  "COUNTERMEASURE_APPLIED",
+                                                                    "count":  3,
+                                                                    "rate":  1
+                                                                }
+                                                            ],
+                                     "efficacy_status":  [
+                                                             {
+                                                                 "status":  "NOT_VERIFIED",
+                                                                 "count":  3,
+                                                                 "rate":  1
+                                                             }
+                                                         ],
+                                     "transparency_status":  [
+                                                                 {
+                                                                     "status":  "INCONCLUSIVE",
+                                                                     "count":  1,
+                                                                     "rate":  0.3333
+                                                                 },
+                                                                 {
+                                                                     "status":  "NOT_VERIFIED",
+                                                                     "count":  2,
+                                                                     "rate":  0.6667
+                                                                 }
+                                                             ],
+                                     "heuristic_confidence":  [
+                                                                  {
+                                                                      "tier":  "high",
+                                                                      "count":  3,
+                                                                      "rate":  1
+                                                                  }
+                                                              ],
+                                     "effects_verified_level3":  0,
+                                     "samples_with_l2_intervention":  3,
+                                     "detail_event_log_truncated_samples":  2,
+                                     "incomplete_or_partial_comparison":  1,
+                                     "timeouts_or_idle":  1,
+                                     "x86_wow64_direct_syscall_anomaly_samples":  0,
+                                     "note":  "Stratum preserved; incomplete/partial runs counted separately; L2 never promoted to L3; heuristic tier != validity != efficacy; unit=sample_per_stratum."
+                                 },
+                   "E5_v3_adaptive":  {
+                                          "samples":  223,
+                                          "denominator_note":  "rates below use samples=223 as denominator unless stated",
+                                          "malware":  223,
+                                          "benign":  0,
+                                          "r1_exit_reason":  [
+                                                                 {
+                                                                     "reason":  "NORMAL_EXIT",
+                                                                     "count":  114,
+                                                                     "rate":  0.5112
+                                                                 },
+                                                                 {
+                                                                     "reason":  "APPLICATION_CRASH",
+                                                                     "count":  11,
+                                                                     "rate":  0.0493
+                                                                 },
+                                                                 {
+                                                                     "reason":  "HARD_TIMEOUT",
+                                                                     "count":  98,
+                                                                     "rate":  0.4395
+                                                                 }
+                                                             ],
+                                          "r2_exit_reason":  [
+                                                                 {
+                                                                     "reason":  "NORMAL_EXIT",
+                                                                     "count":  153,
+                                                                     "rate":  0.6861
+                                                                 },
+                                                                 {
+                                                                     "reason":  "HARD_TIMEOUT",
+                                                                     "count":  36,
+                                                                     "rate":  0.1614
+                                                                 },
+                                                                 {
+                                                                     "reason":  "APPLICATION_CRASH",
+                                                                     "count":  34,
+                                                                     "rate":  0.1525
+                                                                 }
+                                                             ],
+                                          "comparison_validity":  [
+                                                                      {
+                                                                          "status":  "VALID",
+                                                                          "count":  101,
+                                                                          "rate":  0.4529
+                                                                      },
+                                                                      {
+                                                                          "status":  "VALID_PARTIAL_OBSERVATION",
+                                                                          "count":  122,
+                                                                          "rate":  0.5471
+                                                                      }
+                                                                  ],
+                                          "valid_comparisons":  101,
+                                          "valid_comparison_rate":  0.4529,
+                                          "overhead_comparable_true":  101,
+                                          "overhead_comparable_false":  122,
+                                          "scientific_outcome":  [
+                                                                     {
+                                                                         "outcome":  "COUNTERMEASURE_APPLIED",
+                                                                         "count":  223,
+                                                                         "rate":  1
+                                                                     }
+                                                                 ],
+                                          "efficacy_status":  [
+                                                                  {
+                                                                      "status":  "NOT_VERIFIED",
+                                                                      "count":  223,
+                                                                      "rate":  1
+                                                                  }
+                                                              ],
+                                          "transparency_status":  [
+                                                                      {
+                                                                          "status":  "NOT_VERIFIED",
+                                                                          "count":  101,
+                                                                          "rate":  0.4529
+                                                                      },
+                                                                      {
+                                                                          "status":  "INCONCLUSIVE",
+                                                                          "count":  122,
+                                                                          "rate":  0.5471
+                                                                      }
+                                                                  ],
+                                          "heuristic_confidence":  [
+                                                                       {
+                                                                           "tier":  "high",
+                                                                           "count":  156,
+                                                                           "rate":  0.6996
+                                                                       },
+                                                                       {
+                                                                           "tier":  "moderate_dual_use",
+                                                                           "count":  67,
+                                                                           "rate":  0.3004
+                                                                       }
+                                                                   ],
+                                          "effects_verified_level3":  0,
+                                          "samples_with_l2_intervention":  223,
+                                          "detail_event_log_truncated_samples":  142,
+                                          "incomplete_or_partial_comparison":  122,
+                                          "timeouts_or_idle":  106,
+                                          "x86_wow64_direct_syscall_anomaly_samples":  0,
+                                          "note":  "Stratum preserved; incomplete/partial runs counted separately; L2 never promoted to L3; heuristic tier != validity != efficacy; unit=sample_per_stratum."
+                                      }
+               }
+}

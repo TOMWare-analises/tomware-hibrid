@@ -1,0 +1,36 @@
+{
+  "schema": "tomware_rq2_efficacy_design_v1.1",
+  "protocol_current": "3.2.0-scientific",
+  "protocol_target": "3.3.0-scientific",
+  "status": "DRAFT_FOR_REVIEW_MERGED",
+  "metric_schema_ref": "experimental_results/schemas/behavioral_efficacy_metric_v1.1-draft.json",
+  "legacy_metric_ref": "experimental_results/schemas/behavioral_efficacy_metric_v1.json",
+  "do_not_modify_runtime_until_decision": true,
+  "collaborator": "external operational draft merged (Sysmon ERR/IBR/McNemar/L3)",
+
+  "headline_metrics": {
+    "ERR": "|REVERSED| / |S_eligible ∩ {R1 inactive}|",
+    "IBR": "|BROKEN| / |S_eligible ∩ {R1 ACTIVE}|",
+    "net_effect": "McNemar 2x2 on (R1 ACTIVE?, R2 ACTIVE?)"
+  },
+
+  "decision_tree_per_sample": [
+    "1. Sysmon integrity → OK or COLLECTION_FAILED",
+    "2. Build process tree from target PID (not pin.exe); apply noise_profile",
+    "3. Score STRONG/MEDIUM → payload_active",
+    "4. Assign round_state by precedence INVALID>ACTIVE>CRASH>EARLY_EXIT>STAGNATE>INCONCLUSIVE",
+    "5. Pairwise class REVERSED/BROKEN/CONCORDANT_*/CRASH_RESOLVED/OTHER with signal_tier_gate",
+    "6. Stage-2 confirm with B0/N=3/ablation when selected",
+    "7. L3: VERIFIED_CONTROLLED | VERIFIED_BEHAVIORAL | REFUTED | else NOT_VERIFIED"
+  ],
+
+  "recommended_order": {
+    "fast_parallel": "pafish + al-khaser → VERIFIED_CONTROLLED",
+    "before_expensive_campaign": "freeze 3.3.0 with Sysmon + calibrated params + noise_profile + decoys",
+    "stage1": "full corpus R1/R2 + Sysmon once",
+    "stage2": "REVERSED/BROKEN + random control → B0, N=3, ablation",
+    "avoid": "finishing all 3161 under 3.2.0 then re-running for RQ2"
+  },
+
+  "next_engineering_step": "Reference Python evaluator: Sysmon EVTX + phase2_events.json → output_per_sample (no C++ CM changes)"
+}

@@ -1,0 +1,121 @@
+{
+  "sample": "benign_04631dabeccc7d88.exe",
+  "size_bytes": 125904,
+  "entropy": 6.53,
+  "max_section_entropy": 6.22,
+  "is_pe": true,
+  "arch": "x86",
+  "is_dll": false,
+  "pe_characteristics": 291,
+  "pe_subsystem": 2,
+  "pe_subsystem_name": "WINDOWS_GUI",
+  "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": true,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 10,
+    "function_count": 238
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 6.22,
+      "raw_size": 89600,
+      "rwx": false
+    },
+    {
+      "name": ".orpc",
+      "entropy": 4.17,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 4.57,
+      "raw_size": 7680,
+      "rwx": false
+    },
+    {
+      "name": ".idata",
+      "entropy": 5.64,
+      "raw_size": 9728,
+      "rwx": false
+    },
+    {
+      "name": ".tls",
+      "entropy": 0.0,
+      "raw_size": 0,
+      "rwx": false
+    },
+    {
+      "name": ".rsrc",
+      "entropy": 4.19,
+      "raw_size": 1536,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Debug Flag": [
+          "IsDebuggerPresent"
+        ],
+        "Process Handles / Parent Process": [
+          "OpenProcess"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Unsupported Behaviors": [
+          "SetUnhandledExceptionFilter"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "QueryPerformanceCounter",
+          "GetTickCount",
+          "GetTickCount64",
+          "GetSystemTimeAsFileTime"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "04631DABECCC7D887CC5317C6DE48266272F1C90920D644C08895BC956BA3B3B",
+  "static_analysis_ms": 10.05
+}

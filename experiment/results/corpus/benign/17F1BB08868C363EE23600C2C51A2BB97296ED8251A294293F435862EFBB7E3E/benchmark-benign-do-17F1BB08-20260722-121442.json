@@ -208,20 +208,20 @@
     "MedianChangePercent":  2.84,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
                                        "Proves":  "timing overhead masked (no anomaly)",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  20.786,
                                                         "Highlights":  [
-                                                                           "Sleep invocado",
-                                                                           "Ticks + Latencia: 3548.79, Limite: 3000",
-                                                                           "*** Overhead anomalo / possivel DBI ***"
+                                                                           "Sleep invoked",
+                                                                           "Ticks + Latency: 3548.79, Limit: 3000",
+                                                                           "*** Anomalous overhead / possible DBI ***"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -229,17 +229,17 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  37.334,
                                                               "Highlights":  [
-                                                                                 "Sleep invocado",
-                                                                                 "Ticks + Latencia: 2109.89, Limite: 3000",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "Sleep invoked",
+                                                                                 "Ticks + Latency: 2109.89, Limit: 3000",
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                                        "Answer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                                         "Basis":  "runtime",
                                         "ComparisonValid":  true,
                                         "ComparisonReason":  "valid paired comparison",
@@ -443,20 +443,20 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
                                "Proves":  "timing overhead masked (no anomaly)",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  20.786,
                                                 "Highlights":  [
-                                                                   "Sleep invocado",
-                                                                   "Ticks + Latencia: 3548.79, Limite: 3000",
-                                                                   "*** Overhead anomalo / possivel DBI ***"
+                                                                   "Sleep invoked",
+                                                                   "Ticks + Latency: 3548.79, Limit: 3000",
+                                                                   "*** Anomalous overhead / possible DBI ***"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -464,17 +464,17 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  37.334,
                                                       "Highlights":  [
-                                                                         "Sleep invocado",
-                                                                         "Ticks + Latencia: 2109.89, Limite: 3000",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "Sleep invoked",
+                                                                         "Ticks + Latency: 2109.89, Limit: 3000",
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                                  "Answer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                                   "Basis":  "runtime",
                                   "ComparisonValid":  true,
                                   "ComparisonReason":  "valid paired comparison",
@@ -702,12 +702,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -735,12 +735,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -768,12 +768,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -801,12 +801,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -834,12 +834,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -867,12 +867,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -900,12 +900,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -933,12 +933,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -966,12 +966,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -999,12 +999,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1032,12 +1032,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1065,12 +1065,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1098,12 +1098,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1131,12 +1131,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1164,12 +1164,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1197,12 +1197,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1230,12 +1230,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1263,12 +1263,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1296,12 +1296,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1329,12 +1329,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 3548.79, Limite: 3000 | *** Overhead anomalo / possivel DBI ***; -do: Sleep invocado | Ticks + Latencia: 2109.89, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 3548.79, Limit: 3000 | *** Anomalous overhead / possible DBI ***; -do: Sleep invoked | Ticks + Latency: 2109.89, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.003 s (2.84%) em comparacao pareada. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Total time: median impact of 0.003 s (2.84%) in a paired comparison. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  }
              ]

@@ -1,0 +1,13 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "REVERSED",
+  "rounds": {
+    "R2": {
+      "state": "ACTIVE",
+      "strong_classes": [
+        "P4_mass_file_impact"
+      ],
+      "medium_score": 0
+    }
+  }
+}

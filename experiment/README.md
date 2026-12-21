@@ -16,7 +16,7 @@ Two campaigns in this tree — **do not mix cells**:
 | JCVHT 31-PE | 17 benign + 14 infected | 10 s | `experiment/results/corpus/` and `oracles/` | `4BBC6270` |
 | Access 9 000 | 100 PE (50+50) × 9 × 10 | 120 s short / 60 s persistent | `experiment/results/campaign/corpus_aligned_10k/` | `4BBC6270` |
 
-Access identities (SHA-256 + manifesto fields): `experiment/corpus/access_100_hashes.csv`.
+Access identities (SHA-256 + manifest fields): `experiment/corpus/access_100_hashes.csv`.
 Full catalog: `experiment/corpus/corpus.csv`. Software identity: root README,
 **Reproduce**. Do not change `SkewMask.cpp`.
 
@@ -125,15 +125,15 @@ experiment/
     randomization_seeds.csv          # persistent seed record per campaign
   corpus/
     corpus.csv                       # samples + metadata (filled, never invented)
-    access_100_hashes.csv            # Access 100 SHA-256 + manifesto fields
+    access_100_hashes.csv            # Access 100 SHA-256 + manifest fields
     corpus.schema.md                 # schema of the 22 attributes
     exclusions.csv                   # justified exclusion record
   environment/
     build_manifest.json              # tool and environment hashes
   schemas/
     run_record.schema.json           # formal JSON schema per run
-  apps/                              # test apps (was root Resultados/)
-    oracles/                         # Test*.exe (legacy: Resultados/Apps-Teste)
+  apps/ # test apps (was root Resultados/)
+    oracles/ # Test*.exe (legacy: Resultados/Apps-Teste)
     src/                             # oracle sources
     local/                           # VM dumps, gitignored
   campaigns/<campaign_id>/           # plan and manifest (campaign.json, execution_plan.csv)

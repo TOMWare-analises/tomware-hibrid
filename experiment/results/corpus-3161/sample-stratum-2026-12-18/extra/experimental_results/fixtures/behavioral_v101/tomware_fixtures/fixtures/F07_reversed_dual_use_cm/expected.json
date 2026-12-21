@@ -1,0 +1,5 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "REVERSED_DUAL_USE",
+  "signal_tier_gate": "DUAL_USE_ONLY"
+}

@@ -1,0 +1,110 @@
+{
+  "sample": "benign_0111bddac92a792c.exe",
+  "size_bytes": 65536,
+  "entropy": 6.4,
+  "max_section_entropy": 6.28,
+  "is_pe": true,
+  "arch": "x86",
+  "is_dll": false,
+  "pe_characteristics": 783,
+  "pe_subsystem": 3,
+  "pe_subsystem_name": "WINDOWS_CUI",
+  "pe_subsystem_label": "WINDOWS_CUI (0x0003)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": true,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": false,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 2,
+    "function_count": 67
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 6.28,
+      "raw_size": 48640,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 5.41,
+      "raw_size": 13312,
+      "rwx": false
+    },
+    {
+      "name": ".data_cy",
+      "entropy": -0.0,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".bss",
+      "entropy": 0.0,
+      "raw_size": 0,
+      "rwx": false
+    },
+    {
+      "name": ".idata",
+      "entropy": 4.1,
+      "raw_size": 2048,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [
+    "MPRESS"
+  ],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Process Handles / Parent Process": [
+          "GetModuleFileName"
+        ],
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "VirtualQuery"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Memory Page Guard": [
+          "VirtualProtect"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {}
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "0111BDDAC92A792C7B2EE3AB77642C33DF0E01AFE737B0D1FA0CBBF331D9572C",
+  "static_analysis_ms": 5.58
+}

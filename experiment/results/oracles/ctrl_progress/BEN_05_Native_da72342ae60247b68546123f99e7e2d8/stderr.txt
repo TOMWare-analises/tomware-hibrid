@@ -1,2 +1,2 @@
-Error 15100 : O carregador de recursos não pôde localizar o arquivo MUI.
+Error 15100 : The resource loader was unable to locate the file MUI.
  returned in FormatMessage

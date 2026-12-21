@@ -208,24 +208,24 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
                                        "Proves":  "pin.exe hidden in process enumeration",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  1.629,
                                                         "Highlights":  [
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "pin.exe     : 3",
                                                                            "pinvm.dll   : 0",
                                                                            "pinipc.dll  : 0",
                                                                            "TOMWare.dll : 0",
-                                                                           "Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!"
+                                                                           "Warning: more than 0 occurrences of \"pin.exe\" found!"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -233,21 +233,21 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  3.176,
                                                               "Highlights":  [
-                                                                                 "Ocorrências:",
-                                                                                 "Resumo de ocorrências:",
+                                                                                 "Occurrences:",
+                                                                                 "Occurrence summary:",
                                                                                  "pin.exe     : 0",
                                                                                  "pinvm.dll   : 0",
                                                                                  "pinipc.dll  : 0",
                                                                                  "TOMWare.dll : 0",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "INCONCLUSIVE",
-                                        "Answer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                                        "Answer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                                         "Basis":  "unavailable",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
@@ -451,24 +451,24 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
                                "Proves":  "pin.exe hidden in process enumeration",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  1.629,
                                                 "Highlights":  [
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "pin.exe     : 3",
                                                                    "pinvm.dll   : 0",
                                                                    "pinipc.dll  : 0",
                                                                    "TOMWare.dll : 0",
-                                                                   "Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!"
+                                                                   "Warning: more than 0 occurrences of \"pin.exe\" found!"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -476,21 +476,21 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  3.176,
                                                       "Highlights":  [
-                                                                         "Ocorrências:",
-                                                                         "Resumo de ocorrências:",
+                                                                         "Occurrences:",
+                                                                         "Occurrence summary:",
                                                                          "pin.exe     : 0",
                                                                          "pinvm.dll   : 0",
                                                                          "pinipc.dll  : 0",
                                                                          "TOMWare.dll : 0",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "INCONCLUSIVE",
-                                  "Answer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                                  "Answer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                                   "Basis":  "unavailable",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
@@ -718,12 +718,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -751,12 +751,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -784,12 +784,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -817,12 +817,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -850,12 +850,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -883,12 +883,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -916,12 +916,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -949,12 +949,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -982,12 +982,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1015,12 +1015,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1048,12 +1048,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1081,12 +1081,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1114,12 +1114,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1147,12 +1147,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1180,12 +1180,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1213,12 +1213,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1246,12 +1246,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1279,12 +1279,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1312,12 +1312,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  },
                  {
@@ -1345,12 +1345,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "functional-only countermeasure; durations are reported but not used as an effectiveness metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dp.",
-                     "FunctionalEvidence":  "baseline: Ocorrências: | Resumo de ocorrências: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Alerta: mais de 0 ocorrências de \"pin.exe\" encontradas!; -dp: Ocorrências: | Resumo de ocorrências: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dp.",
+                     "FunctionalEvidence":  "baseline: Occurrences: | Occurrence summary: | pin.exe     : 3 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | Warning: more than 0 occurrences of \"pin.exe\" found!; -dp: Occurrences: | Occurrence summary: | pin.exe     : 0 | pinvm.dll   : 0 | pinipc.dll  : 0 | TOMWare.dll : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "INCONCLUSIVE",
-                     "PerformanceAnswer":  "Nao foi possivel medir o impacto no desempenho: functional-only countermeasure; durations are reported but not used as an effectiveness metric. Metricas de CPU/memoria indisponiveis ou incompletas.",
+                     "PerformanceAnswer":  "Could not measure the performance impact: functional-only countermeasure; durations are reported but not used as an effectiveness metric. CPU/memory metrics are unavailable or incomplete.",
                      "ResourceComparisonValid":  false
                  }
              ]

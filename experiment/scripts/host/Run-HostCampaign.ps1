@@ -1,16 +1,16 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Orquestrador no HOST (maquina fisica). A VM e descartavel.
+  Orchestrator on HOST (physical machine). The VM is disposable.
 
-  Para cada bloco (amostra+repeticao):
+  For each block (sample+repetition):
     1. reverte snapshot limpo
     2. arranca a VM e espera VMware Tools / Guest Additions
-    3. executa so aquele bloco dentro do convidado
-    4. copia os JSON para o HOST
-    5. passa ao bloco seguinte
+    3. runs only that block inside the guest
+    4. copy the JSON to the HOST
+    5. moves on to the next block
 
-  Os resultados vivem no HOST. Reverter a VM ja nao apaga a campanha.
+  The results live in HOST. Rolling back the VM no longer deletes the campaign.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File experiment\scripts\host\Run-HostCampaign.ps1 `
@@ -18,7 +18,7 @@
     -VmxPath "D:\VMs\Win10-TOMWare\Win10-TOMWare.vmx" `
     -SnapshotName tomware_ready `
     -GuestUser marge `
-    -GuestPassword "SUA_SENHA"
+    -GuestPassword "YOUR_PASSWORD"
 #>
 [CmdletBinding()]
 param(
@@ -108,14 +108,14 @@ $vmrun = $null
 $vbox = $null
 if ($Hypervisor -eq "vmware") {
     $vmrun = Find-Vmrun
-    if (-not $vmrun) { throw "vmrun.exe nao encontrado. Instale VMware Workstation/Player ou passe o hypervisor virtualbox." }
-    if (-not $VmxPath) { throw "Informe -VmxPath com o caminho do .vmx" }
-    if (-not (Test-Path $VmxPath)) { throw "VMX nao encontrado: $VmxPath" }
+    if (-not $vmrun) { throw "vmrun.exe not found. Install VMware Workstation/Player or pass the virtualbox hypervisor." }
+    if (-not $VmxPath) { throw "Provide -VmxPath with the path to the .vmx file" }
+    if (-not (Test-Path $VmxPath)) { throw "VMX not found: $VmxPath" }
     Write-HostLog ("vmrun: " + $vmrun) "Cyan"
 } else {
     $vbox = Find-VBoxManage
-    if (-not $vbox) { throw "VBoxManage.exe nao encontrado." }
-    if (-not $VmName) { throw "Informe -VmName (nome da VM no VirtualBox)" }
+    if (-not $vbox) { throw "VBoxManage.exe not found." }
+    if (-not $VmName) { throw "Provide -VmName (VM name in VirtualBox)" }
     Write-HostLog ("VBoxManage: " + $vbox) "Cyan"
 }
 
@@ -130,9 +130,9 @@ function Restore-CleanSnapshot {
         Write-HostLog "VM stop hard..." "DarkGray"
         Invoke-Vmrun @("stop", $VmxPath, "hard") 2>$null | Out-Null
         Start-Sleep -Seconds 3
-        Write-HostLog "revertToSnapshot $SnapshotName (RAM, pode demorar 1-3 min)..." "DarkGray"
+        Write-HostLog "revertToSnapshot $SnapshotName (RAM, may take 1-3 min)..." "DarkGray"
         Invoke-Vmrun @("revertToSnapshot", $VmxPath, $SnapshotName) | Out-Null
-        Write-HostLog "revert concluido" "DarkGray"
+        Write-HostLog "revert completed" "DarkGray"
         Start-Sleep -Seconds 2
         $alreadyOn = $false
         try {
@@ -150,10 +150,10 @@ function Restore-CleanSnapshot {
             if ($st -match "running") { $ok = $true; break }
             Write-HostLog ("Aguardando Tools... (" + $st + ")") "DarkGray"
             if ($st -match "installed" -and $i -eq 12) {
-                Write-HostLog "Tools='installed' ha ~1 min: Windows provavelmente esta no ecran de Recuperacao (snapshot sem RAM / power-off sujo). Ctrl+C, arranque normal, snapshot COM memoria com a VM ligada." "Yellow"
+                Write-HostLog "Tools='installed' ~1 min ago: Windows is probably in Recovery screen (snapshot without RAM / power-off dirty). Ctrl+C, normal boot, snapshot WITH memory while the VM is turned on." "Yellow"
             }
         }
-        if (-not $ok) { throw "VMware Tools nao ficou ready apos revert." }
+        if (-not $ok) { throw "VMware Tools did not become ready after revert." }
         Start-Sleep -Seconds 8
         Copy-RunnerToGuest
     } else {
@@ -179,12 +179,12 @@ function Copy-RunnerToGuest {
         ) 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
             $script:GuestRunnerUpdated = $true
-            Write-HostLog "Run-Campaign.ps1 copiado para o guest" "DarkGray"
+            Write-HostLog "Run-Campaign.ps1 copied to the guest" "DarkGray"
         } else {
-            Write-HostLog "CopyFileFromHostToGuest Run-Campaign.ps1 falhou; guest usa o script do snapshot" "Yellow"
+            Write-HostLog "CopyFileFromHostToGuest Run-Campaign.ps1 failed; guest uses snapshot script" "Yellow"
         }
     } catch {
-        Write-HostLog ("Falha ao copiar Run-Campaign.ps1: " + $_) "Yellow"
+        Write-HostLog ("Failed to copy Run-Campaign.ps1: " + $_) "Yellow"
     }
 }
 
@@ -330,7 +330,7 @@ function Start-GuestBlock {
     $guestScript = "$GuestRepoRoot\experiment\scripts\runner\Run-Campaign.ps1"
     Write-HostLog ("Launch guest: $guestScript -CampaignId $CampaignId -BlockId $BlockId") "Cyan"
     if ($SkipRunIds) {
-        Write-HostLog ("SkipRunIds (ja no host): " + $SkipRunIds) "DarkGray"
+        Write-HostLog ("SkipRunIds (already on the host): " + $SkipRunIds) "DarkGray"
     }
     if ($Hypervisor -eq "vmware") {
         $launchArgs = @(
@@ -346,19 +346,19 @@ function Start-GuestBlock {
         if ($SkipRunIds -and $script:GuestRunnerUpdated) {
             $launchArgs += @("-SkipRunIds", $SkipRunIds)
         } elseif ($SkipRunIds -and -not $script:GuestRunnerUpdated) {
-            Write-HostLog "SkipRunIds ignorado (guest sem script novo)" "Yellow"
+            Write-HostLog "SkipRunIds ignored (guest without the new script)" "Yellow"
         }
         $launchOut = Invoke-Vmrun $launchArgs 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) {
-            Write-HostLog ("runProgramInGuest falhou exit=$LASTEXITCODE : " + $launchOut.Trim()) "Red"
-            throw "Falha ao lancar bloco no guest (vmrun)."
+            Write-HostLog ("runProgramInGuest failed exit=$LASTEXITCODE : " + $launchOut.Trim()) "Red"
+            throw "Failed to launch block in guest (vmrun)."
         }
         Start-Sleep -Seconds 8
         $hb = Get-HostHeartbeatText
         if ($hb -and ($hb -match ("block=" + [regex]::Escape($BlockId)))) {
             Write-HostLog ("heartbeat: " + $hb) "Green"
         } else {
-            Write-HostLog "heartbeat ainda nao apareceu ou e de outro bloco" "Yellow"
+            Write-HostLog "heartbeat has not yet appeared or is from another block" "Yellow"
         }
     } else {
         & $vbox guestcontrol $VmName run --username $GuestUser --password $GuestPassword --exe $ps -- -NoProfile -ExecutionPolicy Bypass -File $guestScript -CampaignId $CampaignId -BlockId $BlockId | Out-Null
@@ -399,13 +399,13 @@ function Copy-GuestJsonToHost {
             }
             if (Test-Path $dest) { $copied++ }
         } catch {
-            Write-HostLog ("Falha ao copiar $n : " + $_) "Yellow"
+            Write-HostLog ("Failed to copy $n : " + $_) "Yellow"
         }
     }
     return $copied
 }
 
-if (-not (Test-Path $planPath)) { throw "execution_plan.csv ausente no HOST: $planPath" }
+if (-not (Test-Path $planPath)) { throw "execution_plan.csv is missing on the HOST: $planPath" }
 $plan = Import-Csv -Path $planPath -Encoding UTF8
 $blocks = [System.Collections.Generic.List[object]]::new()
 $seen = @{}
@@ -422,7 +422,7 @@ foreach ($r in $plan) {
     }
 }
 
-Write-HostLog ("Campanha HOST: $CampaignId | blocos: " + $blocks.Count + " | revert: $RevertScope") "Cyan"
+Write-HostLog ("HOST Campaign: $CampaignId | blocks: " + $blocks.Count + " | revert: $RevertScope") "Cyan"
 
 $blockIdx = 0
 foreach ($b in $blocks) {
@@ -430,7 +430,7 @@ foreach ($b in $blocks) {
     $expectedNames = @($plan | Where-Object { $_.block_id -eq $b.block_id } | ForEach-Object { $_.run_id + ".json" })
     $have = @($expectedNames | Where-Object { Test-Path (Join-Path $hostRuns $_) }).Count
     if ($have -ge $b.expected) {
-        Write-HostLog ("[{0}/{1}] SKIP bloco {2} (ja no host)" -f $blockIdx, $blocks.Count, $b.block_id) "DarkGray"
+        Write-HostLog ("[{0}/{1}] SKIP block {2} (already on the host)" -f $blockIdx, $blocks.Count, $b.block_id) "DarkGray"
         continue
     }
 
@@ -449,7 +449,7 @@ foreach ($b in $blocks) {
         $attempt++
         $already = @($blockRows | Where-Object { Test-Path (Join-Path $hostRuns ($_.run_id + ".json")) } | ForEach-Object { $_.run_id })
         $skipCsv = ($already -join ",")
-        Write-HostLog ("[{0}/{1}] bloco {2} ({3}) tentativa {4} (ja no host: {5}/{6})" -f $blockIdx, $blocks.Count, $b.block_id, $b.group, $attempt, $already.Count, $b.expected) "White"
+        Write-HostLog ("[{0}/{1}] block {2} ({3}) attempt {4} (already on the host: {5}/{6})" -f $blockIdx, $blocks.Count, $b.block_id, $b.group, $attempt, $already.Count, $b.expected) "White"
         if ($needRevert -or $attempt -gt 1) {
             Restore-CleanSnapshot
         } else {
@@ -464,23 +464,23 @@ foreach ($b in $blocks) {
             $haveNow = @($expectedNames | Where-Object { Test-Path (Join-Path $hostRuns $_) }).Count
             $hb = Get-HostHeartbeatText
             $guestDone = Test-GuestLaunchFinished -Heartbeat $hb -BlockId $b.block_id
-            Write-HostLog ("  progresso bloco: $haveNow / $($b.expected)" + $(if ($guestDone) { " (guest terminou)" } else { "" })) "DarkGray"
+            Write-HostLog ("  block progress: $haveNow / $($b.expected)" + $(if ($guestDone) { " (guest terminou)" } else { "" })) "DarkGray"
             if ($haveNow -ge $b.expected) { $okBlock = $true; break }
             if ($guestDone) {
                 $closed = Close-MissingRuns -PlanRows $blockRows -Reason "guest_finished_without_json"
-                Write-HostLog ("Guest acabou o bloco; closeout de {0} run(s) sem JSON." -f $closed) "Yellow"
+                Write-HostLog ("Guest finished the block; closeout of {0} run(s) without JSON." -f $closed) "Yellow"
                 $haveNow = @($expectedNames | Where-Object { Test-Path (Join-Path $hostRuns $_) }).Count
                 $okBlock = ($haveNow -ge $b.expected)
                 break
             }
         }
         if (-not $okBlock) {
-            Write-HostLog ("Timeout no bloco " + $b.block_id) "Red"
+            Write-HostLog ("Timeout in block " + $b.block_id) "Red"
         }
     }
     if (-not $okBlock) {
         $closed = Close-MissingRuns -PlanRows $blockRows -Reason "host_block_timeout_after_retries"
-        Write-HostLog ("Bloco " + $b.block_id + " incompleto; closeout de $closed run(s). Nao reprocessar no resume.") "Red"
+        Write-HostLog ("Block " + $b.block_id + " incomplete; closeout of $closed run(s). Do not reprocess in resume.") "Red"
     }
 }
 

@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Preflight: confirma que cada amostra do plano/corpus existe como .exe na VM.
-  Distingue ZIP ainda nao extraido de ficheiro realmente em falta.
+  Preflight: Confirms that each plano/corpus sample exists as an .exe on the VM.
+  Distinguish ZIP not yet extracted from actually missing file.
 #>
 [CmdletBinding()]
 param(
@@ -50,7 +50,7 @@ $samples = @()
 if ($CampaignId) {
     $manifestPath = Join-Path $RepoRoot ("experiment\campaigns\" + $CampaignId + "\campaign.json")
     if (-not (Test-Path $manifestPath)) {
-        throw "campaign.json nao encontrado: $manifestPath"
+        throw "campaign.json not found: $manifestPath"
     }
     $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $samples = @($manifest.samples)
@@ -83,8 +83,8 @@ foreach ($s in $samples) {
 }
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  TOMWare.M - Preflight de amostras" -ForegroundColor Cyan
-if ($CampaignId) { Write-Host "  Campanha: $CampaignId" -ForegroundColor Cyan }
+Write-Host "TOMWare.M - Sample Preflight" -ForegroundColor Cyan
+if ($CampaignId) { Write-Host "  Campaign: $CampaignId" -ForegroundColor Cyan }
 Write-Host "  RepoRoot: $RepoRoot" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host ("Planejadas : {0}" -f $samples.Count)
@@ -93,14 +93,14 @@ Write-Host ("ZIP so zip : {0}  (falta Extract-InfectedVM.ps1)" -f $zipOnly.Count
 Write-Host ("Em falta   : {0}" -f $missing.Count) -ForegroundColor $(if ($missing.Count -gt 0) { "Red" } else { "Green" })
 
 if ($zipOnly.Count -gt 0) {
-    Write-Host "`nZIPs presentes mas ainda nao extraidos para .exe:" -ForegroundColor Yellow
+    Write-Host "`nZIPs present but not yet extracted to .exe:" -ForegroundColor Yellow
     $zipOnly | Select-Object -First 20 | Format-Table -AutoSize
     if ($zipOnly.Count -gt 20) { Write-Host ("  ... e mais {0}" -f ($zipOnly.Count - 20)) }
-    Write-Host "Comando: powershell -ExecutionPolicy Bypass -File experiment\scripts\runner\Extract-InfectedVM.ps1"
+    Write-Host "Command: powershell -ExecutionPolicy Bypass -File experiment\scripts\runner\Extract-InfectedVM.ps1"
 }
 
 if ($missing.Count -gt 0) {
-    Write-Host "`nAmostras sem EXE e sem ZIP:" -ForegroundColor Red
+    Write-Host "`nSamples without EXE and without ZIP:" -ForegroundColor Red
     $missing | Format-Table -AutoSize
 }
 
@@ -117,13 +117,13 @@ $allRows += $zipOnly
 $allRows += $missing
 if ($allRows.Count -gt 0) {
     $allRows | Export-Csv -Path $reportPath -NoTypeInformation -Encoding UTF8
-    Write-Host "Relatorio: $reportPath"
+    Write-Host "Report: $reportPath"
 }
 
 if (($missing.Count + $zipOnly.Count) -gt 0) {
-    Write-Host "`nPREFLIGHT FALHOU. Nao inicie a campanha." -ForegroundColor Red
+    Write-Host "`nPREFLIGHT FAILED. Do not start campaign." -ForegroundColor Red
     exit 1
 }
 
-Write-Host "`nPREFLIGHT OK. Todas as amostras existem como .exe." -ForegroundColor Green
+Write-Host "`nPREFLIGHT OK. All samples exist as .exe." -ForegroundColor Green
 exit 0

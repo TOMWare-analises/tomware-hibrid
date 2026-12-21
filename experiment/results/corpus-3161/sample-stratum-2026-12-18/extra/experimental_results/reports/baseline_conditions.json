@@ -1,0 +1,47 @@
+{
+    "schema":  "tomware_baseline_conditions_v1",
+    "protocol_version":  "3.2.0-scientific",
+    "conditions":  [
+                       {
+                           "id":  "B0_native",
+                           "description":  "Native execution without Pin",
+                           "present_in_isolated_corpus":  false,
+                           "scripts":  [
+                                           "r2-baseline-ladder.ps1",
+                                           "r2-behavioral-fidelity.ps1"
+                                       ],
+                           "note":  "Not auto-launched in corpus_isolated campaign"
+                       },
+                       {
+                           "id":  "B1_pin_only",
+                           "description":  "Intel Pin without TOMWare policies (Round 1)",
+                           "present_in_isolated_corpus":  true,
+                           "note":  "Every hybrid report phase2_round1_pin_only"
+                       },
+                       {
+                           "id":  "B2_empty_pintool",
+                           "description":  "Pin + empty pintool",
+                           "present_in_isolated_corpus":  false,
+                           "scripts":  [
+                                           "r2-build-empty-pintool.ps1",
+                                           "r2-baseline-ladder.ps1"
+                                       ]
+                       },
+                       {
+                           "id":  "B3_tomware",
+                           "description":  "Pin + TOMWare.M policies (Round 2)",
+                           "present_in_isolated_corpus":  true,
+                           "note":  "phase2_round2_tomware"
+                       },
+                       {
+                           "id":  "B4_multi_replicate",
+                           "description":  "Repeated runs for stability",
+                           "present_in_isolated_corpus":  false,
+                           "scripts":  [
+                                           "run_n_repetitions.ps1"
+                                       ],
+                           "note":  "Current corpus is single-run per sample; reliability dimension records replicates=1"
+                       }
+                   ],
+    "paired_comparison_in_corpus":  "B1 vs B3 only (Pin baseline vs TOMWare.M), and only interpretable when comparison_validity=VALID"
+}

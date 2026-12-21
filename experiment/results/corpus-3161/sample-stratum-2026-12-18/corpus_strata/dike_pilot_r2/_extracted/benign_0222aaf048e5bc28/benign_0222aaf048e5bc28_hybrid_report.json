@@ -1,0 +1,521 @@
+{
+  "schema_version": "tomware_hybrid_report_v3_scientific",
+  "run_provenance": {
+    "experiment_id": "TOMWare-Corpus-3161",
+    "run_id": "run-4462ac8dd56a",
+    "protocol_version": "3.2.0-scientific",
+    "protocol_status": "FROZEN_FOR_CORPUS_CAMPAIGN",
+    "taxonomy_version": "tomware-19leaf-v2",
+    "mitre_attack_version": "15.1",
+    "sample_sha256": "0222AAF048E5BC28F88D03862F133BC444D358F06201E00DCC93422C81E5BCCA",
+    "pin_sha256": "920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819",
+    "pintool_sha256": "F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5",
+    "timeout_policy": {
+      "max_timeout_s": 600,
+      "idle_stop_s": 45
+    },
+    "experiment_start_utc": "2026-12-16T21:17:02.848Z",
+    "experiment_end_utc": "2026-12-16T21:17:05.902Z"
+  },
+  "sample": "C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe",
+  "sample_args": [],
+  "phase1_static_triage": {
+    "sample": "benign_0222aaf048e5bc28.exe",
+    "size_bytes": 333680,
+    "entropy": 6.49,
+    "max_section_entropy": 6.96,
+    "is_pe": true,
+    "arch": "x64",
+    "is_dll": false,
+    "pe_characteristics": 1059,
+    "pe_subsystem": 2,
+    "pe_subsystem_name": "WINDOWS_GUI",
+    "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+    "execution_eligibility": "EXECUTABLE",
+    "execution_skip_reasons": [],
+    "is_packed_or_obfuscated": false,
+    "zero_static_hits_fallback": false,
+    "heavens_gate_hint": false,
+    "tls_directory": {
+      "present": false,
+      "callback_count": 0
+    },
+    "rwx_sections": [],
+    "imports_summary": {
+      "dll_count": 3,
+      "function_count": 111
+    },
+    "sections": [
+      {
+        "name": ".text",
+        "entropy": 6.47,
+        "raw_size": 173056,
+        "rwx": false
+      },
+      {
+        "name": ".rdata",
+        "entropy": 4.47,
+        "raw_size": 62464,
+        "rwx": false
+      },
+      {
+        "name": ".data",
+        "entropy": 3.23,
+        "raw_size": 7680,
+        "rwx": false
+      },
+      {
+        "name": ".pdata",
+        "entropy": 5.34,
+        "raw_size": 10240,
+        "rwx": false
+      },
+      {
+        "name": ".rsrc",
+        "entropy": 6.96,
+        "raw_size": 72192,
+        "rwx": false
+      }
+    ],
+    "packers_detected": [],
+    "modules": {
+      "Transp-Structural": {
+        "recommended": true,
+        "flag": "-ms",
+        "mitre_ta0005": [
+          "T1622 (Debugger Evasion)",
+          "T1497.001 (System Checks)",
+          "T1057 (Process Discovery)",
+          "T1106 (Native API / Direct Syscalls)"
+        ],
+        "indicators": {
+          "Debug Flag": [
+            "IsDebuggerPresent",
+            "OutputDebugString"
+          ],
+          "Environment Variables": [
+            "GetEnvironmentStrings",
+            "GetEnvironmentVariable"
+          ],
+          "Command-Line Arguments": [
+            "GetCommandLine"
+          ],
+          "Process Handles / Parent Process": [
+            "GetModuleFileName"
+          ],
+          "Cache Signature / Code Patterns / DBI Fingerprints": [
+            "frida",
+            "FindWindow"
+          ],
+          "Thread Local Storage": [
+            "TlsAlloc",
+            "TlsGetValue"
+          ]
+        }
+      },
+      "Transp-Temporal": {
+        "recommended": true,
+        "flag": "-mt",
+        "mitre_ta0005": [
+          "T1497.001 (System Checks -- Handles / RAM)",
+          "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+        ],
+        "indicators": {
+          "Unsupported Behaviors": [
+            "SetUnhandledExceptionFilter"
+          ]
+        }
+      },
+      "Overhead": {
+        "recommended": true,
+        "flag": "-mo",
+        "mitre_ta0005": [
+          "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+        ],
+        "indicators": {
+          "Compiling Time / Execution Time": [
+            "QueryPerformanceCounter",
+            "GetTickCount",
+            "GetTickCount64",
+            "GetSystemTimeAsFileTime"
+          ],
+          "Loading Time": [
+            "LoadLibraryEx"
+          ]
+        }
+      }
+    },
+    "recommended_flags": [
+      "-ms",
+      "-mt",
+      "-mo"
+    ],
+    "sha256": "0222AAF048E5BC28F88D03862F133BC444D358F06201E00DCC93422C81E5BCCA",
+    "static_analysis_ms": 24.27
+  },
+  "phase2_selected_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "phase2_pin_prefix": [],
+  "phase2_round1_pin_only": {
+    "returncode": 4294967295,
+    "timed_out": false,
+    "idle_stopped": false,
+    "elapsed_ms": 68.6,
+    "elapsed_wall_ms": 68.6,
+    "elapsed_poll_ms": 1502.4,
+    "timing_source": "kernel_GetProcessTimes",
+    "t_start_utc": "2026-12-16T21:17:02.887Z",
+    "t_end_utc": "2026-12-16T21:17:02.956Z",
+    "t_start_unix_ns": 1797455822887862500,
+    "t_end_unix_ns": 1797455822956451100,
+    "peak_mem_mb": 3.75,
+    "exit_classification": {
+      "exit_reason": "NOT_LAUNCHED",
+      "run_completeness": "INCOMPLETE",
+      "experimental_validity": "INVALID_NOT_LAUNCHED"
+    },
+    "live_children_at_timeout": [],
+    "new_files": [],
+    "stderr": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stdout": {
+      "chars_total": 212,
+      "truncated": false,
+      "head": "E: [tid:8924] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+      "tail": "E: [tid:8924] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+      "body": "E: [tid:8924] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n"
+    },
+    "stderr_tail": "",
+    "stdout_tail": "E: [tid:8924] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+    "error": "",
+    "oracle": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    }
+  },
+  "phase2_round2_tomware": {
+    "returncode": 4294967295,
+    "timed_out": false,
+    "idle_stopped": false,
+    "elapsed_ms": 50.2,
+    "elapsed_wall_ms": 50.2,
+    "elapsed_poll_ms": 1501.7,
+    "timing_source": "kernel_GetProcessTimes",
+    "t_start_utc": "2026-12-16T21:17:04.398Z",
+    "t_end_utc": "2026-12-16T21:17:04.449Z",
+    "t_start_unix_ns": 1797455824398970800,
+    "t_end_unix_ns": 1797455824449139400,
+    "peak_mem_mb": 3.75,
+    "exit_classification": {
+      "exit_reason": "NOT_LAUNCHED",
+      "run_completeness": "INCOMPLETE",
+      "experimental_validity": "INVALID_NOT_LAUNCHED"
+    },
+    "live_children_at_timeout": [],
+    "new_files": [],
+    "stderr": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stdout": {
+      "chars_total": 212,
+      "truncated": false,
+      "head": "E: [tid:8996] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+      "tail": "E: [tid:8996] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+      "body": "E: [tid:8996] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n"
+    },
+    "stderr_tail": "",
+    "stdout_tail": "E: [tid:8996] Cannot execute file. System error: System error 740 : The requested operation requires elevation.\r\nE: . File name: \"C:\\TOMWare\\sample_in\\benign_0222aaf048e5bc28.exe\"\nE: Pin is exiting due to fatal error\n",
+    "error": "",
+    "oracle": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    }
+  },
+  "oracle_gate_triage": {
+    "round1_pin_only": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    },
+    "round2_tomware": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    },
+    "cleared_by_tomware": [],
+    "remaining_after_tomware": [],
+    "introduced_under_tomware": [],
+    "all_cleared": false,
+    "parse_ok": false
+  },
+  "recovery_chain": {
+    "hook_seen": false,
+    "result_changed": false,
+    "extra_behavior_vs_pin": false,
+    "extra_files_vs_pin": [],
+    "chain_status": "none",
+    "chain_complete": false,
+    "r1_trajectory": "crashed_exception",
+    "r2_trajectory": "crashed_exception"
+  },
+  "run_lifecycle": {
+    "round1_started": true,
+    "round2_started": true,
+    "round1_trajectory": "crashed_exception",
+    "round2_trajectory": "crashed_exception",
+    "round2_completed_clean": false,
+    "wall_slowdown_ratio": 0.73,
+    "smc_strict_enabled": false,
+    "timeout_budget_s": 600,
+    "timeout_warning": false,
+    "trajectory_note": null,
+    "ram_drop_warning": null
+  },
+  "overhead_wall_clock": {
+    "comparable": false,
+    "pin_ms": 68.6,
+    "tomware_ms": 50.2,
+    "delta_ms": "NOT_APPLICABLE",
+    "ratio": "NOT_APPLICABLE",
+    "raw_delta_ms_uninterpreted": -18.4,
+    "raw_ratio_uninterpreted": 0.73,
+    "pin_peak_mem_mb": 3.75,
+    "tomware_peak_mem_mb": 3.75,
+    "mem_delta_mb": "NOT_APPLICABLE",
+    "note": "NOT_COMPARABLE: R1=NOT_LAUNCHED, R2=NOT_LAUNCHED; raw deltas retained as uninterpreted only"
+  },
+  "skew_mask_calibration": {},
+  "phase2_module_actions": {},
+  "signal_confidence": {
+    "confidence": "none",
+    "tier_a_high_signal": [],
+    "tier_b_dual_use": [],
+    "direct_syscalls_total": 0,
+    "basis": "Peekaboo (JISA 2025) & EvDetector (IEEE Access 2022) benign-overlap stratification"
+  },
+  "evasion_verdict": {},
+  "telemetry_integrity": {
+    "telemetry_status": "COLLECTION_FAILED",
+    "schema_version": "NOT_AVAILABLE",
+    "events_persisted": "NOT_AVAILABLE",
+    "target_calls_total": "NOT_AVAILABLE",
+    "forensic_log_truncated": "NOT_AVAILABLE",
+    "estimated_unlogged_events": "NOT_AVAILABLE",
+    "aggregate_counters_complete": false,
+    "detail_event_cap": 32,
+    "detail_event_log_truncated": "NOT_AVAILABLE",
+    "terminal_presentation_limit": 16,
+    "terminal_presentation_truncated": "NOT_AVAILABLE",
+    "truncation_semantics": "NOT_AVAILABLE",
+    "has_mechanism_field": false,
+    "dynamic_code_zero_rva_count": 0,
+    "issues": [
+      "missing_phase2_events_json"
+    ]
+  },
+  "counter_consistency_audit": {
+    "module_sum_target_calls": 0,
+    "module_sum_os_noise": 0,
+    "module_sum_mitigated": 0,
+    "module_sum_direct_syscalls": 0,
+    "verdict_target_calls": 0,
+    "verdict_os_noise": 0,
+    "verdict_direct_syscalls": 0,
+    "consistent": true,
+    "issues": []
+  },
+  "scientific_validation": {
+    "countermeasure_outcomes": [],
+    "observed_mechanisms": 0,
+    "interventions_recorded_l2": 0,
+    "effects_verified_l3": 0,
+    "inconclusive_outcomes": 0,
+    "overall_efficacy_status": "INCONCLUSIVE",
+    "overall_transparency_status": "INCONCLUSIVE",
+    "experimental_validity": {
+      "observation_validity_r1": "INVALID_NOT_LAUNCHED",
+      "observation_validity_r2": "INVALID_NOT_LAUNCHED",
+      "r1_exit_reason": "NOT_LAUNCHED",
+      "r2_exit_reason": "NOT_LAUNCHED",
+      "comparison_validity": "INVALID_NOT_LAUNCHED",
+      "justification": "Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid."
+    },
+    "combined_experimental_validity": "INVALID_NOT_LAUNCHED",
+    "heuristic_confidence": "NONE",
+    "telemetry_integrity_status": "COLLECTION_FAILED"
+  },
+  "temporal_domains": {
+    "lab_wall_clock_r1_ms": 68.6,
+    "lab_wall_clock_r2_ms": 50.2,
+    "instrumentation_first_observation_ms": "NOT_APPLICABLE",
+    "telemetry_record_latency_us": "NOT_APPLICABLE",
+    "telemetry_record_events": "NOT_AVAILABLE",
+    "countermeasure_execution_latency_us": "NOT_AVAILABLE",
+    "notes": "telemetry_record_latency_us reflects legacy avg_contain_us (QPC delta around ModuleCounters_Taxonomy_RecordWithOriginEx), NOT countermeasure efficacy or runtime."
+  },
+  "scientific_evaluation": {
+    "protocol_version": "3.2.0-scientific",
+    "overall_efficacy_status": "INCONCLUSIVE",
+    "overall_transparency_status": "INCONCLUSIVE",
+    "experimental_validity": {
+      "observation_validity_r1": "INVALID_NOT_LAUNCHED",
+      "observation_validity_r2": "INVALID_NOT_LAUNCHED",
+      "r1_exit_reason": "NOT_LAUNCHED",
+      "r2_exit_reason": "NOT_LAUNCHED",
+      "comparison_validity": "INVALID_NOT_LAUNCHED",
+      "justification": "Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid."
+    },
+    "dimensions_10": {
+      "1_detection": {
+        "static_hypotheses_count": 0,
+        "dynamic_observed_techniques_l1": 0,
+        "target_calls_total": 0,
+        "direct_syscalls_detected": 0,
+        "os_noise_filtered": 0,
+        "status": "NO_INDICATOR_OBSERVED"
+      },
+      "2_evidence": {
+        "telemetry_status": "COLLECTION_FAILED",
+        "events_persisted": "NOT_AVAILABLE",
+        "aggregate_counters_complete": false,
+        "detail_event_log_truncated": "NOT_AVAILABLE",
+        "forensic_log_truncated": "NOT_AVAILABLE",
+        "terminal_presentation_truncated": "NOT_AVAILABLE",
+        "truncation_semantics": "NOT_AVAILABLE",
+        "has_mechanism_field": false,
+        "signal_confidence_heuristic": "NONE",
+        "note": "Heuristic tier is NOT telemetry integrity and NOT experimental validity. Detail-log cap != aggregate counter loss."
+      },
+      "3_intervention": {
+        "interventions_recorded_l2": 0,
+        "status": "NOT_EVALUATED",
+        "note": "Recorded by Pintool counters (L2); does not imply verified efficacy."
+      },
+      "4_efficacy": {
+        "effects_verified_l3": 0,
+        "status": "INCONCLUSIVE",
+        "note": "Execution or telemetry incomplete; efficacy cannot be evaluated."
+      },
+      "5_transparency": {
+        "status": "INCONCLUSIVE",
+        "r1_returncode": 4294967295,
+        "r2_returncode": 4294967295,
+        "note": "Run termination (NOT_LAUNCHED / NOT_LAUNCHED) prevents behavioral equivalence claims."
+      },
+      "6_overhead": {
+        "comparable": false,
+        "wall_clock_r1_ms": 68.6,
+        "wall_clock_r2_ms": 50.2,
+        "wall_clock_delta_ms": "NOT_APPLICABLE",
+        "wall_clock_ratio": "NOT_APPLICABLE",
+        "peak_mem_delta_mb": "NOT_APPLICABLE",
+        "raw_wall_clock_delta_ms_uninterpreted": -18.4,
+        "traces_compiled": "NOT_AVAILABLE",
+        "jit_ns_per_ins": "NOT_AVAILABLE",
+        "note": "NOT_COMPARABLE: both rounds NOT_LAUNCHED. Wall-clock ratio is not interpretable as overhead when rounds did not terminate normally."
+      },
+      "7_compatibility": {
+        "arch": "x64",
+        "r1_exit_reason": "NOT_LAUNCHED",
+        "r2_exit_reason": "NOT_LAUNCHED",
+        "observation_validity_r1": "INVALID_NOT_LAUNCHED",
+        "observation_validity_r2": "INVALID_NOT_LAUNCHED",
+        "comparison_validity": "INVALID_NOT_LAUNCHED",
+        "comparison_validity_justification": "Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.",
+        "status": "DEGRADED_OR_INCOMPLETE"
+      },
+      "8_reliability": {
+        "replicates": 1,
+        "telemetry_status": "COLLECTION_FAILED",
+        "counter_consistency": true,
+        "provenance_complete": true,
+        "status": "SINGLE_RUN_PROVENANCE_VERIFIED"
+      },
+      "9_limitations": {
+        "count": 5,
+        "items": [
+          "comparison_validity=INVALID_NOT_LAUNCHED: Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.",
+          "overhead_not_comparable_both_rounds_NOT_LAUNCHED",
+          "non_normal_termination_R1=NOT_LAUNCHED_R2=NOT_LAUNCHED",
+          "absence_of_dynamic_evidence_does_not_prove_absence_of_evasion",
+          "single_run_no_multi_baseline_B0_B4_replicates"
+        ]
+      },
+      "10_practical_benefit": {
+        "summary": "Pin did not launch the sample (NOT_LAUNCHED on both rounds); no execution trajectory was observed."
+      }
+    },
+    "epistemic_separation": {
+      "observed_facts": [
+        "Arch=x64, Packed=False, R1=NOT_LAUNCHED (rc=4294967295, 68.6ms), R2=NOT_LAUNCHED (rc=4294967295, 50.2ms)",
+        "Dynamic target calls=0, direct syscalls=0, OS noise filtered=0",
+        "Telemetry status=COLLECTION_FAILED (persisted=NOT_AVAILABLE, detail_truncated=NOT_AVAILABLE, aggregates_intact=False)"
+      ],
+      "heuristic_classifications": [
+        "Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent)",
+        "Signal confidence tier (HEURISTIC ONLY): NONE (TierA=0, TierB=0); not validity and not L3 efficacy"
+      ],
+      "recorded_interventions_l2": [
+        "None recorded"
+      ],
+      "verified_results_l3": [
+        "None (INCONCLUSIVE -- no independent L3 proof)"
+      ],
+      "inconclusive_or_unverified": [
+        "Comparison validity: INVALID_NOT_LAUNCHED",
+        "Termination status R1=NOT_LAUNCHED, R2=NOT_LAUNCHED",
+        "Behavioral preservation: INCONCLUSIVE",
+        "Countermeasure efficacy (L3): INCONCLUSIVE",
+        "Overhead A/B comparison: NOT_COMPARABLE"
+      ],
+      "experimental_limitations": [
+        "comparison_validity=INVALID_NOT_LAUNCHED: Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.",
+        "overhead_not_comparable_both_rounds_NOT_LAUNCHED",
+        "non_normal_termination_R1=NOT_LAUNCHED_R2=NOT_LAUNCHED",
+        "absence_of_dynamic_evidence_does_not_prove_absence_of_evasion",
+        "single_run_no_multi_baseline_B0_B4_replicates"
+      ]
+    },
+    "interpretation_guards": [
+      "Interception != evasion detection; static API presence != evasive intent.",
+      "Detection (L1) != neutralization; recorded intervention (L2) != verified efficacy (L3).",
+      "Process survival / equal ExitCodes != behavioral preservation.",
+      "Heuristic confidence, telemetry integrity, experimental validity, and L3 efficacy are independent axes.",
+      "Wall-clock delta under mismatched or early exits != proven overhead reduction.",
+      "No dynamic evasion observed != proof of benignity or absence of evasion."
+    ],
+    "counter_audit": {
+      "module_sum_target_calls": 0,
+      "module_sum_os_noise": 0,
+      "module_sum_mitigated": 0,
+      "module_sum_direct_syscalls": 0,
+      "verdict_target_calls": 0,
+      "verdict_os_noise": 0,
+      "verdict_direct_syscalls": 0,
+      "consistent": true,
+      "issues": []
+    }
+  }
+}

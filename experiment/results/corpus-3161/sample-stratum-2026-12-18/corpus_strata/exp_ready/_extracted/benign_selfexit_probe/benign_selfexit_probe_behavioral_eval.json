@@ -1,0 +1,41 @@
+{
+  "sample_id": "selfexit_probe",
+  "category": "benign",
+  "telemetry_provenance": "OBSERVED",
+  "eligibility": "EXCLUDED_NOT_MALWARE",
+  "rounds": {
+    "R1": {
+      "observation_validity": "VALID",
+      "behavior_collection": "NOT_AVAILABLE",
+      "termination": "EXIT",
+      "t_end_ms": 1129.4,
+      "exit_code": 0,
+      "crash_attribution": "NOT_APPLICABLE",
+      "state": "NOT_AVAILABLE",
+      "strong_classes": "NOT_AVAILABLE",
+      "medium_score": "NOT_AVAILABLE",
+      "counts": "NOT_AVAILABLE",
+      "self_delete": "NOT_AVAILABLE"
+    },
+    "R2": {
+      "observation_validity": "VALID",
+      "behavior_collection": "NOT_AVAILABLE",
+      "termination": "EXIT",
+      "t_end_ms": 12717.9,
+      "exit_code": 0,
+      "crash_attribution": "NOT_APPLICABLE",
+      "state": "NOT_AVAILABLE",
+      "strong_classes": "NOT_AVAILABLE",
+      "medium_score": "NOT_AVAILABLE",
+      "counts": "NOT_AVAILABLE",
+      "self_delete": "NOT_AVAILABLE"
+    }
+  },
+  "pairwise_class": "NOT_APPLICABLE",
+  "signal_tier_gate": "FAIL",
+  "L3": "NOT_VERIFIED",
+  "metric_version": "behavioral_efficacy_metric@1.0.2-draft",
+  "params_sha256": "7A6588CCD667FCC897FAFDEBBDA47F0E7BF25587FDF771FCF6928040B7559BD1",
+  "stratum": "3.2.0-scientific",
+  "sysmon_note": "Sysmon not collected (behavior_collection=NOT_AVAILABLE); sample is still OBSERVED"
+}

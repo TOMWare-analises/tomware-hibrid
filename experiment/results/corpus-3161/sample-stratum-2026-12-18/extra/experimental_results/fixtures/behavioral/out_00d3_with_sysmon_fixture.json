@@ -1,0 +1,95 @@
+{
+  "schema": "tomware_behavioral_eval_result_v1",
+  "metric_version": "tomware_behavioral_efficacy_metric@1.1.0-draft",
+  "params_sha256": "9FE4C3AE3311DE9C9E07EC28D561A1A3E49E4C2216B06BD0A177A0C368375491",
+  "aggregate": {
+    "n_results": 1,
+    "n_eligible": 1,
+    "ERR": 1.0,
+    "ERR_num": 1,
+    "ERR_den": 1,
+    "IBR": "NOT_APPLICABLE",
+    "IBR_num": 0,
+    "IBR_den": 0,
+    "mcnemar": {
+      "b_inactive_to_active": 1,
+      "c_active_to_not": 0,
+      "OR_b_over_c": "NOT_APPLICABLE"
+    },
+    "metric_version": "tomware_behavioral_efficacy_metric@1.1.0-draft"
+  },
+  "samples": [
+    {
+      "sample_sha256": "00d3f42dc0c6527d",
+      "stratum": "PIPELINE_TEST_synthetic_sysmon",
+      "category": "malware",
+      "rounds": {
+        "R1": {
+          "observation_validity": "VALID",
+          "behavior_collection": "OK",
+          "state": "EARLY_EXIT",
+          "termination": "EXIT",
+          "t_end_ms": 1780.3,
+          "strong_classes": [],
+          "medium_score": 0,
+          "medium_hits": [],
+          "counts": {
+            "child": 0,
+            "file": 0,
+            "reg": 0,
+            "net": 0,
+            "inj": 0,
+            "pipe": 0
+          },
+          "crash_attribution": "NOT_APPLICABLE",
+          "root_pid": 640,
+          "tree_size": 1
+        },
+        "R2": {
+          "observation_validity": "VALID",
+          "behavior_collection": "OK",
+          "state": "ACTIVE",
+          "termination": "EXIT",
+          "t_end_ms": 3990.3,
+          "strong_classes": [
+            "P1_persistence",
+            "P3_executable_drop"
+          ],
+          "medium_score": 3,
+          "medium_hits": [
+            "M1_network",
+            "M2_child_process"
+          ],
+          "counts": {
+            "child": 1,
+            "file": 1,
+            "reg": 1,
+            "net": 1,
+            "inj": 0,
+            "pipe": 0
+          },
+          "crash_attribution": "NOT_APPLICABLE",
+          "root_pid": 640,
+          "tree_size": 2
+        }
+      },
+      "pairwise_class": "REVERSED",
+      "signal_tier_gate": "PASS",
+      "jaccard_events": 0.1667,
+      "L3": "NOT_VERIFIED",
+      "metric_version": "tomware_behavioral_efficacy_metric@1.1.0-draft",
+      "params_sha256": "9FE4C3AE3311DE9C9E07EC28D561A1A3E49E4C2216B06BD0A177A0C368375491",
+      "params": {
+        "T_early_s": 10.0,
+        "M_min": 2,
+        "K_fw": 3,
+        "K_reg": 3,
+        "K_mass": 20,
+        "theta_benign": 0.7,
+        "noise_freq_threshold": 0.2
+      },
+      "sysmon_note": "SYNTHETIC Sysmon fixtures for pipeline validation only — not observed guest telemetry",
+      "sample_id": "00d3f42dc0c6527d"
+    }
+  ]
+}

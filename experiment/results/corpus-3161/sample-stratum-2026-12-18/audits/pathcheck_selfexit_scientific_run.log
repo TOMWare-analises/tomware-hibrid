@@ -1,0 +1,14 @@
+MANIFEST=C:\Users\laert\TOMWare-SPEC2006\experiments\dike_pilot\confirm_selfexit_manifest.csv
+OUTROOT=C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_selfexit_scientific IdleTimeoutSec=0 TimeoutSec=60
+
+===== [1/1] DIKE BENIGN selfexit_probe =====
+  triage: arch= sub= packers= elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+DIKE_PILOT_DONE
+
+FullName                                                                                                Length
+--------                                                                                                ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_selfexit_scientific\benign\selfexit_probe.zip  14764
+
+

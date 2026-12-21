@@ -42,21 +42,21 @@ if (-not (Test-Path $toolDll)) { throw "TOMWare.dll missing: $toolDll" }
 if (-not (Test-Path $oracle)) { throw "TestOverhead.exe missing: $oracle" }
 
 function Get-TicksFromText([string]$text) {
-    if ($text -match 'Ticks\s*\+\s*Lat[eê]ncia:\s*([0-9]+(?:[.,][0-9]+)?)') {
+    if ($text -match 'Ticks\s*\+\s*(?:Lat[eê]ncia|Latency):\s*([0-9]+(?:[.,][0-9]+)?)') {
         return [double]($Matches[1] -replace ',', '.')
     }
-    if ($text -match '([0-9]+(?:[.,][0-9]+)?)\s*,\s*Limite:\s*3000') {
+    if ($text -match '([0-9]+(?:[.,][0-9]+)?)\s*,\s*Limit:\s*3000') {
         return [double]($Matches[1] -replace ',', '.')
     }
     return $null
 }
 
 function Test-Anomaly([string]$text) {
-    return ($text -match 'anomalo|an[oô]malo|possivel DBI|possível DBI')
+    return ($text -match 'anomaly|anomalous|an[oô]malo|anomalo|possible DBI|possivel DBI|possível DBI')
 }
 
 function Test-Ok([string]$text) {
-    return ($text -match 'OK\s*-\s*nenhuma anomalia|OK --- no anomaly|nenhuma anomalia')
+    return ($text -match 'OK\s*-\s*no anomaly|OK --- no anomaly|no anomaly')
 }
 
 $rows = @()

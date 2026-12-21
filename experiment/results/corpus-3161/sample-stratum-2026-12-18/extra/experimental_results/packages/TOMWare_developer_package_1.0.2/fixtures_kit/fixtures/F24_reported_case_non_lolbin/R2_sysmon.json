@@ -1,0 +1,43 @@
+[
+  {
+    "EventID": 13,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100093,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "EventType": "SetValue",
+    "TargetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\updater"
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.100",
+    "RecordID": 100094,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\Users\\analyst\\AppData\\Roaming\\svc.exe"
+  },
+  {
+    "EventID": 22,
+    "UtcTime": "2026-12-11 20:00:01.200",
+    "RecordID": 100095,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "QueryName": "c2.example.invalid"
+  },
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:01.300",
+    "RecordID": 100096,
+    "ProcessId": 4400,
+    "ParentProcessId": 4000,
+    "Image": "C:\\Users\\analyst\\AppData\\Roaming\\svc.exe",
+    "CommandLine": "svc.exe"
+  },
+  {
+    "EventID": 5,
+    "UtcTime": "2026-12-11 20:00:01.500",
+    "RecordID": 100097,
+    "ProcessId": 4400,
+    "Image": "?"
+  }
+]

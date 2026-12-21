@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Orquestrador mestre de execucao experimental (TOMWare.M).
-  Executa campanhas a partir do execution_plan.csv com controle de bloco,
+  Experimental execution master orchestrator (TOMWare.M).
+  Run campaigns from execution_plan.csv with block control,
   gravacao incremental e auditabilidade total.
 #>
 [CmdletBinding()]
@@ -28,13 +28,13 @@ if (-not $RepoRoot) {
 Set-Location $RepoRoot
 
 $configPath = Join-Path $RepoRoot "experiment/config/experiment.config.json"
-if (-not (Test-Path $configPath)) { throw "Config nao encontrada: $configPath" }
+if (-not (Test-Path $configPath)) { throw "Config not found: $configPath" }
 $config = Get-Content $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
 $campaignDir = Join-Path $RepoRoot ("experiment/campaigns/" + $CampaignId)
-if (-not (Test-Path $campaignDir)) { throw "Diretorio de campanha nao encontrado: $campaignDir" }
+if (-not (Test-Path $campaignDir)) { throw "Campaign directory not found: $campaignDir" }
 
-# Garantir criacao de todos os diretorios da campanha
+# Ensure creation of all campaign directories
 foreach ($sub in @("raw/runs", "raw/resources", "raw/stdout", "raw/stderr", "raw/behavior", "raw/module_events", "processed", "reports/tables", "reports/figures")) {
     $targetSub = Join-Path $campaignDir $sub
     if (-not (Test-Path $targetSub)) {
@@ -43,15 +43,15 @@ foreach ($sub in @("raw/runs", "raw/resources", "raw/stdout", "raw/stderr", "raw
 }
 
 $planPath = Join-Path $campaignDir "execution_plan.csv"
-if (-not (Test-Path $planPath)) { throw "execution_plan.csv nao encontrado: $planPath" }
+if (-not (Test-Path $planPath)) { throw "execution_plan.csv not found: $planPath" }
 
 $manifestPath = Join-Path $campaignDir "campaign.json"
 $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  TOMWare.M - Execucao da Campanha: $CampaignId" -ForegroundColor Cyan
-Write-Host "  Modo Piloto: $($manifest.pilot_mode) | Repeticoes: $($manifest.repetitions)" -ForegroundColor Cyan
-Write-Host "  Semente: $($manifest.random_seed) | Total Planejado: $($manifest.total_planned_runs)" -ForegroundColor Cyan
+Write-Host " TOMWare.M - Campaign Execution: $CampaignId" -ForegroundColor Cyan
+Write-Host "  Pilot Mode: $($manifest.pilot_mode) | Repetitions: $($manifest.repetitions)" -ForegroundColor Cyan
+Write-Host " Seed: $($manifest.random_seed) | Planned Total: $($manifest.total_planned_runs)" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
 $planRows = Import-Csv -Path $planPath -Encoding UTF8
@@ -79,14 +79,14 @@ if ($SkipRunIds) {
     }
     $before = $planRows.Count
     $planRows = @($planRows | Where-Object { -not $skipSet.ContainsKey($_.run_id) })
-    Write-Host ("SkipRunIds: {0} ja no host, restam {1}" -f ($before - $planRows.Count), $planRows.Count) -ForegroundColor DarkGray
+    Write-Host ("SkipRunIds: {0} already on the host, remaining {1}" -f ($before - $planRows.Count), $planRows.Count) -ForegroundColor DarkGray
 }
 if ($Limit -gt 0) {
     $planRows = @($planRows | Select-Object -First $Limit)
 }
 
 $totalToRun = $planRows.Count
-Write-Host "Execucoes selecionadas para esta rodada: $totalToRun" -ForegroundColor Yellow
+Write-Host "Executions selected for this round: $totalToRun" -ForegroundColor Yellow
 
 $logDir = Join-Path $campaignDir "logs"
 if (-not (Test-Path $logDir)) {
@@ -110,12 +110,12 @@ Write-CampaignHeartbeat -Idx 0 -RunIdValue "start" -Status "start"
 if (-not $DryRun -and -not $BlockId) {
     $preflightScript = Join-Path $RepoRoot "experiment/scripts/runner/Test-CorpusPresence.ps1"
     if (-not (Test-Path $preflightScript)) {
-        throw "Preflight nao encontrado: $preflightScript"
+        throw "Preflight not found: $preflightScript"
     }
-    Write-Host "`n--- Preflight de amostras ---" -ForegroundColor Cyan
+    Write-Host "`n--- Sample preflight ---" -ForegroundColor Cyan
     & $preflightScript -RepoRoot $RepoRoot -CampaignId $CampaignId
     if ($LASTEXITCODE -ne 0) {
-        throw "Preflight falhou: ha amostras em falta ou ZIP nao extraido. Campanha abortada."
+        throw "Preflight failed: samples are missing or ZIP is not extracted. Campaign aborted."
     }
 }
 
@@ -168,25 +168,25 @@ try {
         $idx++
         $pct = [Math]::Round(($idx / $totalToRun) * 100.0, 1)
 
-        # Controle de bloco e isolamento
+        # Block control and isolation
         if ($row.block_id -ne $currentBlockId) {
             $currentBlockId = $row.block_id
-            Write-Host "`n=== INICIANDO BLOCO: $currentBlockId (Amostra: $($row.sample_id), Rep: $($row.repetition)) ===" -ForegroundColor Magenta
+            Write-Host "`n=== STARTING BLOCK: $currentBlockId (Sample: $($row.sample_id), Rep: $($row.repetition)) ===" -ForegroundColor Magenta
             
-            # Hook de isolamento por bloco (restauracao de snapshot se configurado)
-            # Em ambiente sem automacao de hipervisor, verifica processos residuais
+            # Per-block isolation hook (snapshot restoration if configured)
+            # In an environment without hypervisor automation, check residual processes
             . (Join-Path $RepoRoot "experiment/scripts/collectors/ProcessCollector.ps1")
             Stop-ProcessTreeGuaranteed
         }
 
-        $progressMsg = "[{0}/{1} - {2}%] Executando {3} | Condicao: {4} (Ordem no bloco: {5})" -f $idx, $totalToRun, $pct, $row.run_id, $row.condition, $row.order_in_block
+        $progressMsg = "[{0}/{1} - {2}%] Running {3} | Condition: {4} (Order in block: {5})" -f $idx, $totalToRun, $pct, $row.run_id, $row.condition, $row.order_in_block
         Write-Host $progressMsg -ForegroundColor White
 
         $res = $null
         try {
             $res = & $singleRunScript -PlanRow $row -RepoRoot $RepoRoot -CampaignDir $campaignDir -Config $config -DryRun:$DryRun
         } catch {
-            Write-Host "    [ERRO] Excecao ao executar $($row.run_id): $_" -ForegroundColor Red
+            Write-Host " [ERROR] Exception when executing $($row.run_id): $_" -ForegroundColor Red
         }
         $global:LASTEXITCODE = 0
 
@@ -234,15 +234,15 @@ try {
 
 $swTotal.Stop()
 
-# Consolidar run_metrics.csv
+# Consolidate run_metrics.csv
 if ($processedRows.Count -gt 0) {
     $processedRows | Export-Csv -Path $metricsCsvPath -NoTypeInformation -Encoding UTF8
-    Write-Host "`nResumo gravado em: $metricsCsvPath" -ForegroundColor Green
+    Write-Host "`nSummary saved to: $metricsCsvPath" -ForegroundColor Green
 }
 
 $totalMinutes = [Math]::Round($swTotal.Elapsed.TotalMinutes, 2)
 Write-Host "==========================================================" -ForegroundColor Green
-Write-Host "  Campanha concluida em $totalMinutes minutos." -ForegroundColor Green
+Write-Host " Campaign completed in $totalMinutes minutes." -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
 
 $global:LASTEXITCODE = 0

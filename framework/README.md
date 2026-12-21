@@ -28,7 +28,7 @@ py -3 tomware_orchestrator.py
 
 ## Typical first command
 
-`EvasiveMalwareSim.exe` is not in git. Build it first (root README, passo 6). From repo root:
+`EvasiveMalwareSim.exe` is not in git. Build it first (root README, step 6). From repo root:
 
 ```powershell
 py -3 .\framework\tomware_orchestrator.py `
