@@ -1,0 +1,250 @@
+{
+  "schema": "tomware_behavioral_efficacy_metric_v1",
+  "protocol_version": "3.2.0-scientific",
+  "status": "SUPERSEDED_BY_v1.1-draft",
+  "superseded_by": "behavioral_efficacy_metric_v1.1-draft.json",
+  "purpose": "Formal L3 efficacy metric: prove behavioral change attributable to TOMWare countermeasures, not merely L2 intervention recording.",
+  "binding_rule": "L2 COUNTERMEASURE_APPLIED never implies L3. L3 requires independent behavioral comparison under eligibility gates.",
+  "research_question": "RQ2",
+  "statistical_unit": "sample_per_stratum",
+  "comparison_arms": {
+    "primary_in_current_corpus": {
+      "baseline": "B1_pin_only (Round 1)",
+      "treatment": "B3_tomware (Round 2)",
+      "note": "Cannot separate Pin-induced vs VM-induced evasion without B0."
+    },
+    "required_for_full_RQ2_RQ3": {
+      "B0_native": "No Pin — isolates instrumentation effect",
+      "B1_pin_only": "Pin without TOMWare policies",
+      "B3_tomware": "Pin + TOMWare.M",
+      "ablation": ["-ms only", "-mt only", "-mo only", "full -ms -mt -mo"]
+    }
+  },
+  "eligibility_gates": {
+    "include_in_behavioral_comparison": [
+      "comparison_validity == VALID",
+      "observation_validity_r1 == COMPLETE",
+      "observation_validity_r2 == COMPLETE",
+      "r1_exit_reason == NORMAL_EXIT",
+      "r2_exit_reason == NORMAL_EXIT",
+      "not timed_out",
+      "not idle_stopped (or label as CENSURED_IDLE and exclude from mean overhead and from reversal rate numerator/denominator unless sensitivity analysis)"
+    ],
+    "censoring_classes": {
+      "CENSURED_TIMEOUT": "Hit max wall-clock timeout (e.g. 600s). Exclude from mean overhead; report separately.",
+      "CENSURED_IDLE_STOP": "Idle-stop policy (e.g. 30s). Exclude from mean overhead; report separately.",
+      "CRASH_RUNTIME": "Target language/runtime fault (Go/.NET/etc.) not attributed to Pin/TOMWare without evidence.",
+      "CRASH_PIN": "Instrumentation fault.",
+      "CRASH_TOMWARE": "Policy-induced fault (requires ablation or differential diagnosis).",
+      "NORMAL_EXIT": "Clean completion eligible for paired metrics."
+    },
+    "overhead_rule": "Wall-clock and peak-memory deltas enter means only if overhead_comparable == true AND not censored."
+  },
+  "behavioral_feature_vector": {
+    "definition": "Per round (R1 and R2), extract vector V. L3 uses paired delta Delta = V_R2 - V_R1 (or ratios where defined).",
+    "features": [
+      {
+        "id": "F01_unique_target_apis",
+        "unit": "count",
+        "availability_today": "PARTIAL",
+        "source": "phase2_events / hooks if unique API set exported; else GAP",
+        "meaning": "Cardinality of distinct target-attributed API/instruction channels observed"
+      },
+      {
+        "id": "F02_total_target_calls",
+        "unit": "count",
+        "availability_today": "AVAILABLE_R2_PRIMARY",
+        "source": "evasion_verdict.total_target_evasion_calls / module target_calls",
+        "meaning": "Total target-attributed evasion-related calls",
+        "caveat": "R1 pin-only may have weaker leaf coverage; compare only channels instrumented in both arms or declare channel asymmetry."
+      },
+      {
+        "id": "F03_child_processes",
+        "unit": "count",
+        "availability_today": "GAP",
+        "source": "needs host/guest process tree observer",
+        "meaning": "Spawned child processes during window"
+      },
+      {
+        "id": "F04_file_writes",
+        "unit": "count",
+        "availability_today": "GAP",
+        "source": "needs FS monitor or sandboxed FS diff",
+        "meaning": "Observable file create/write ops by target tree"
+      },
+      {
+        "id": "F05_registry_writes",
+        "unit": "count",
+        "availability_today": "GAP",
+        "source": "needs registry monitor",
+        "meaning": "Registry mutations by target tree"
+      },
+      {
+        "id": "F06_network_attempts",
+        "unit": "count",
+        "availability_today": "GAP",
+        "source": "needs network policy log (INetSim/pcap)",
+        "meaning": "Outbound connection attempts"
+      },
+      {
+        "id": "F07_injection_attempts",
+        "unit": "count",
+        "availability_today": "GAP",
+        "source": "needs injection sensors (WriteProcessMemory/NtMapView etc.)",
+        "meaning": "Cross-process injection indicators"
+      },
+      {
+        "id": "F08_active_runtime_ms",
+        "unit": "ms",
+        "availability_today": "PARTIAL",
+        "source": "elapsed_ms minus idle tail if measurable; else wall-clock with censoring",
+        "meaning": "Active execution time before termination"
+      },
+      {
+        "id": "F09_traces_compiled",
+        "unit": "count",
+        "availability_today": "AVAILABLE",
+        "source": "skew/overhead counters traces_compiled",
+        "meaning": "Proxy for dynamic code coverage / JIT activity under Pin"
+      },
+      {
+        "id": "F10_code_origin_mix",
+        "unit": "proportions",
+        "availability_today": "AVAILABLE_EVENTS",
+        "source": "event origin MAIN_EXE | DYNAMIC_CODE | USER_DLL",
+        "meaning": "Where evasion activity executes; supports -smc_strict argument"
+      },
+      {
+        "id": "F11_mechanism_mix",
+        "unit": "proportions",
+        "availability_today": "PARTIAL",
+        "source": "WinAPI vs NtSyscall vs direct syscall vs asm",
+        "meaning": "Mechanism prevalence for RQ1 and L3 interpretation"
+      },
+      {
+        "id": "F12_clock_consistency",
+        "unit": "score or regression_count",
+        "availability_today": "PARTIAL",
+        "source": "regressions_detected / multi-clock deltas under -mo",
+        "meaning": "Transparency: consistency among RDTSC, QPC, GetTickCount, etc."
+      }
+    ],
+    "minimum_viable_L3_proxy": [
+      "F02_total_target_calls (paired, channel-aware)",
+      "F08_active_runtime_ms (with censoring)",
+      "F09_traces_compiled",
+      "F10_code_origin_mix",
+      "exit_class R1 vs R2"
+    ],
+    "full_L3_requires": [
+      "F03", "F04", "F05", "F06", "F07",
+      "B0_native arm",
+      "ablation arms",
+      "N_replicates >= 3"
+    ]
+  },
+  "behavioral_labels_per_sample": {
+    "STALLED_OR_ABORT_BASELINE": "R1 shows early abort / minimal payload activity under Pin (eligible candidate for reversal analysis).",
+    "PAYLOAD_ACTIVE_TREATMENT": "R2 shows increased observable activity on agreed features (traces, calls, FS/net/process) beyond noise thresholds.",
+    "STILL_EVADING": "R2 still abortive / no payload increase despite L2 interventions.",
+    "INCONCLUSIVE_CENSORED": "Timeout, idle_stop, crash class, or comparison_validity != VALID.",
+    "BENIGN_OVERLAP": "Activity increase only on Tier-B dual-use leaves without payload indicators — do NOT count as reversal."
+  },
+  "evasion_reversal_rate": {
+    "id": "ERR",
+    "name": "Evasion Reversal Rate",
+    "role": "Primary article headline metric for RQ2",
+    "definition_latex": "ERR = |{ s in S_eligible : reversed(s) }| / |S_eligible|",
+    "S_eligible": "Malicious stratum samples with comparison_validity=VALID, not censored, and baseline labeled STALLED_OR_ABORT_BASELINE OR baseline_evasion_detected_with_abort_pattern.",
+    "reversed_s": "Sample meets PAYLOAD_ACTIVE_TREATMENT under treatment arm AND not BENIGN_OVERLAP.",
+    "sensitivity_analyses": [
+      "Include/exclude idle_stop as eligible",
+      "Strict vs loose payload thresholds on F09/F02",
+      "Require ablation consistency (full vs -ms-only) for causal claim"
+    ],
+    "explicit_non_claims": [
+      "ERR is not detection precision.",
+      "ERR is not L2 mitigation count.",
+      "ERR does not prove absence of residual environment awareness.",
+      "Without B0, ERR is conditional on Pin being present in both arms."
+    ]
+  },
+  "l3_promotion_rule": {
+    "from": "L2 COUNTERMEASURE_APPLIED",
+    "to": "L3 EFFECT_VERIFIED",
+    "requires_all": [
+      "Sample in S_eligible",
+      "reversed(s) true under declared thresholds",
+      "Documented feature vector and thresholds in freeze manifest",
+      "Independent of heuristic Tier label"
+    ],
+    "default_today": "NOT_VERIFIED for all corpus_isolated samples"
+  },
+  "statistics": {
+    "per_sample": "Paired deltas for eligible features; median preferred for skewed wall-clock.",
+    "corpus": [
+      "ERR with Wilson or bootstrap CI95",
+      "Wilcoxon signed-rank on paired wall-clock / traces for N_replicates >= 3 subset",
+      "Report censoring fractions explicitly"
+    ],
+    "replicates": {
+      "current_corpus": 1,
+      "recommended_controlled_subset": "N in [3,5] per sample for B0/B1/B3 (+ ablation if feasible)"
+    }
+  },
+  "ground_truth_calibration": {
+    "tools": ["al-khaser", "pafish"],
+    "metrics": ["precision_per_leaf", "recall_per_leaf", "false_positive_on_benign_dual_use"],
+    "note": "Wild corpus alone cannot yield per-leaf precision/recall."
+  },
+  "goodware_rates_RQ3": {
+    "R_fp_detection": "Fraction of benign samples with dynamic Tier-A or dual-use flagged as high when no evasive intent expected — report Tier-stratified.",
+    "R_break": "Fraction of benign samples with ExitCode or observable functional output changed under B3 vs B1 (and vs B0 when available)."
+  },
+  "ambiguity_clarifications_required_in_paper": [
+    {
+      "field": "peak_mem_mb",
+      "clarification": "Document whether PeakWorkingSet is measured on the Pin process handle or the target. Current orchestrator uses the launched process handle — state explicitly in schema and paper."
+    },
+    {
+      "field": "T_det_ms",
+      "clarification": "Time from instrumentation start to first/relevant detection event (QPC), in milliseconds."
+    },
+    {
+      "field": "T_cnt_us",
+      "clarification": "Countermeasure path latency (or event timestamp — must pick one definition and freeze it). Unit microseconds."
+    },
+    {
+      "field": "exit taxonomy",
+      "clarification": "Use censoring_classes above; do not pool idle_stop and NORMAL_EXIT in overhead means."
+    }
+  ],
+  "implementation_phases_no_runtime_change_yet": [
+    {
+      "phase": "P0_design",
+      "status": "THIS_DOCUMENT",
+      "action": "Freeze metric definitions for thesis/article methods section."
+    },
+    {
+      "phase": "P1_posthoc_proxy",
+      "status": "AFTER_CORPUS",
+      "action": "Aggregate existing *_phase2_events.json + hybrid_report for F02/F08/F09/F10 and exit classes; compute proxy ERR with large caveats."
+    },
+    {
+      "phase": "P2_sensors",
+      "status": "FUTURE",
+      "action": "Add FS/reg/net/process observers without changing C++ countermeasure mechanisms."
+    },
+    {
+      "phase": "P3_controlled_arms",
+      "status": "FUTURE",
+      "action": "B0 + ablation + replicates + al-khaser/pafish + large dual-use benign set."
+    }
+  ],
+  "rq_table_binding": {
+    "RQ1_prevalence": ["F10", "F11", "per-technique prevalence", "AVClass2 family CDF"],
+    "RQ2_efficacy": ["ERR", "L3 promotion", "ablation contribution"],
+    "RQ3_cost": ["overhead_comparable deltas", "B0 slowdown", "R_fp_detection", "R_break"],
+    "RQ4_planner": ["static→dynamic confusion matrix per leaf"]
+  }
+}

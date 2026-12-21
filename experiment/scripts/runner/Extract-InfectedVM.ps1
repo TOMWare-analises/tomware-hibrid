@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Extrai e prepara as amostras infectadas para execucao exclusiva na VM isolada.
+  Extracts and prepares infected samples for exclusive execution on the isolated VM.
 #>
 [CmdletBinding()]
 param(
@@ -12,14 +12,14 @@ $ErrorActionPreference = "Stop"
 
 $sevenZip = "C:\Program Files\7-Zip\7z.exe"
 if (-not (Test-Path $sevenZip)) {
-    throw "7-Zip nao encontrado em $sevenZip. Instale o 7-Zip na VM."
+    throw "7-Zip not found in $sevenZip. Install 7-Zip on the VM."
 }
 
 $srcDir = Join-Path $RepoRoot "samples\infected"
 $dstDir = Join-Path $RepoRoot "malwares\infected"
 
 if (-not (Test-Path $srcDir)) {
-    throw "Diretorio de origem nao encontrado: $srcDir"
+    throw "Source directory not found: $srcDir"
 }
 
 New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
@@ -27,12 +27,12 @@ New-Item -ItemType Directory -Force -Path $dstDir | Out-Null
 # 1. Adicionar exclusao do Defender na VM
 try {
     Add-MpPreference -ExclusionPath $dstDir -ErrorAction SilentlyContinue
-    Write-Host "Exclusao do Defender configurada para: $dstDir" -ForegroundColor Green
+    Write-Host "Defender exclusion configured for: $dstDir" -ForegroundColor Green
 } catch {}
 
-# 2. Extrair arquivos zip principais
+# 2. Extract main zip files
 $zips = Get-ChildItem -Path $srcDir -Filter "*.zip"
-Write-Host "Extraindo $($zips.Count) arquivos zip para $dstDir..." -ForegroundColor Cyan
+Write-Host "Extracting $($zips.Count) zip files to $dstDir..." -ForegroundColor Cyan
 
 foreach ($z in $zips) {
     & $sevenZip x $z.FullName "-o$dstDir" -pinfected -y | Out-Null
@@ -48,7 +48,7 @@ if ($nestedZips.Count -gt 0) {
     }
 }
 
-# 4. Renomear executaveis para <SHA256>.exe se ainda nao estiverem
+# 4. Rename executables to <SHA256>.exe if they are not already
 $exes = Get-ChildItem -Path $dstDir -Filter "*.exe"
 foreach ($e in $exes) {
     if ($e.BaseName -notmatch '^[0-9a-fA-F]{64}$') {
@@ -63,10 +63,10 @@ foreach ($e in $exes) {
     }
 }
 
-# 5. Limpar arquivos auxiliares nao-executaveis (.doc, .msi, .txt, etc.) de malwares/infected
+# 5. Clean up non-executaveis auxiliary files (.doc, .msi, .txt, etc.) from malwares/infected
 Get-ChildItem -Path $dstDir -File | Where-Object { $_.Extension -ne '.exe' } | Remove-Item -Force -ErrorAction SilentlyContinue
 
 $finalExes = Get-ChildItem -Path $dstDir -Filter "*.exe"
-Write-Host "`n=== Concluido com sucesso! ===" -ForegroundColor Green
-Write-Host "Total de amostras prontas em $dstDir : $($finalExes.Count)" -ForegroundColor Green
+Write-Host "`n=== Completed successfully! ===" -ForegroundColor Green
+Write-Host "Total samples ready in $dstDir : $($finalExes.Count)" -ForegroundColor Green
 $finalExes | Select-Object Name, Length | Format-Table -AutoSize

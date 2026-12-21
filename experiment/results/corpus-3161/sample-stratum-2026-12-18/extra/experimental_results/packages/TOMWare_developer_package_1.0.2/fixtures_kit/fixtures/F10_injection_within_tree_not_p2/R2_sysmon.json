@@ -1,0 +1,35 @@
+[
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100016,
+    "ProcessId": 4100,
+    "ParentProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "CommandLine": "C:\\TOMWare\\sample_in\\sample.exe --child"
+  },
+  {
+    "EventID": 8,
+    "UtcTime": "2026-12-11 20:00:01.200",
+    "RecordID": 100017,
+    "SourceProcessId": 4000,
+    "TargetProcessId": 4100,
+    "SourceImage": "C:\\TOMWare\\sample_in\\sample.exe"
+  },
+  {
+    "EventID": 10,
+    "UtcTime": "2026-12-11 20:00:01.200",
+    "RecordID": 100018,
+    "SourceProcessId": 4000,
+    "TargetProcessId": 4100,
+    "SourceImage": "C:\\TOMWare\\sample_in\\sample.exe",
+    "GrantedAccess": "0x1F0FFF"
+  },
+  {
+    "EventID": 5,
+    "UtcTime": "2026-12-11 20:00:03.000",
+    "RecordID": 100019,
+    "ProcessId": 4100,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe"
+  }
+]

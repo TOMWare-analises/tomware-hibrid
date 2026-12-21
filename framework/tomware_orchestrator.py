@@ -320,7 +320,7 @@ def run_cmd(
                 "peak_mem_mb": peak_mb,
                 "live_children_at_timeout": children,
                 "new_files": new_files,
-                "error": f"Timeout apos {timeout_sec}s",
+                "error": f"Timeout after {timeout_sec}s",
             }
     except FileNotFoundError as exc:
         return {
@@ -332,7 +332,7 @@ def run_cmd(
             "peak_mem_mb": 0.0,
             "live_children_at_timeout": [],
             "new_files": [],
-            "error": f"Executavel nao encontrado: {exc}",
+            "error": f"Executable not found: {exc}",
         }
     except Exception as exc:
         return {
@@ -344,7 +344,7 @@ def run_cmd(
             "peak_mem_mb": 0.0,
             "live_children_at_timeout": [],
             "new_files": [],
-            "error": f"Falha ao executar processo: {exc}",
+            "error": f"Failed to execute process: {exc}",
         }
 
 
@@ -648,25 +648,25 @@ def main() -> int:
     args = ap.parse_args()
 
     ui = UI(use_color=not args.no_color)
-    ui.banner(f"TOMWare.M — Monitor Híbrido de Análise | Amostra: {os.path.basename(args.sample)}")
+    ui.banner(f"TOMWare.M — Hybrid Analytics Monitor | Sample: {os.path.basename(args.sample)}")
 
     # ------------------------------------------------------------------
     # STEP 1: Pre-flight validation checklist
     # ------------------------------------------------------------------
-    ui.step(1, 6, "Validação de Pré-Requisitos do Experimento")
+    ui.step(1, 6, "Experiment Pre-Requisitos Validation")
     missing = False
     for label, path_str in [
-        ("Binário Alvo (--sample)", args.sample),
+        ("Target Binary (--sample)", args.sample),
         ("Intel Pin (--pin)", args.pin),
         ("Pintool TOMWare (--tomware-dll)", args.tomware_dll),
     ]:
         if Path(path_str).exists():
             ui.ok(f"{label}: {path_str}")
         else:
-            ui.err(f"{label} não encontrado: {path_str}")
+            ui.err(f"{label} not found: {path_str}")
             missing = True
     if missing:
-        ui.err("Execução abortada: corrija os caminhos acima antes de rodar.")
+        ui.err("Execution aborted: correct the above paths before running.")
         return 2
 
     sample_args = args.sample_args.split() if args.sample_args.strip() else []
@@ -696,7 +696,7 @@ def main() -> int:
         ui.err(
             "Tokens desconhecidos em --modules (abortando)",
             "invalidos=" + ", ".join(unknown_modules)
-            + " | use Transp-Structural,Transp-Temporal,Overhead ou -ms/-mt/-mo/-da",
+            + " | use Transp-Structural,Transp-Temporal,Overhead or -ms/-mt/-mo/-da",
         )
         return 5
 
@@ -709,31 +709,31 @@ def main() -> int:
     # ------------------------------------------------------------------
     # STEP 2: Phase 1 — Static Triage & Evasion Indicators
     # ------------------------------------------------------------------
-    ui.step(2, 6, "Fase 1 — Triagem Estática e Identificação de Técnicas Evasivas")
+    ui.step(2, 6, "Phase 1 — Static Screening and Identification of Evasive Techniques")
     print(f"================ [PHASE 1: STATIC TRIAGE] {args.sample} ================", flush=True)
     try:
         data = read_sample_bytes(args.sample)
         triage = analyze_pe_bytes(data, os.path.basename(args.sample))
     except Exception as exc:
-        ui.err("Falha na Triagem Estática do PE", str(exc))
+        ui.err("PE Static Screening Failed", str(exc))
         return 3
 
     triage_path = out_dir / f"{tag}_phase1_static.json"
     triage_path.write_text(json.dumps(triage, indent=2), encoding="utf-8")
     packers = triage.get("packers_detected", [])
-    packer_str = ", ".join(packers) if packers else "Nenhum detectado"
+    packer_str = ", ".join(packers) if packers else "None detected"
     imp_sum = triage.get("imports_summary", {})
     tls_dir = triage.get("tls_directory", {})
     ui.ok(
-        f"PE analisado em memória | Arch={triage['arch']} | "
-        f"Entropia={triage['entropy']} (max_sec={triage.get('max_section_entropy', 0.0)}) | "
+        f"PE parsed in memory | Arch={triage['arch']} | "
+        f"Entropy={triage['entropy']} (max_sec={triage.get('max_section_entropy', 0.0)}) | "
         f"IAT={imp_sum.get('dll_count', 0)} DLLs/{imp_sum.get('function_count', 0)} APIs | "
         f"TLS_cb={tls_dir.get('callback_count', 0)} | "
-        f"Empacotador={packer_str} | Empacotado={triage['is_packed_or_obfuscated']}"
+        f"Packer={packer_str} | Packed={triage['is_packed_or_obfuscated']}"
     )
     if triage.get("heavens_gate_hint"):
         ui.warn(
-            "[HEAVEN'S GATE HINT] Padrão x86->x64 (CS=0x33) detectado em seção executável — "
+            "[HEAVEN'S GATE HINT] Pattern x86->x64 (CS=0x33) detected in executable section — "
             "Pin 3.28 encerra em FAR RET (Park Alg. 21 / Janus SURE 2026)."
         )
 
@@ -744,9 +744,9 @@ def main() -> int:
     ]
     if packers or high_ent_secs or triage.get("is_packed_or_obfuscated"):
         ui.warn(
-            f"[EMPACOTADOR/OFUSCAÇÃO] Packers={packer_str} | "
-            f"Seções alta entropia={high_ent_secs if high_ent_secs else 'Nenhuma'} -> "
-            "evasões podem estar ocultas até o unpacking dinâmico."
+            f"[EMPACOTADOR/OFUSCATION] Packers={packer_str} | "
+            f"Sections high entropy={high_ent_secs if high_ent_secs else 'None'} -> "
+            "evasions may be hidden until dynamic unpacking."
         )
 
     static_found_any = False
@@ -759,32 +759,32 @@ def main() -> int:
                 tech_key,
                 TAXONOMY_CATALOG.get(
                     norm_key,
-                    (tech_key, mod, f"Contramedida do módulo {mod} ({m['flag']})", "TA0005"),
+                    (tech_key, mod, f"{mod} module countermeasure ({m['flag']})", "TA0005"),
                 ),
             )
             sample_hits = ", ".join(hits[:8]) + ("..." if len(hits) > 8 else "")
             ui.warn(
-                f"[ESTÁTICA] Técnica Evasiva: {ui.bold(human)} ({mitre})\n"
-                f"      ↳ APIs/Funções/Parâmetros : {sample_hits}\n"
-                f"      ↳ Contramedida            : {ui.green(cm_desc)} [{ui.cyan(mod_label)} {m['flag']}]"
+                f"[STATIC] Evasive Technique: {ui.bold(human)} ({mitre})\n"
+                f" ↳ APIs/Functions/Parameters : {sample_hits}\n"
+                f" ↳ Countermeasure : {ui.green(cm_desc)} [{ui.cyan(mod_label)} {m['flag']}]"
             )
     if not static_found_any:
-        ui.ok("Nenhum indicador estático explícito de técnica evasiva encontrado na tabela de imports/strings.")
+        ui.ok("No explicit static indicators of evasive techniques found in imports/strings.'s table")
 
     # ------------------------------------------------------------------
     # STEP 3: Adaptive Module Planner
     # ------------------------------------------------------------------
-    ui.step(3, 6, "Planejador Adaptativo — Seleção de Módulos e Contramedidas")
+    ui.step(3, 6, "Adaptive Planner — Module Selection and Countermeasures")
     flags = forced_flags if forced_flags else triage["recommended_flags"]
     if not flags:
         flags = ["-ms", "-mt", "-mo"]
-    plan_source = "override manual (--modules)" if forced_flags else "planejamento automático (Fase 1)"
-    ui.ok(f"Modo de seleção: {plan_source} | Flags Fase 2: {ui.bold(' '.join(flags))}")
+    plan_source = "manual override (--modules)" if forced_flags else "automatic planning (Phase 1)"
+    ui.ok(f"Selection mode: {plan_source} | Flags Phase 2: {ui.bold(' '.join(flags))}")
     for mod in ("Transp-Structural", "Transp-Temporal", "Overhead"):
         m = triage["modules"][mod]
         active = m["flag"] in flags
         badge = ui.green("ATIVADO ") if active else ui.dim("INATIVO ")
-        print(f"      • {mod:18s} ({m['flag']}) : [{badge}] | técnicas evasivas={list(m['indicators'].keys())}", flush=True)
+        print(f" • {mod:18s} ({m['flag']}) : [{badge}] | evasive techniques={list(m['indicators'].keys())}", flush=True)
 
     # Select 32-bit vs 64-bit Pintool automatically based on Phase 1 PE arch
     active_dll = args.tomware_dll
@@ -801,35 +801,35 @@ def main() -> int:
         found32 = next((str(c) for c in candidates if c.exists()), "")
         if found32:
             active_dll = found32
-            ui.ok(f"Binário 32-bit (x86) detectado -> Pintool 32-bit selecionado automaticamente: {active_dll}")
+            ui.ok(f"Binary 32-bit (x86) detected -> Pintool 32-bit automatically selected: {active_dll}")
         else:
             ui.err(
-                "Binário 32-bit (x86) detectado, mas TOMWare32.dll não foi encontrada.",
-                "Informe --tomware-dll32 <caminho> ou compile Release|Win32."
+                "Binary 32-bit (x86) detected, but TOMWare32.dll was not found.",
+                "Enter --tomware-dll32 <path> or compile Release|Win32."
             )
             return 4
 
     # ------------------------------------------------------------------
     # STEP 4: Phase 2 — Round 1 (Pin ONLY Baseline)
     # ------------------------------------------------------------------
-    ui.step(4, 6, f"Fase 2 (Rodada 1/2) — Baseline Intel Pin ({triage.get('arch', 'x64')}) SEM Contramedidas")
+    ui.step(4, 6, f"Phase 2 (Round 1/2) — Baseline Intel Pin ({triage.get('arch', 'x64')}) WITHOUT Countermeasures")
     print("================ [PHASE 2: DYNAMIC A/B INTERCEPTION] ================", flush=True)
     round1_cmd = [args.pin, "-t", active_dll, "-q", "--", args.sample, *sample_args]
     track_dir = Path(args.track_workdir).resolve() if args.track_workdir.strip() else None
     r1 = run_cmd(round1_cmd, timeout_sec=args.timeout, track_workdir=track_dir)
     if r1["timed_out"]:
-        ui.warn(f"Rodada 1 atingiu timeout ({args.timeout}s) | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
+        ui.warn(f"Round 1 reached the timeout ({args.timeout}s) | time={r1['elapsed_ms']}ms | peak_mem={r1['peak_mem_mb']}MB")
     elif r1["returncode"] == 0:
-        ui.ok(f"Rodada 1 concluída | ExitCode=0 | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB")
+        ui.ok(f"Round 1 completed | ExitCode=0 | time={r1['elapsed_ms']}ms | peak_mem={r1['peak_mem_mb']}MB")
     elif r1["returncode"] in (1,):
         # EvasiveMalwareSim uses exit 1 when gates fail — expected under Pin baseline.
         ui.warn(
-            f"Rodada 1 ExitCode=1 (oracle gates falharam sob Pin — esperado) | "
-            f"tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB"
+            f"Round 1 ExitCode=1 (oracle gates failed under Pin — expected) | "
+            f"time={r1['elapsed_ms']}ms | peak_mem={r1['peak_mem_mb']}MB"
         )
     else:
         ui.err(
-            f"Rodada 1 encerrada com ExitCode={r1['returncode']} | tempo={r1['elapsed_ms']}ms | mem_pico={r1['peak_mem_mb']}MB",
+            f"Round 1 ended with ExitCode={r1['returncode']} | time={r1['elapsed_ms']}ms | peak_mem={r1['peak_mem_mb']}MB",
             r1["error"] or r1["stderr"],
         )
     for line in r1["stdout"].strip().splitlines():
@@ -844,7 +844,7 @@ def main() -> int:
     )
     pin_prefix = ["-smc_strict"] if smc_strict_enabled else []
     smc_note = " | -smc_strict" if smc_strict_enabled else ""
-    ui.step(5, 6, f"Fase 2 (Rodada 2/2) — Intel Pin + TOMWare.M ({triage.get('arch', 'x64')} | {' '.join(flags)} -mc{smc_note})")
+    ui.step(5, 6, f"Phase 2 (Round 2/2) — Intel Pin + TOMWare.M ({triage.get('arch', 'x64')} | {' '.join(flags)} -mc{smc_note})")
     events_path = out_dir / f"{tag}_phase2_events.json"
     round2_cmd = [
         args.pin, *pin_prefix, "-t", active_dll, *flags, "-mc", "-mcf", str(events_path), "-q",
@@ -852,11 +852,11 @@ def main() -> int:
     ]
     r2 = run_cmd(round2_cmd, timeout_sec=args.timeout, track_workdir=track_dir)
     if r2["timed_out"]:
-        ui.warn(f"Rodada 2 atingiu timeout ({args.timeout}s) | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB")
+        ui.warn(f"Round 2 reached the timeout ({args.timeout}s) | time={r2['elapsed_ms']}ms | peak_mem={r2['peak_mem_mb']}MB")
     elif r2["returncode"] == 0:
-        ui.ok(f"Rodada 2 concluída | ExitCode=0 | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB")
+        ui.ok(f"Round 2 completed | ExitCode=0 | time={r2['elapsed_ms']}ms | peak_mem={r2['peak_mem_mb']}MB")
     else:
-        ui.err(f"Rodada 2 encerrada com ExitCode={r2['returncode']} | tempo={r2['elapsed_ms']}ms | mem_pico={r2['peak_mem_mb']}MB", r2["error"] or r2["stderr"])
+        ui.err(f"Round 2 ended with ExitCode={r2['returncode']} | time={r2['elapsed_ms']}ms | peak_mem={r2['peak_mem_mb']}MB", r2["error"] or r2["stderr"])
     for line in r2["stdout"].strip().splitlines():
         print(f"    | {line}", flush=True)
 
@@ -866,35 +866,35 @@ def main() -> int:
     gate_triage = compare_oracle_gates(oracle_r1, oracle_r2)
     if not gate_triage.get("parse_ok"):
         ui.err(
-            "GATE TRIAGE invalido — stdout sem PROFILE=/PAYLOAD_EXECUTED= (nao assumir all_cleared)",
+            "GATE TRIAGE invalid — stdout without PROFILE=/PAYLOAD_EXECUTED= (do not assume all_cleared)",
             f"r1_parse={oracle_r1.get('parse_ok')} r2_parse={oracle_r2.get('parse_ok')}",
         )
     elif oracle_r1["failed_gates"] or oracle_r2["failed_gates"] or oracle_r1["profile"] or oracle_r2["profile"]:
-        ui._safe_print(f"\n  {ui.cyan('[GATE TRIAGE: Pin Nativo vs TOMWare.M]')}")
+        ui._safe_print(f"\n  {ui.cyan('[GATE TRIAGE: Native Pin vs TOMWare.M]')}")
         prof = oracle_r2.get("profile") or oracle_r1.get("profile") or "?"
         ui._safe_print(
             f"    • Profile          : {prof}\n"
-            f"    • Pin FAILED_GATES : {oracle_r1['failed_gate_count']} | payload={oracle_r1['payload_executed']}\n"
-            f"    • TOMWare FAILED   : {oracle_r2['failed_gate_count']} | payload={oracle_r2['payload_executed']}"
+            f" • Pin FAILED_GATES : {oracle_r1['failed_gate_count']} | payload={oracle_r1['payload_executed']}\n"
+            f" • TOMWare FAILED : {oracle_r2['failed_gate_count']} | payload={oracle_r2['payload_executed']}"
         )
         if gate_triage["cleared_by_tomware"]:
-            ui.ok(f"Gates limpos pela politica ({len(gate_triage['cleared_by_tomware'])}):")
+            ui.ok(f"Gates cleared by the policy ({len(gate_triage['cleared_by_tomware'])}):")
             for item in gate_triage["cleared_by_tomware"]:
                 ui._safe_print(
                     f"      {ui.green('✓')} {item['gate']}  "
                     f"[{item['channel']}] → {item['countermeasure']} ({item['module_flags']})"
                 )
         if gate_triage["remaining_after_tomware"]:
-            ui.warn(f"Gates ainda falhando sob TOMWare ({len(gate_triage['remaining_after_tomware'])}):")
+            ui.warn(f"Gates still failing under TOMWare ({len(gate_triage['remaining_after_tomware'])}):")
             for item in gate_triage["remaining_after_tomware"]:
                 ui._safe_print(
                     f"      {ui.yellow('!')} {item['gate']}  "
-                    f"[{item['channel']}] → esperado: {item['countermeasure']} ({item['module_flags']})"
+                    f"[{item['channel']}] → expected: {item['countermeasure']} ({item['module_flags']})"
                 )
         elif gate_triage["all_cleared"]:
-            ui.ok("Todos os gates limpos — PAYLOAD_EXECUTED=true sob TOMWare.M")
+            ui.ok("All gates cleared — PAYLOAD_EXECUTED=true under TOMWare.M")
         if gate_triage["introduced_under_tomware"]:
-            ui.warn("Gates novos sob TOMWare (nao presentes no Pin nativo):")
+            ui.warn("New gates under TOMWare (not present in native Pin):")
             for item in gate_triage["introduced_under_tomware"]:
                 ui._safe_print(f"      {ui.yellow('!')} {item['gate']}  [{item['channel']}]")
 
@@ -903,27 +903,27 @@ def main() -> int:
     t_ratio = round(r2["elapsed_ms"] / r1["elapsed_ms"], 2) if r1["elapsed_ms"] > 0 else 0.0
     m_delta = round(r2["peak_mem_mb"] - r1["peak_mem_mb"], 2)
     ui._safe_print(
-        f"\n  {ui.cyan('[OVERHEAD REAL: Pin Nativo vs TOMWare.M]')}\n"
-        f"    • Tempo   : Pin={r1['elapsed_ms']}ms | TOMWare.M={r2['elapsed_ms']}ms | Delta={t_delta:+.1f}ms ({t_ratio}x)\n"
-        f"    • Memória : Pin={r1['peak_mem_mb']}MB | TOMWare.M={r2['peak_mem_mb']}MB | Delta={m_delta:+.2f}MB\n"
-        f"    • Nota    : wall-clock do lab (nao e o relogio virtual -mo visto pela amostra)"
+        f"\n  {ui.cyan('[ACTUAL OVERHEAD: Native Pin vs TOMWare.M]')}\n"
+        f"    • Time    : Pin={r1['elapsed_ms']}ms | TOMWare.M={r2['elapsed_ms']}ms | Delta={t_delta:+.1f}ms ({t_ratio}x)\n"
+        f" • Memory : Pin={r1['peak_mem_mb']}MB | TOMWare.M={r2['peak_mem_mb']}MB | Delta={m_delta:+.2f}MB\n"
+        f"    • Note    : lab wall-clock (this is not the -mo virtual clock seen by the sample)"
     )
 
     # ------------------------------------------------------------------
     # STEP 6: Runtime Evasion Breakdown, Correlation & Final Verdict
     # ------------------------------------------------------------------
-    ui.step(6, 6, "Telemetria Dinâmica, Contramedidas Acionadas e Veredito Final")
+    ui.step(6, 6, "Dynamic Telemetry, Triggered Countermeasures and Final Verdict")
     events: Dict[str, Any] = {}
     module_summary: Dict[str, Any] = {}
     if events_path.exists():
         try:
             events = json.loads(events_path.read_text(encoding="utf-8"))
             module_summary = summarize_telemetry_by_module(events)
-            ui.ok(f"Telemetria Schema v2 carregada: {events_path}")
+            ui.ok(f"Telemetry Schema v2 loaded: {events_path}")
         except Exception as exc:
-            ui.err("Erro ao ler JSON de telemetria da Fase 2", str(exc))
+            ui.err("Error reading Phase 2 telemetry JSON", str(exc))
     else:
-        ui.err(f"Arquivo de telemetria não foi gerado: {events_path}")
+        ui.err(f"Telemetry file was not generated: {events_path}")
 
     print("\n================ [HYBRID SUMMARY BY MODULE] ================", flush=True)
     runtime_evasions = 0
@@ -947,26 +947,26 @@ def main() -> int:
                     leaf_key, (leaf_key, mod, mod, "TA0005")
                 )
                 ui.warn(
-                    f"[DINÂMICA] Técnica Confirmada no Alvo: {ui.bold(human)} ({leaf_key} | {mitre})\n"
-                    f"      ↳ Contramedida : {ui.green(cm_desc)} [{mod_label}]\n"
-                    f"      ↳ Métricas     : alvo={tgt} | ruído_SO={sys_n} | mitigadas={mit} | direct_syscalls={dsys}"
+                    f"[DYNAMIC] Technique Confirmed on Target: {ui.bold(human)} ({leaf_key} | {mitre})\n"
+                    f" ↳ Countermeasure: {ui.green(cm_desc)} [{mod_label}]\n"
+                    f" ↳ Metrics: target={tgt} | noise_SO={sys_n} | mitigated={mit} | direct_syscalls={dsys}"
                 )
 
     signal_tiers = classify_evasion_signal_tiers(module_summary)
     verdict = events.get("evasion_verdict", {})
     if verdict.get("evasion_detected"):
         ui.warn(
-            f"VEREDITO FINAL: {ui.bold('EVASÃO DETECTADA E CONTIDA')} | "
-            f"confiança={signal_tiers['confidence']} "
+            f"FINAL VERDICT: {ui.bold('EVASION DETECTED AND CONTAINED')} | "
+            f"confidence={signal_tiers['confidence']} "
             f"(TierA={len(signal_tiers['tier_a_high_signal'])} TierB={len(signal_tiers['tier_b_dual_use'])}) | "
-            f"técnicas_alvo={verdict.get('distinct_target_techniques', 0)} | "
-            f"chamadas_alvo={verdict.get('total_target_evasion_calls', 0)} | "
-            f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
+            f"target_techniques={verdict.get('distinct_target_techniques', 0)} | "
+            f"target_calls={verdict.get('total_target_evasion_calls', 0)} | "
+            f"filtered_OS_noise={verdict.get('total_system_noise_calls', 0)}"
         )
     elif events:
         ui.ok(
-            f"VEREDITO FINAL: {ui.green('NENHUMA EVASÃO DO ALVO (COMPORTAMENTO BENIGNO / 0% FP)')} | "
-            f"ruído_SO_filtrado={verdict.get('total_system_noise_calls', 0)}"
+            f"FINAL VERDICT: {ui.green('NO TARGET EVASION (BENIGN BEHAVIOR / 0% FP)')} | "
+            f"filtered_OS_noise={verdict.get('total_system_noise_calls', 0)}"
         )
 
     r1_traj = classify_trajectory(r1)
@@ -1003,7 +1003,7 @@ def main() -> int:
     skew = events.get("skew_mask", {}) if isinstance(events, dict) else {}
     if skew:
         ui._safe_print(
-            f"\n  {ui.cyan('[CALIBRACAO JIT / -mo (telemetria da DLL)]')}\n"
+            f"\n {ui.cyan('[JIT CALIBRATION / -mo (DLL telemetry)]')}\n"
             f"    • jit_ns_per_ins          = {skew.get('jit_ns_per_ins', 'n/a')}\n"
             f"    • qpc_freq_hz             = {skew.get('qpc_freq_hz', 'n/a')}\n"
             f"    • traces_compiled         = {skew.get('traces_compiled', 'n/a')}\n"
@@ -1048,7 +1048,7 @@ def main() -> int:
             "pin_peak_mem_mb": r1.get("peak_mem_mb", 0.0),
             "tomware_peak_mem_mb": r2.get("peak_mem_mb", 0.0),
             "mem_delta_mb": m_delta,
-            "note": "wall-clock do laboratorio; relogio virtual da amostra esta em -mo / skew_mask",
+            "note": "lab wall-clock; the sample virtual clock is in -mo / skew_mask",
         },
         "skew_mask_calibration": skew,
         "phase2_module_actions": module_summary,
@@ -1057,12 +1057,12 @@ def main() -> int:
     }
     report_path = out_dir / f"{tag}_hybrid_report.json"
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    ui.ok(f"Relatório híbrido salvo em: {report_path}")
+    ui.ok(f"Hybrid report saved in: {report_path}")
     print("  Evasion Verdict:", json.dumps(report["evasion_verdict"]), flush=True)
 
     # Non-zero exit on infra / invalid triage — oracle gate fail (exit 1) on R1 is OK.
     if r1["timed_out"] or r2["timed_out"]:
-        ui.err("Harness: timeout em Round 1 ou Round 2")
+        ui.err("Harness: timeout in Round 1 or Round 2")
         return 10
     if r1["returncode"] not in (0, 1) or r2["returncode"] not in (0, 1):
         ui.err(
@@ -1071,10 +1071,10 @@ def main() -> int:
         )
         return 11
     if not gate_triage.get("parse_ok"):
-        ui.err("Harness: oracle stdout nao parseavel (PROFILE/PAYLOAD ausentes)")
+        ui.err("Harness: oracle stdout not parseable (missing PROFILE/PAYLOAD)")
         return 12
     if not events_path.exists():
-        ui.err("Harness: telemetria -mcf ausente apos Round 2")
+        ui.err("Harness: -mcf telemetry missing after Round 2")
         return 13
     return 0
 

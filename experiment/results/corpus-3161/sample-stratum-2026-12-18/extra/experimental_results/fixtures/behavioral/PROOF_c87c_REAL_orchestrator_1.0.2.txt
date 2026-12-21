@@ -1,0 +1,225 @@
+[ISOLATED RUN] progress=988/3161  category=malware  sample=c87c25e553cfef58  max_timeout=600s  idle_stop=30s
+[ISOLATED RUN] snapshot=tomware_v3_ready  sample=C:\TOMWare\sample_in\malware_c87c25e553cfef58.exe
+
+==============================================================================
+  TOMWare.M - Hybrid Analysis Monitor | Sample: malware_c87c25e553cfef58.exe
+==============================================================================
+
+[1/8] Experiment Pre-Flight & Environment Validation
+  [✓] Target Binary (--sample): C:\TOMWare\sample_in\malware_c87c25e553cfef58.exe
+  [✓] Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [✓] TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [✓] Provenance | RunID=run-907033411bdf | Protocol=3.2.0-scientific | SampleSHA256=C87C25E553CFEF58...
+
+[2/8] Static Analysis & Taxonomy-Based Identification
+================ [PHASE 1: STATIC ANALYSIS] C:\TOMWare\sample_in\malware_c87c25e553cfef58.exe ================
+  [✓] PE parsed in memory | Arch=x64 | Entropy=6.37 (max_sec=6.22) | IAT=2 DLLs/137 APIs | TLS_cb=3 | Packer=MPRESS | Packed=True
+  [!] [PACKER/OBFUSCATION] Packers=MPRESS | High-entropy sections=None -> evasions may remain hidden until dynamic unpacking.
+  [!] [STATIC] Evasion Technique: PEB/Heap/Syscall Anti-Debug (T1622)
+      -> APIs/Functions/Params : IsDebuggerPresent, NtQueryInformationProcess, OutputDebugString, NtClose, GetThreadContext
+      -> Countermeasure        : AntiDebugMask (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: PIN_* Environment Inspection (T1497.001)
+      -> APIs/Functions/Params : GetEnvironmentStrings, GetEnvironmentVariable
+      -> Countermeasure        : SanitizePinEnvVars (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: Command-Line Launcher Inspection (T1497.001)
+      -> APIs/Functions/Params : GetCommandLine
+      -> Countermeasure        : CmdLineSanitizer (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: Process & Handle Enumeration (T1057)
+      -> APIs/Functions/Params : CreateToolhelp32Snapshot, Process32First, Module32First, NtQuerySystemInformation, EnumProcesses, OpenProcess, GetModuleFileName
+      -> Countermeasure        : ProcessEnumMask (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: Code-Cache RWX Signature Scan (T1497.001)
+      -> APIs/Functions/Params : VirtualQuery, frida, GetAdaptersInfo, GetAdaptersAddresses, RegOpenKeyEx, NtCreateFile, CPUID
+      -> Countermeasure        : CodeCacheHider (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: TLS Callback / Slot Inspection (T1622)
+      -> APIs/Functions/Params : TlsAlloc, TlsGetValue, PE_TLS_Callbacks(3)
+      -> Countermeasure        : TlsSlotGuard (-ms) [Transp-Structural -ms]
+  [!] [STATIC] Evasion Technique: Anti-DBI Exception Traps (2D/F1) (T1497.001)
+      -> APIs/Functions/Params : SetUnhandledExceptionFilter, AddVectoredExceptionHandler
+      -> Countermeasure        : TrapNormalizer (-mt) [Transp-Temporal -mt]
+  [!] [STATIC] Evasion Technique: PAGE_GUARD & NX/DEP Enforcement (T1497.001)
+      -> APIs/Functions/Params : VirtualProtect
+      -> Countermeasure        : ShadowPageEnforcer (-mt) [Transp-Temporal -mt]
+  [!] [STATIC] Evasion Technique: Working-Set RAM Overhead Check (T1497.001)
+      -> APIs/Functions/Params : GetProcessMemoryInfo
+      -> Countermeasure        : WorkingSetCompensator (-mt) [Transp-Temporal -mt]
+  [!] [STATIC] Evasion Technique: JIT Compilation Latency (RDTSC) (T1497.003)
+      -> APIs/Functions/Params : QueryPerformanceCounter, GetTickCount, GetTickCount64, GetSystemTimeAsFileTime, SleepEx
+      -> Countermeasure        : JitCycleClamp (-mo) [Overhead -mo]
+  [!] [STATIC] Evasion Technique: Process/Thread CPU-Time Skew (T1497.003)
+      -> APIs/Functions/Params : GetProcessTimes
+      -> Countermeasure        : CpuTimeScaler (-mo) [Overhead -mo]
+  [!] [STATIC] Evasion Technique: DLL LoadLibrary Latency Check (T1497.003)
+      -> APIs/Functions/Params : LoadLibraryW, LoadLibraryEx
+      -> Countermeasure        : LoaderLatencyAbsorber (-mo) [Overhead -mo]
+
+[3/8] Adaptive Planner & Configuration Selection
+  [✓] Selection mode: automatic planning (Phase 1) | Phase 2 Flags: -ms -mt -mo
+      - Transp-Structural  (-ms) : [ENABLED ] | evasion_techniques=['Debug Flag', 'Environment Variables', 'Command-Line Arguments', 'Process Handles / Parent Process', 'Cache Signature / Code Patterns / DBI Fingerprints', 'Thread Local Storage']
+      - Transp-Temporal    (-mt) : [ENABLED ] | evasion_techniques=['Unsupported Behaviors', 'Memory Page Guard', 'RAM Usage']
+      - Overhead           (-mo) : [ENABLED ] | evasion_techniques=['Compiling Time / Execution Time', 'CPU Time', 'Loading Time']
+
+[4/8] Experimental Baseline Execution (Round 1/2: Pin Baseline x64)
+================ [PHASE 2: DYNAMIC ANALYSIS] ================
+  [✗] Round 1 exited with ExitCode=2 | time=1507.1ms | peak_mem=3.76MB
+      ↳ runtime: g 1: unexpected return pc for syscall.GetConsoleMode called from 0xc00006ddd8
+      ↳ stack: frame={sp:0xc00006dd40, fp:0xc00006dd88} stack=[0xc000066000,0xc00006e000)
+      ↳ 0x000000c00006dc40:  0x00007ff6d0a49108 <runtime.gopanic+0x0000000000000128>  0x0000000000000000
+      ↳ 0x000000c00006dc50:  0x0000000000000000  0x000000c00006de10
+      ↳ 0x000000c00006dc60:  0x00007ffbf8055600  0x00007ff6d0d48a80
+      ↳ 0x000000c00006dc70:  0x0000000000000000  0x00007ff6d0d48a80
+
+[5/8] TOMWare.M Dynamic Analysis (Round 2/2: x64 | -ms -mt -mo -mc | -smc_strict)
+  [✗] Round 2 exited with ExitCode=2 | time=4506.6ms | peak_mem=3.76MB
+      ↳ unexpected fault address 0x7e00000021
+      ↳ fatal error: fault
+      ↳ [signal 0xc0000005 code=0x0 addr=0x7e00000021 pc=0x7ff6d0a24dd9]
+      ↳
+      ↳ goroutine 1 gp=0xc00003c000 m=0 mp=0x7ff6d10320c0 [running, locked to thread]:
+      ↳ runtime.throw({0x7ff6d0da4f53?, 0x0?})
+
+  [WALL-CLOCK OVERHEAD: Native Pin vs TOMWare.M]
+    - Time   : Pin=1507.1ms | TOMWare.M=4506.6ms | Delta=+2999.5ms (2.99x)
+    - Memory : Pin=3.76MB | TOMWare.M=3.76MB | Delta=+0.00MB
+    - Note   : lab wall-clock (not the virtualized -mo clock seen by the sample)
+
+[6/8] Dynamic Telemetry & Forensic Evidence
+  [✓] Schema v2 telemetry loaded: C:\TOMWare\ci_isolated\malware\c87c25e553cfef58\malware_c87c25e553cfef58_phase2_events.json
+
++--------------------------------------------------------------------------------------+
+| [PHASE 2: DYNAMIC ANALYSIS - A/B INTERCEPTION SUMMARY]                               |
++--------------------+------------------+------------------+---------------------------+
+| Metric             | Pin Baseline     | TOMWare.M        | Delta / Note              |
++--------------------+------------------+------------------+---------------------------+
+| Status / ExitCode  | ExitCode=2       | ExitCode=2       | R1=exited(rc=2) / R2=e... |
+| Wall-Clock Time    |        1507.1 ms |        4506.6 ms |  +2999.5 ms (2.99x)       |
+| Peak Memory        |          3.76 MB |          3.76 MB |    +0.00 MB               |
+| Traces Compiled    | -                |           14,042 | JIT:   58.5 ns/ins        |
+| Sleep/RDTSC/QPC    | -                | 0 / 1 / 0        | 0 regressions (-mo)       |
++--------------------+------------------+------------------+---------------------------+
+
++--------------------------------------------------------------------------------------+
+| [DYNAMIC TELEMETRY BY MODULE]                                                        |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Module             | Intercepted | Mitigated | Target Calls | OS Noise | Techniques  |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Transp-Structural  |          41 |        41 |           16 |        2 | debug_flag, |
+| Transp-Temporal    |           0 |         0 |            0 |        0 |             |
+| Overhead           |      14,143 |    13,891 |          253 |        0 | compiling_t |
++--------------------+-------------+-----------+--------------+----------+-------------+
+
++--------------------------------------------------------------------------------------+
+| [OBSERVATION (L1) & INTERVENTION (L2) TIMING (QPC)]                                  |
++---------------------------+----------------+------------------------+----------------+
+| Technique (MITRE)         | Observation L1 | Intervention L2        | Timing (QPC)   |
++---------------------------+----------------+------------------------+----------------+
+| debug_flag (T1622)        | [OBSERVED/L1]  | [APPLIED/L2]           | T_obs: 149.2ms |
+| -> AntiDebugMask (-ms)    | target=16      | interv=34              | RecLat:0.14us  |
+| execution_time (T1497.003 | [OBSERVED/L1]  | [APPLIED/L2]           | T_obs: 149.2ms |
+| -> SkewMask (-mo)         | target=253     | interv=2               | RecLat:0.14us  |
++---------------------------+----------------+------------------------+----------------+
+
++--------------------------------------------------------------------------------------+
+| [EXACT EVASION ARTIFACTS / ASM & API MECHANISM TRIGGERED BY TARGET]                  |
++----------+-------------------+-------------------------+--------------+--------------+
+| Time(ms) | Leaf              | Mechanism / Hook        | Origin       | Caller RVA   |
++----------+-------------------+-------------------------+--------------+--------------+
+|    149.2 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    149.5 | execution_time    | asm:rdtsc               | MAIN_EXE     | +0x6ccff     |
+|    248.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    249.5 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    277.5 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    301.8 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    318.0 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    318.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    324.0 | debug_flag        | NtSyscall (ntdll)       | MAIN_EXE     | +0x28db80    |
+|    327.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    327.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    328.4 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    336.4 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    339.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    339.3 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+|    343.2 | execution_time    | asm:mov [KUSER_SHARED_D | MAIN_EXE     | +0x6eb60     |
+| ... (+16 more DETAIL events in phase2_events.json; terminal shows 16/32 persisted) |
+| NOTE: detail log capped at 32 (Pintool); aggregate counters remain complete (target_calls=269) |
++----------+-------------------+-------------------------+--------------+--------------+
+
++--------------------------------------------------------------------------------------+
+| TELEMETRY SUMMARY : [OBSERVED/L1] DYNAMIC INDICATORS  ->  [APPLIED/L2] INTERVENTION RECORDED (L3: NOT_VERIFIED)
+| Heuristic Tier    : MODERATE_DUAL_USE (TierA=0, TierB=2) | T_obs: 149.2 ms | RecLat: 0.14 us | OS Noise Filtered: 2
+| Heuristic Note    : MODERATE_DUAL_USE = ambiguous benign-overlap signal; NOT conclusive evasive intent; NOT L3 efficacy
++--------------------------------------------------------------------------------------+
+
+  [JIT CALIBRATION / -mo (DLL Telemetry)]
+    - jit_ns_per_ins          = 58.5241
+    - qpc_freq_hz             = 10000000.0
+    - traces_compiled         = 14042
+    - jit_calibration_samples = 1574
+    - jit_compile_ticks_total = 110990
+    - rdtsc_virtualized       = 1
+
+[7/8] Scientific Outcome Validation
+
+  [10-DIMENSION SCIENTIFIC EVALUATION]
+    1. Detection      : DYNAMIC_OBSERVED_L1 (static_hyp=0, dynamic_L1=2, target_calls=269)
+    2. Evidence       : telemetry=OK_WITH_CAVEATS (persisted=32, detail_truncated=True, aggregates_intact=True) | heuristic_tier=MODERATE_DUAL_USE (independent axis)
+    3. Intervention   : COUNTERMEASURE_APPLIED (L2_recorded=2)
+    4. Efficacy (L3)  : NOT_VERIFIED (L3_verified=0) -- 2 intervention(s) recorded at L2, but 0 have independent L3 proof; intervention does NOT prove neutralization or efficacy.
+    5. Transparency   : NOT_VERIFIED (R1_rc=2, R2_rc=2) -- Process survival and/or matching ExitCode do NOT prove behavioral preservation without an independent behavioral baseline comparison.
+    6. Overhead       : Wall-clock delta +2999.5 ms (2.99x), peak WS delta +0.00 MB; measured in laboratory wall-clock domain (separate from virtualized -mo clock).
+    7. Compatibility  : COMPATIBLE_COMPLETE (R1=NORMAL_EXIT, R2=NORMAL_EXIT; comparison_validity=VALID)
+    8. Reliability    : SINGLE_RUN_PROVENANCE_VERIFIED (replicates=1, counters_ok=True)
+    9. Limitations    : 5 documented (listed below)
+       1. no_independent_L3_efficacy_evidence_in_single_sample_run
+       2. detail_event_log_capped_at_32_of_269_target_calls_(aggregate_counters_intact=True)
+       3. terminal_presentation_shows_at_most_16_of_32_persisted_detail_events
+       4. matching_exit_codes_do_not_prove_behavioral_equivalence
+       5. single_run_no_multi_baseline_B0_B4_replicates
+   10. Analyst Benefit: Provides 2 dynamically attributed mechanism(s) with origin/RVA/timing (T_obs=149.188 ms, OS noise filtered=2) to guide manual reverse engineering.
+
+  [EPISTEMIC SEPARATION]
+    - Observed Facts            : Arch=x64, Packed=False, R1=NORMAL_EXIT (rc=2, 1507.1ms), R2=NORMAL_EXIT (rc=2, 4506.6ms) | Dynamic target calls=269, direct syscalls=0, OS noise filtered=2 | Telemetry status=OK_WITH_CAVEATS (persisted=32, detail_truncated=True, aggregates_intact=True)
+    - Heuristic Classifications : Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent) | Signal confidence tier (HEURISTIC ONLY): MODERATE_DUAL_USE (TierA=0, TierB=2); not validity and not L3 efficacy
+    - Recorded Interventions L2 : debug_flag (T1622) -> COUNTERMEASURE_APPLIED [L2], execution_time (T1497.003) -> COUNTERMEASURE_APPLIED [L2]
+    - Verified Results L3       : None (NOT_VERIFIED -- no independent L3 proof)
+    - Inconclusive / Unverified : Behavioral preservation: NOT_VERIFIED | Countermeasure efficacy (L3): NOT_VERIFIED
+    - Experimental Limitations  :
+         * no_independent_L3_efficacy_evidence_in_single_sample_run
+         * detail_event_log_capped_at_32_of_269_target_calls_(aggregate_counters_intact=True)
+         * terminal_presentation_shows_at_most_16_of_32_persisted_detail_events
+         * matching_exit_codes_do_not_prove_behavioral_equivalence
+         * single_run_no_multi_baseline_B0_B4_replicates
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) — R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[8/8] Reproducibility, Integrity & Dataset Export
+  [✓] Hybrid report saved to: C:\TOMWare\ci_isolated\malware\c87c25e553cfef58\malware_c87c25e553cfef58_hybrid_report.json (SHA256=5D5B179E1CCA9609...)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ SHA-256:               C87C25E553CFEF58E858EDEB6EE9D1B7391F5EE164C4E3EC801A991823420BEA
+ Architecture / Packer: x64 / MPRESS
+ Experiment / Run ID:   TOMWare-Corpus-3161 / run-907033411bdf
+ Protocol / Taxonomy:   3.2.0-scientific (FROZEN_FOR_CORPUS_CAMPAIGN) / tomware-19leaf-v2
+ Exit Reason (R1 / R2): NORMAL_EXIT / NORMAL_EXIT
+ Target / OS Noise:     269 / 2
+ Evidence Levels:       L1_obs=2 | L2_interv=2 | L3_verified=0
+ Efficacy (L3 only):    NOT_VERIFIED
+ Transparency:          NOT_VERIFIED
+ Telemetry Integrity:   OK_WITH_CAVEATS (persisted=32, detail_truncated=True, aggregates_intact=True)
+ Heuristic Confidence:  MODERATE_DUAL_USE (independent of validity/efficacy)
+ Observation Validity:  R1=VALID | R2=VALID
+ Comparison Validity:   VALID
+ Behavior Eligibility:  EXCLUDED_NO_TELEMETRY
+ Signal Tier Gate:      DUAL_USE_ONLY (only dual-use leaves; reversal counts only in sensitivity analysis) → no rerun priority
+ Pairwise Class:        NOT_APPLICABLE
+ L3 Status:             NOT_VERIFIED
+ Allowed Claim:         "no behavioral claim (reason: EXCLUDED_NO_TELEMETRY)"
+ Validity Justification:Both rounds completed with complete observation; A/B comparison is experimentally valid.
+ Wall-Clock (R1 / R2):  1507.1 ms / 4506.6 ms | Peak WS: 3.76 MB
+ Overhead Comparable:   True
+ Counter Consistency:   True
+====================================================
+  Evasion Verdict: {"evasion_detected": true, "distinct_target_techniques": 2, "total_target_evasion_calls": 269, "total_system_noise_calls": 2, "direct_syscalls_detected": 0}
+[ISOLATED RUN] finished

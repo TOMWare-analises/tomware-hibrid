@@ -1,12 +1,12 @@
-%% TOMWare.M — fluxo de execução (Inicialização → Execução ativa → Finalização)
-%% Alinhado a imgs/tomware-fluxo-execucao-23072026.png e Instrumentation.cpp
+%% TOMWare.M — execution flow (Startup → Active execution → Termination)
+%% Aligned to imgs/tomware-execution-flow-23072026.png and Instrumentation.cpp
 %% Render: https://mermaid.live
 
 flowchart TB
-  subgraph init ["1. Inicialização"]
-    mainTw["TOMWare.M Principal / Pintool"]
-    params["Parâmetros<br/>-dd -dp -de -dm -do<br/>-da = todos"]
-    hooks["Ativar ganchos e wrappers"]
+  subgraph init ["1. Initialization"]
+    mainTw["TOMWare.M Main / Pintool"]
+    params["Parameters<br/>-dd -dp -de -dm -do<br/>-da = all"]
+    hooks["Enable hooks and wrappers"]
     mainTw --> params
     params --> mDe["SanitizePinEnvVars (-de)"]
     params --> mDp["ProcessEnum (-dp)"]
@@ -20,25 +20,25 @@ flowchart TB
     mDo --> hooks
   end
 
-  subgraph active ["2. Execução ativa e interceptação"]
-    app["Aplicação analisada"]
-    cms["Contramedidas modulares<br/>AntiDebug · ProcessEnum · SanitizePinEnvVars<br/>InstMemcmpMask · SkewMask"]
-    base["Base SO / DBI + Pin"]
-    app -->|"chamadas interceptadas"| cms
-    cms -->|"dados mascarados / filtrados"| app
-    cms -->|"solicitações filtradas"| base
-    base -->|"APIs reais"| cms
-    pe["(1) ProcessEnum — oculta pin.exe"]
+  subgraph active ["2. Active execution and interception"]
+    app["Application analyzed"]
+    cms["Modular countermeasures<br/>AntiDebug · ProcessEnum · SanitizePinEnvVars<br/>InstMemcmpMask · SkewMask"]
+    base["OS / DBI base + Pin"]
+    app -->|"intercepted calls"| cms
+    cms -->|"masked/filtered data"| app
+    cms -->|"filtered requests"| base
+    base -->|"real API calls"| cms
+    pe["(1) ProcessEnum — hides pin.exe"]
     mem["(2) InstMemcmpMask — memcmp + Signatures"]
-    skew["(3) SkewMask — overhead / tempo"]
+    skew["(3) SkewMask — overhead / time"]
     cms --- pe
     cms --- mem
     cms --- skew
   end
 
-  subgraph fini ["3. Finalização"]
-    endRun["Término da execução"]
-    collect["Coleta / relatório harness<br/>Result: outcome · tempo · saída"]
+  subgraph fini ["3. Finalization"]
+    endRun["End of execution"]
+    collect["Collection / report harness<br/>Result: outcome · time · output"]
     endRun --> collect
   end
 

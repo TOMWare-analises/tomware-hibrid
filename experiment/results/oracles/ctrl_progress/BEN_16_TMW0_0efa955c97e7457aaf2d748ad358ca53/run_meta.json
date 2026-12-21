@@ -3,7 +3,7 @@
     "run_id":  "0efa955c97e7457aaf2d748ad358ca53",
     "mode":  "TMW0",
     "collection_scope":  "Observed process cohort only; sampling can miss short-lived processes. Watched directories only; no global filesystem/registry/network coverage.",
-    "metrics_scope":  "Per-process sampled cumulative CPU and working set. peak_ws is maximum sampled sum of observed live working sets, not sum of individual peaks.",
+    "metrics_scope": "Per-process sampled cumulative CPU and working set. peak_ws is maximum sampled sum of observed live working sets, not sum of individual peaks.",
     "resource_collection_errors":  0,
     "stdout_partial":  false,
     "stderr_partial":  false,

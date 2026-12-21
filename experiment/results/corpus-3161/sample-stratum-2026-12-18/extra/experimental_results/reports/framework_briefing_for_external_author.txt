@@ -1,0 +1,301 @@
+TOMWare.M — Framework briefing for external review
+Protocol: 3.2.0-scientific | Status: FROZEN_FOR_CORPUS_CAMPAIGN
+Statistical unit: sample_per_stratum
+Taxonomy: tomware-19leaf-v2 | MITRE ATT&CK: 15.1 (TA0005)
+Document: design + current system behavior. Does not change the runtime.
+
+================================================================================
+1. WHAT IS TOMWARE.M
+================================================================================
+
+TOMWare.M is a hybrid anti-evasion analysis framework under Dynamic Binary
+Instrumentation (DBI), based on Intel Pin 3.28, with two separate scientific
+objectives:
+
+  (A) Observe and classify evasion / anti-analysis techniques in malware and
+      goodware (prevalence, mechanism, code origin, MITRE mapping).
+  (B) Apply transparent countermeasures (modules -ms / -mt / -mo) and record
+      the intervention — without automatically promoting that intervention to
+      “proven effectiveness”.
+
+The main experimental design of the isolated corpus is a paired A/B comparison on the same VM:
+
+  Round 1 (B1) = Pin only (instrumentation baseline)
+  Round 2 (B3) = Pin + TOMWare.M (policies/countermeasures)
+
+Conditions already defined in the protocol, but NOT present in the current
+corpus_isolated campaign:
+
+  B0 = native execution (without Pin)
+  B2 = Pin + empty pintool
+  B4 = multiple replicas (N≥3)
+
+In other words, the current definitive corpus addresses prevalence (RQ1) well and
+cost under Pin only partially (part of RQ3). Behavioral effectiveness (RQ2 / L3)
+is explicitly open (default NOT_VERIFIED).
+
+================================================================================
+2. LAYERED ARCHITECTURE (WHAT THE FRAMEWORK DOES, IN SEQUENCE)
+================================================================================
+
+L0 — Host (corpus orchestration)
+  - run_isolated_corpus.ps1: schedules up to 3,161 samples (1,161 malware + 2,000 benign)
+  - prepare_isolated_snapshot.ps1: freezes guest tomware_v3_ready
+  - validate_scientific_dataset.ps1: consolidates the scientific summary and statistics
+  - Append-only results in vm_results/corpus_isolated (without rewriting history)
+
+L1 — Guest VM (isolated execution; malware does NOT run on the host)
+  - run_one.ps1 → tomware_orchestrator.py
+  - Phase 1: static PE triage (arch, packer/RWX hints, imports/strings →
+    STATIC_INDICATOR hypotheses and an adaptive module plan)
+  - Phase 2:
+      R1: pin.exe + sample (without TOMWare policies)
+      R2: pin.exe + TOMWare.dll (x64) or TOMWare32.dll (x86) + module flags
+  - Timeout: hard 600 s; idle_stop 30 s (explicit policy; censored runs
+    must not enter overhead averages without appropriate treatment)
+
+L2 — Artifacts and scientific evaluation (per sample)
+  - *_phase1_static.json
+  - *_phase2_events.json (telemetry: leaves, counters, events with origin/RVA)
+  - *_hybrid_report.json (canonical v3 scientific report)
+  - Evaluation across 10 dimensions + epistemic separation into 6 blocks
+  - Gates: observation_validity, comparison_validity, overhead_comparable,
+    telemetry integrity (aggregates vs truncated detailed log)
+
+L3 — Proposed layer (DESIGN ONLY, not implemented in the runtime)
+  - Evidence graph (candidates → consolidated edge → provenance)
+  - Behavioral metric L3 / Evasion Reversal Rate (ERR)
+  - See schemas: behavioral_efficacy_metric_v1.json and rq2_efficacy_design.json
+
+================================================================================
+3. TAXONOMY, MITRE, COUNTERMEASURES AND ATTRIBUTION
+================================================================================
+
+19 leaves in 3 modules:
+
+  Transp-Structural (-ms): e.g. debug_flag, environment_variables, dbi_fingerprints,
+    parent_process, system_library_hooks, …
+  Transp-Temporal   (-mt): e.g. memory_page_guard, ram_usage, unsupported_behaviors, …
+  Overhead          (-mo): e.g. compiling_time (RDTSC/JIT), cpu_time, execution_time,
+    loading_time
+
+Each leaf maps to:
+  - the human-readable name of the technique
+  - module / flag
+  - named countermeasure (unique per leaf)
+  - MITRE ATT&CK technique (family TA0005 / T1497.* / T1622 / etc.)
+
+Caller attribution (methodological strength):
+  - Dynamic events carry the origin (MAIN_EXE | DYNAMIC_CODE | USER_DLL) and RVA
+    where applicable, allowing manual verification in Ghidra/IDA.
+  - Aggregated counters per leaf remain complete; the detail ring buffer
+    evasion_events[] is limited (cap 32); the terminal display shows ≤16.
+    Truncation of detail ≠ loss of aggregates.
+
+Observed mechanisms (when exposed in telemetry):
+  - WinAPI path / NtSyscall / direct syscall / asm instruction
+  - a direct syscall raises heuristic confidence (Tier A)
+
+================================================================================
+4. EPISTEMIC MODEL (WHAT EACH LEVEL MEANS)
+================================================================================
+
+Evidence levels (they are not synonyms):
+
+  L1 OBSERVATION
+    Telemetry recorded behavior / a technique on the target (or a static hypothesis).
+    “We saw the indicator.”
+
+  L2 INTERVENTION RECORDED  (e.g. output [CONTAINED] / COUNTERMEASURE_APPLIED)
+    The pintool recorded that the countermeasure was triggered (mitigated counter / action).
+    “We acted.”  This does NOT prove that the malware stopped noticing the analysis.
+
+  L3 EFFECT VERIFIED
+    Requires independent evidence of a behavioral change attributable to the treatment.
+    In the current corpus: default NOT_VERIFIED for all samples.
+    “We proved the effect.” — this is not yet what the 3,161-sample campaign delivers.
+
+Explicit separation in the scientific output (epistemic_separation):
+  - observed_facts
+  - heuristic_classifications
+  - recorded_interventions_l2
+  - verified_results_l3
+  - inconclusive_or_unverified
+  - experimental_limitations
+
+Ten evaluation dimensions per sample:
+  1 Detection  2 Evidence  3 Intervention  4 Efficacy  5 Transparency
+  6 Overhead   7 Compatibility  8 Reliability  9 Limitations  10 Practical benefit
+
+================================================================================
+5. EXPERIMENTAL VALIDITY AND OVERHEAD (GATES)
+================================================================================
+
+observation_validity (per round):
+  Did that round produce a usable observation? (COMPLETE vs degraded)
+
+comparison_validity (paired R1×R2):
+  VALID only if BOTH end in a comparable way (NORMAL_EXIT / aligned
+  policy). A timeout or crash on one side → VALID_PARTIAL_OBSERVATION or INVALID_*.
+
+overhead_comparable:
+  true only if R1 and R2 are NORMAL_EXIT.
+  Otherwise wall-clock delta/ratio = NOT_APPLICABLE (it is not interpreted as
+  “TOMWare reduced overhead”).
+
+Missing-data sentinels (never use 0 to mean “not measured”):
+  NOT_AVAILABLE | NOT_APPLICABLE | COLLECTION_FAILED
+
+Termination classes defined in the scientific model (they need to be
+explicit in the analysis for the paper):
+  NORMAL_EXIT, IDLE_STOP, HARD_TIMEOUT, APPLICATION_CRASH,
+  INSTRUMENTATION_CRASH, LAUNCH_FAILURE, TELEMETRY_FAILURE,
+  EXTERNAL_TERMINATION, UNKNOWN_EXIT_REASON
+
+Note on peak_mem_mb:
+  Measured via PeakWorkingSet of the handle of the process launched by the orchestrator.
+  Low values (e.g. ~4 MB) probably reflect the working set of the target (or of the
+  process observed through that handle), NOT necessarily the full pin.exe.
+  This must be stated in the article (the ambiguity is already acknowledged).
+
+Times:
+  T_det (ms): detection time reference (QPC) from the start of observation.
+  T_cnt (µs): latency/instant associated with the counting/countermeasure path —
+    the single formal definition (CM latency vs event timestamp) needs to
+    be frozen in the text of the paper (already listed as a mandatory clarification
+    in the L3 metric schema).
+
+================================================================================
+6. SIGNAL HEURISTIC: HIGH vs MODERATE_DUAL_USE
+================================================================================
+
+Basis: Peekaboo (JISA 2025) and EvDetector (IEEE Access 2022) — benign overlap.
+
+  Tier A (high): more discriminative leaves and/or direct syscalls > 0
+  Tier B (moderate_dual_use): only leaves with frequent dual use in goodware
+    (currently: debug_flag, environment_variables, execution_time, cpu_time)
+  none: no relevant dynamic evidence
+
+MODERATE_DUAL_USE = ambiguous signal; it is NOT proof of evasive intent; it is NOT L3.
+Static API presence (Phase 1) also does NOT prove evasive intent.
+
+================================================================================
+7. WHAT THE OUTPUT ALREADY COVERS WELL (ALIGNED WITH YOUR COMMENTS)
+================================================================================
+
+Strengths that the framework already implements:
+
+  - A/B design: Pin only vs Pin+TOMWare (B1 vs B3)
+  - Attribution with origin + RVA verifiable in a decompiler
+  - Chain MITRE → countermeasure → module/flag
+  - Adaptive planner based on Phase 1 (selection of -ms/-mt/-mo)
+  - L1/L2/L3 separation with L3 default NOT_VERIFIED (avoids overclaiming)
+  - Validity and overhead gates
+  - Dual-use signal stratification
+  - Frozen protocol with SHA-256 of components (Pin, DLLs, scripts, model)
+  - Historical isolation by strata (E4/E5/E5b ≠ E6); no retroactive rewriting
+  - Mixed malware + benign corpus (3,161 in the design)
+
+This particularly supports:
+  RQ1 — prevalence / mechanisms / origin (MAIN_EXE × DYNAMIC_CODE × USER_DLL)
+  RQ4 (partial) — material for a post-hoc static→dynamic matrix
+  RQ3 (partial) — B1 vs B3 overhead when comparable; native B0 is still missing
+
+================================================================================
+8. WHAT THE FRAMEWORK DOES NOT YET PROVE (AND ALREADY ACKNOWLEDGES)
+================================================================================
+
+The central point of your critique is correct and is already treated as a formal gap:
+
+  [CONTAINED] / L2 = recorded action ≠ the malware “did not notice” / the payload advanced.
+
+Missing (designed, but not implemented in the runtime of the current campaign):
+
+  (1) Paired behavioral vector V_R1 vs V_R2, for example:
+        F02 total target calls (partially available)
+        F08 active time (partial; with censoring)
+        F09 traces_compiled (available — coverage/JIT proxy)
+        F10 code-origin mix (events)
+        F03–F07 children / FS / registry / network / injection (GAP — future sensors)
+        F12 consistency between clocks under -mo (partial)
+
+  (2) ERR — Evasion Reversal Rate (headline metric of RQ2):
+        ERR = |{s ∈ S_eligible : reversed(s)}| / |S_eligible|
+        reversed = baseline aborts/stagnates AND treatment shows payload activity
+                   AND it is not only Tier-B overlap.
+
+  (3) Native B0 arm (separate evasion caused by the VM from evasion caused by Pin; slowdown vs native)
+
+  (4) Ablation by module (-ms | -mt | -mo | full)
+
+  (5) Replicas N∈[3,5] + paired test (Wilcoxon) — currently replicates=1
+
+  (6) Controlled ground truth (al-khaser, pafish) → precision/recall per leaf
+
+  (7) Goodware rates: improper detection (stratified by tier) and functional
+      breakage (ExitCode/output changed under B3 vs B1/B0)
+
+  (8) Manual audit of 30–50 RVAs in Ghidra (CallerAttribution precision)
+
+  (9) Full description of the published dataset (origin, deduplication, period, network/
+      INetSim, hypervisor/CPU, full SHA-256 in the artifact — not only a prefix)
+
+================================================================================
+9. RESEARCH QUESTIONS (HOW THE ARTICLE SHOULD CONNECT THE TABLES)
+================================================================================
+
+  RQ1 (prevalence): which techniques does real malware use, and through which mechanisms?
+      → current telemetry + CDFs; AVClass2 if available
+
+  RQ2 (effectiveness): does TOMWare reverse evasion?
+      → ERR + ablation + (ideally) B0; L3 only with reversed(s)
+
+  RQ3 (cost): overhead vs Pin and vs native; false positives and breakage in goodware?
+      → overhead_comparable + B0 + R_fp_detection + R_break
+
+  RQ4 (planner): does adaptive selection based on static analysis get it right?
+      → confusion matrix per leaf: predicted in Phase 1 × confirmed in Phase 2
+
+Currently the operational output covers RQ1 well and part of RQ3.
+RQ2 is the main empirical gap — consistent with L3 = NOT_VERIFIED.
+
+================================================================================
+10. PHASED PLAN (WITHOUT MIXING IT WITH THE FROZEN CAMPAIGN)
+================================================================================
+
+  P0 (completed in the design): schemas behavioral_efficacy_metric_v1 + rq2_efficacy_design
+  P1 (post-corpus, aggregation only): ERR proxy with F02/F08/F09/F10 + censoring table
+  P2 (future): behavioral sensors (FS/reg/net/proc) without changing the C++ of the CMs
+  P3 (future): B0 + ablation + replicas + pafish/al-khaser + dual-use goodware
+
+Campaign rule: after freeze 3.2.0, do not change intervention mechanisms
+or the methodology of the ongoing E6 corpus; extensions enter as new strata/
+campaigns.
+
+================================================================================
+11. DIRECT ANSWER TO THE POINT “HOW DO YOU KNOW IT DID NOT NOTICE?”
+================================================================================
+
+Current methodological answer from TOMWare.M:
+
+  We do NOT claim this based on [CONTAINED].
+  We claim only L2 (recorded intervention) and keep L3 = NOT_VERIFIED
+  until an eligible behavioral comparison (ERR / vector V) exists under
+  validity and censoring gates.
+
+This is intentional: it avoids the overclaiming common in published tools that
+confuse “the hook fired” with “the evasion was neutralized”.
+
+================================================================================
+12. INTERNAL PROJECT REFERENCES
+================================================================================
+
+  Protocol freeze: experimental_results/reports/protocol_freeze_3.2.0-scientific.json
+  Baselines B0–B4: experimental_results/reports/baseline_conditions.json
+  Counters: experimental_results/schemas/counter_semantics.json
+  L3/ERR metric: experimental_results/schemas/behavioral_efficacy_metric_v1.json
+  RQ2 design: experimental_results/reports/rq2_efficacy_design.json
+  Code: framework/tomware_orchestrator.py, tomware_scientific_model.py,
+          tomware_static_triage.py + TOMWare.dll / TOMWare32.dll + Pin 3.28
+
+End of briefing.

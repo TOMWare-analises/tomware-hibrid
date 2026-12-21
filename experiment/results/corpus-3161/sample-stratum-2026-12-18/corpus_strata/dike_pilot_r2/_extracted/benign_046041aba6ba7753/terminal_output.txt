@@ -1,0 +1,185 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216181742
+Username: DESKTOP-47VL2AE\malware
+Run as user: DESKTOP-47VL2AE\malware
+Configuration name: 
+Computer: DESKTOP-47VL2AE (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\TOMWare\run_one.ps1 -Category benign -Label 046041aba6ba7753 -SamplePath C:\TOMWare\sample_in\benign_046041aba6ba7753.exe -TimeoutSec 600 -IdleTimeoutSec 45 -Progress 3/10
+Process ID: 5900
+PSVersion: 5.1.19041.3803
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.3803
+BuildVersion: 10.0.19041.3803
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+[ISOLATED RUN] progress=3/10  category=benign  sample=046041aba6ba7753  max_timeout=600s  idle_stop=45s
+[ISOLATED RUN] snapshot=tomware_v3_ready  sample=C:\TOMWare\sample_in\benign_046041aba6ba7753.exe
+
+[96m==============================================================================[0m
+  [1mTOMWare.M - Hybrid Analysis Monitor | Sample: benign_046041aba6ba7753.exe[0m
+[96m==============================================================================[0m
+
+[96m[1/8][0m [1mExperiment Pre-Flight & Environment Validation[0m
+  [92m[✓][0m Target Binary (--sample): C:\TOMWare\sample_in\benign_046041aba6ba7753.exe
+  [92m[✓][0m Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [92m[✓][0m TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [92m[✓][0m Provenance | RunID=run-7a87fd140954 | Protocol=3.2.0-scientific | SampleSHA256=046041ABA6BA7753...
+
+[96m[2/8][0m [1mStatic Analysis & Taxonomy-Based Identification[0m
+================ [PHASE 1: STATIC ANALYSIS] C:\TOMWare\sample_in\benign_046041aba6ba7753.exe ================
+  [92m[✓][0m PE parsed in memory | Arch=x86 | Subsystem=WINDOWS_GUI (0x0002) | DLL=False | Entropy=5.73 (max_sec=6.46) | IAT=6 DLLs/135 APIs | TLS_cb=0 | Packer=None detected | Packed=False
+  [93m[!][0m [STATIC] Evasion Technique: [1mPEB/Heap/Syscall Anti-Debug[0m (T1622)
+      -> APIs/Functions/Params : IsDebuggerPresent, OutputDebugString
+      -> Countermeasure        : [92mAntiDebugMask (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mPIN_* Environment Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetEnvironmentStrings
+      -> Countermeasure        : [92mSanitizePinEnvVars (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCommand-Line Launcher Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetCommandLine
+      -> Countermeasure        : [92mCmdLineSanitizer (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mProcess & Handle Enumeration[0m (T1057)
+      -> APIs/Functions/Params : OpenProcess, GetModuleFileName
+      -> Countermeasure        : [92mProcessEnumMask (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCode-Cache RWX Signature Scan[0m (T1497.001)
+      -> APIs/Functions/Params : frida, RegOpenKeyEx
+      -> Countermeasure        : [92mCodeCacheHider (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mTLS Callback / Slot Inspection[0m (T1622)
+      -> APIs/Functions/Params : TlsAlloc, TlsGetValue
+      -> Countermeasure        : [92mTlsSlotGuard (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mAnti-DBI Exception Traps (2D/F1)[0m (T1497.001)
+      -> APIs/Functions/Params : SetUnhandledExceptionFilter
+      -> Countermeasure        : [92mTrapNormalizer (-mt)[0m [[96mTransp-Temporal[0m -mt]
+  [93m[!][0m [STATIC] Evasion Technique: [1mJIT Compilation Latency (RDTSC)[0m (T1497.003)
+      -> APIs/Functions/Params : QueryPerformanceCounter, GetTickCount, GetSystemTimeAsFileTime
+      -> Countermeasure        : [92mJitCycleClamp (-mo)[0m [[96mOverhead[0m -mo]
+  [93m[!][0m [STATIC] Evasion Technique: [1mDLL LoadLibrary Latency Check[0m (T1497.003)
+      -> APIs/Functions/Params : LoadLibraryA, LoadLibraryW
+      -> Countermeasure        : [92mLoaderLatencyAbsorber (-mo)[0m [[96mOverhead[0m -mo]
+
+[96m[3/8][0m [1mAdaptive Planner & Configuration Selection[0m
+  [92m[✓][0m Selection mode: automatic planning (Phase 1) | Phase 2 Flags: [1m-ms -mt -mo[0m
+      - Transp-Structural  (-ms) : [[92mENABLED [0m] | evasion_techniques=['Debug Flag', 'Environment Variables', 'Command-Line Arguments', 'Process Handles / Parent Process', 'Cache Signature / Code Patterns / DBI Fingerprints', 'Thread Local Storage']
+      - Transp-Temporal    (-mt) : [[92mENABLED [0m] | evasion_techniques=['Unsupported Behaviors']
+      - Overhead           (-mo) : [[92mENABLED [0m] | evasion_techniques=['Compiling Time / Execution Time', 'Loading Time']
+  [92m[✓][0m 32-bit (x86) binary detected -> 32-bit Pintool selected automatically: C:\TOMWare\x86\Release\TOMWare32.dll
+
+[96m[4/8][0m [1mExperimental Baseline Execution (Round 1/2: Pin Baseline x86)[0m
+================ [PHASE 2: DYNAMIC ANALYSIS] ================
+  [91m[✗][0m [91mRound 1 exited with ExitCode=4294967295 | time=63.1ms | peak_mem=3.75MB[0m
+  [PROCESS CLOCK R1] source=kernel_GetProcessTimes | start=2026-12-16T21:17:43.780Z | end=2026-12-16T21:17:43.843Z | elapsed_ms=63.1 | wall_ms=63.1 | poll_ms=1502.3 | unix_ns=1797455863780802100→1797455863843915600
+    | E: [tid:7008] Cannot execute file. System error: System error 740 : The requested operation requires elevation.
+    | E: . File name: "C:\TOMWare\sample_in\benign_046041aba6ba7753.exe"
+    | E: Pin is exiting due to fatal error
+
+[96m[5/8][0m [1mTOMWare.M Dynamic Analysis (Round 2/2: x86 | -ms -mt -mo -mc)[0m
+  [91m[✗][0m [91mRound 2 exited with ExitCode=4294967295 | time=49.0ms | peak_mem=3.75MB[0m
+  [PROCESS CLOCK R2] source=kernel_GetProcessTimes | start=2026-12-16T21:17:45.289Z | end=2026-12-16T21:17:45.338Z | elapsed_ms=49.0 | wall_ms=49.0 | poll_ms=1501.6 | unix_ns=1797455865289143700→1797455865338110100
+    | E: [tid:7348] Cannot execute file. System error: System error 740 : The requested operation requires elevation.
+    | E: . File name: "C:\TOMWare\sample_in\benign_046041aba6ba7753.exe"
+    | E: Pin is exiting due to fatal error
+
+  [96m[WALL-CLOCK OVERHEAD: Native Pin vs TOMWare.M][0m
+    - Time   : Pin=63.1ms | TOMWare.M=49.0ms | Delta=NOT_APPLICABLE (NOT_COMPARABLE)
+    - Memory : Pin=3.75MB | TOMWare.M=3.75MB | Delta=+0.00MB
+    - Note   : NOT_COMPARABLE -- both rounds NOT_LAUNCHED; wall-clock ratio is not interpretable without normal termination
+
+[96m[6/8][0m [1mDynamic Telemetry & Forensic Evidence[0m
+  [91m[✗][0m [91mTelemetry file was not generated: C:\TOMWare\ci_isolated\benign\046041aba6ba7753\benign_046041aba6ba7753_phase2_events.json[0m
+
++--------------------------------------------------------------------------------------+
+| [PHASE 2: DYNAMIC ANALYSIS - A/B INTERCEPTION SUMMARY]                               |
++--------------------+------------------+------------------+---------------------------+
+| Metric             | Pin Baseline     | TOMWare.M        | Delta / Note              |
++--------------------+------------------+------------------+---------------------------+
+| Status / ExitCode  | ExitCode=4294967295 | ExitCode=4294967295 | R1=not_launched / R2=n... |
+| Wall-Clock Time    |          63.1 ms |          49.0 ms |    NOT_COMPARABLE         |
+| Peak Memory        |          3.75 MB |          3.75 MB |    NOT_COMPARABLE         |
+| Traces Compiled    | -                |                0 | JIT:    0.0 ns/ins        |
+| Sleep/RDTSC/QPC    | -                | 0 / 0 / 0        | 0 regressions (-mo)       |
++--------------------+------------------+------------------+---------------------------+
+
++--------------------------------------------------------------------------------------+
+| [DYNAMIC TELEMETRY BY MODULE]                                                        |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Module             | Intercepted | Mitigated | Target Calls | OS Noise | Techniques  |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Transp-Structural  |           0 |         0 |            0 |        0 |             |
+| Transp-Temporal    |           0 |         0 |            0 |        0 |             |
+| Overhead           |           0 |         0 |            0 |        0 |             |
++--------------------+-------------+-----------+--------------+----------+-------------+
+
++--------------------------------------------------------------------------------------+
+| TELEMETRY SUMMARY : [93m[UNSUPPORTED / LOADER ERROR][0m binary requires UAC elevation (System error 740)
++--------------------------------------------------------------------------------------+
+
+[96m[7/8][0m [1mScientific Outcome Validation[0m
+
+  [10-DIMENSION SCIENTIFIC EVALUATION]
+    1. Detection      : NO_INDICATOR_OBSERVED (static_hyp=0, dynamic_L1=0, target_calls=0)
+    2. Evidence       : telemetry=COLLECTION_FAILED (persisted=NOT_AVAILABLE, detail_truncated=NOT_AVAILABLE, aggregates_intact=False) | heuristic_tier=NONE (independent axis)
+    3. Intervention   : NOT_EVALUATED (L2_recorded=0)
+    4. Efficacy (L3)  : INCONCLUSIVE (L3_verified=0) -- Execution or telemetry incomplete; efficacy cannot be evaluated.
+    5. Transparency   : INCONCLUSIVE (R1_rc=4294967295, R2_rc=4294967295) -- Run termination (NOT_LAUNCHED / NOT_LAUNCHED) prevents behavioral equivalence claims.
+    6. Overhead       : NOT_COMPARABLE: both rounds NOT_LAUNCHED. Wall-clock ratio is not interpretable as overhead when rounds did not terminate normally.
+    7. Compatibility  : DEGRADED_OR_INCOMPLETE (R1=NOT_LAUNCHED, R2=NOT_LAUNCHED; comparison_validity=INVALID_NOT_LAUNCHED)
+    8. Reliability    : SINGLE_RUN_PROVENANCE_VERIFIED (replicates=1, counters_ok=True)
+    9. Limitations    : 5 documented (listed below)
+       1. comparison_validity=INVALID_NOT_LAUNCHED: Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.
+       2. overhead_not_comparable_both_rounds_NOT_LAUNCHED
+       3. non_normal_termination_R1=NOT_LAUNCHED_R2=NOT_LAUNCHED
+       4. absence_of_dynamic_evidence_does_not_prove_absence_of_evasion
+       5. single_run_no_multi_baseline_B0_B4_replicates
+   10. Analyst Benefit: Pin did not launch the sample (NOT_LAUNCHED on both rounds); no execution trajectory was observed.
+
+  [EPISTEMIC SEPARATION]
+    - Observed Facts            : Arch=x86, Packed=False, R1=NOT_LAUNCHED (rc=4294967295, 63.1ms), R2=NOT_LAUNCHED (rc=4294967295, 49.0ms) | Dynamic target calls=0, direct syscalls=0, OS noise filtered=0 | Telemetry status=COLLECTION_FAILED (persisted=NOT_AVAILABLE, detail_truncated=NOT_AVAILABLE, aggregates_intact=False)
+    - Heuristic Classifications : Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent) | Signal confidence tier (HEURISTIC ONLY): NONE (TierA=0, TierB=0); not validity and not L3 efficacy
+    - Recorded Interventions L2 : None recorded
+    - Verified Results L3       : None (INCONCLUSIVE -- no independent L3 proof)
+    - Inconclusive / Unverified : Comparison validity: INVALID_NOT_LAUNCHED | Termination status R1=NOT_LAUNCHED, R2=NOT_LAUNCHED | Behavioral preservation: INCONCLUSIVE | Countermeasure efficacy (L3): INCONCLUSIVE | Overhead A/B comparison: NOT_COMPARABLE
+    - Experimental Limitations  :
+         * comparison_validity=INVALID_NOT_LAUNCHED: Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.
+         * overhead_not_comparable_both_rounds_NOT_LAUNCHED
+         * non_normal_termination_R1=NOT_LAUNCHED_R2=NOT_LAUNCHED
+         * absence_of_dynamic_evidence_does_not_prove_absence_of_evasion
+         * single_run_no_multi_baseline_B0_B4_replicates
+
+  [7.1 BEHAVIORAL OUTCOME] NOT_AVAILABLE (No *_phase2_events.json in C:\TOMWare\ci_isolated\benign\046041aba6ba7753)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[96m[8/8][0m [1mReproducibility, Integrity & Dataset Export[0m
+  [92m[✓][0m Hybrid report saved to: C:\TOMWare\ci_isolated\benign\046041aba6ba7753\benign_046041aba6ba7753_hybrid_report.json (SHA256=87B1B40EA80D8A2E...)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ SHA-256:               046041ABA6BA77534C36BB0C2496408D23C6A09F930C46B392F1EDC70DFD66DE
+ Architecture / Packer: x86 / None detected
+ Experiment / Run ID:   TOMWare-Corpus-3161 / run-7a87fd140954
+ Protocol / Taxonomy:   3.2.0-scientific (FROZEN_FOR_CORPUS_CAMPAIGN) / tomware-19leaf-v2
+ Exit Reason (R1 / R2): NOT_LAUNCHED / NOT_LAUNCHED
+ Target / OS Noise:     0 / 0
+ Evidence Levels:       L1_obs=0 | L2_interv=0 | L3_verified=0
+ Efficacy (L3 only):    INCONCLUSIVE
+ Transparency:          INCONCLUSIVE
+ Telemetry Integrity:   COLLECTION_FAILED (persisted=NOT_AVAILABLE, detail_truncated=NOT_AVAILABLE, aggregates_intact=False)
+ Heuristic Confidence:  NONE (independent of validity/efficacy)
+ Observation Validity:  R1=INVALID_NOT_LAUNCHED | R2=INVALID_NOT_LAUNCHED
+ Comparison Validity:   INVALID_NOT_LAUNCHED
+ Validity Justification:Both rounds invalid (INVALID_NOT_LAUNCHED, exit=NOT_LAUNCHED); integral A/B comparison is not valid.
+ Wall-Clock (R1 / R2):  63.1 ms / 49.0 ms | Peak WS: 3.75 MB
+ Process End UTC R1:   2026-12-16T21:17:43.843Z (start 2026-12-16T21:17:43.780Z)
+ Process End UTC R2:   2026-12-16T21:17:45.338Z (start 2026-12-16T21:17:45.289Z)
+ Overhead Comparable:   False
+ Counter Consistency:   True
+====================================================
+  Evasion Verdict: {}
+  [93m[!][0m Harness: no Phase 2 telemetry (expected for NOT_LAUNCHED/NOT_LAUNCHED)
+**********************
+Windows PowerShell transcript end
+End time: 20261216181748
+**********************
+[ISOLATED RUN] finished

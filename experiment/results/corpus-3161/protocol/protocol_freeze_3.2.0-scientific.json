@@ -1,0 +1,36 @@
+{
+    "schema":  "tomware_protocol_freeze_v1",
+    "protocol_version":  "3.2.0-scientific",
+    "protocol_status":  "FROZEN_FOR_CORPUS_CAMPAIGN",
+    "frozen_utc":  "2026-12-11T01:00:23Z",
+    "git_branch":  "phd-v2-framework",
+    "git_commit":  "0b7baa47848141da5e054f92ae6e56dcb2d6128e",
+    "snapshot":  "tomware_v3_ready",
+    "timeout_policy":  {
+                           "max_timeout_s":  600,
+                           "idle_stop_s":  30
+                       },
+    "component_sha256":  {
+                             "TOMWare_dll_x64":  "F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5",
+                             "TOMWare32_dll_x86":  "D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C",
+                             "pin_exe":  "920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819",
+                             "tomware_orchestrator_py":  "B37AD0DB233A0A8AD5028BC7F2C0B149FABCCED82A9D076EA241F072EA84541F",
+                             "tomware_scientific_model_py":  "FDD98CB66CD16347369B81554E460A59820A999A7069EF382B2853AD451CBFFA",
+                             "tomware_static_triage_py":  "5BCF2BBE799882BC017FFFAAF2FA9BCB2044E5F98148E8006BCCB84CF584774B",
+                             "run_one_ps1":  "E11EA03D051761FFF9FC78A94AF2DBB67C431D347E181ED7D05C82E5DFAA4B1A",
+                             "run_isolated_corpus_ps1":  "ABD402B484FBCE02E86575C2B4751B64DB4002217CE79FF3B18A47DAC1362D82",
+                             "validate_scientific_dataset_ps1":  "F93845CA2A7449F189FCD3B7EF2F2C2FA1C85A809624705E2F817716A7266DAF"
+                         },
+    "methodological_changes_in_3_2_0":  [
+                                            "comparison_validity vs observation_validity separation",
+                                            "overhead_comparable gate (NOT_APPLICABLE when exits mismatch)",
+                                            "detail-log truncation vs aggregate counters vs terminal presentation",
+                                            "explicit L1/L2/L3 with NOT_VERIFIED default for L3",
+                                            "10-dimension scientific evaluation + epistemic separation",
+                                            "heuristic MODERATE_DUAL_USE marked as ambiguous, not conclusive",
+                                            "strata E4/E5/E5b/E6 preserved; no retroactive rewrite of historical rows"
+                                        ],
+    "intervention_mechanisms_modified":  false,
+    "comparability_note":  "E4/E5/E5b results remain historical strata and must not be pooled with E6 without stratum labels. E6 begins at schema tomware_hybrid_report_v3_scientific.",
+    "campaign_rule":  "No further functional/methodological edits during the definitive corpus collection after this freeze is snapshotted into tomware_v3_ready."
+}

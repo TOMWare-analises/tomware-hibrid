@@ -40,12 +40,12 @@ $ready = Join-Path $outDir "READY_FOR_HOST.txt"
 
 Write-Host @"
 
-=== ZERO-SHARE: 1 amostra ===
+=== ZERO-SHARE: 1 sample ===
 Mode=$Mode
 OutDir=$outDir
-1) Shared Folders da VMware devem estar DISABLED agora
-2) Rede OFF
-3) Snapshot base: pre-r2-fidelity-safe (restaurar ENTRE amostras, no host)
+1) VMware Shared Folders should be DISABLED now
+2) Network OFF
+3) Base snapshot: pre-r2-fidelity-safe (restore BETWEEN samples, on host)
 
 "@ -ForegroundColor Cyan
 
@@ -99,11 +99,11 @@ Set-Content -Path $ready -Value $msg -Encoding ASCII
 Write-Host $msg -ForegroundColor Green
 Write-Host @"
 
-PROXIMO (no HOST, Shared Folder OFF durante o run):
-  1) Arraste SO o arquivo fidelity_results.csv para o host
-     (pasta: D:\MMB\workspace\tomware-melhorias\evidencias_VM_R2\$tag\)
+NEXT (on the HOST, Shared Folder OFF during the run):
+  1) Drag only the fidelity_results.csv file to the host
+     (folder: D:\MMB\workspace\tomware-melhorias\evidencias_VM_R2\$tag\)
   2) VMware -> Snapshot -> Restore 'pre-r2-fidelity-safe'
-  3) Copie o CSV de volta para o mesmo caminho na VM
-  4) Rode de novo este script
+  3) Copy the CSV back to the same path on the VM
+  4) Run this script again
 
 "@ -ForegroundColor Yellow

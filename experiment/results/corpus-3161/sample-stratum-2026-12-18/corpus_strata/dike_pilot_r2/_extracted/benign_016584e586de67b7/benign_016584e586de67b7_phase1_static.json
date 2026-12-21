@@ -1,0 +1,136 @@
+{
+  "sample": "benign_016584e586de67b7.exe",
+  "size_bytes": 74936,
+  "entropy": 6.51,
+  "max_section_entropy": 6.55,
+  "is_pe": true,
+  "arch": "x86",
+  "is_dll": false,
+  "pe_characteristics": 33166,
+  "pe_subsystem": 2,
+  "pe_subsystem_name": "WINDOWS_GUI",
+  "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": true,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 3,
+    "function_count": 82
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 6.55,
+      "raw_size": 45056,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 4.9,
+      "raw_size": 10240,
+      "rwx": false
+    },
+    {
+      "name": ".tls",
+      "entropy": -0.0,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".rdata",
+      "entropy": 0.19,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".idata",
+      "entropy": 4.77,
+      "raw_size": 2560,
+      "rwx": false
+    },
+    {
+      "name": ".edata",
+      "entropy": 2.65,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".rsrc",
+      "entropy": 3.77,
+      "raw_size": 5120,
+      "rwx": false
+    },
+    {
+      "name": ".reloc",
+      "entropy": 6.49,
+      "raw_size": 2560,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Environment Variables": [
+          "GetEnvironmentStrings",
+          "GetEnvironmentVariable"
+        ],
+        "Command-Line Arguments": [
+          "GetCommandLine"
+        ],
+        "Process Handles / Parent Process": [
+          "GetModuleFileName"
+        ],
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "frida"
+        ],
+        "Thread Local Storage": [
+          "TlsAlloc",
+          "TlsGetValue"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": false,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {}
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "SleepEx"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mo"
+  ],
+  "sha256": "016584E586DE67B725AC1E3974FCCA320BF81C8C489EBB17D9909735D517E7AE",
+  "static_analysis_ms": 5.65
+}

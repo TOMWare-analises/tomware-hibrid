@@ -1,0 +1,10 @@
+[
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:01.000",
+    "RecordID": 100005,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\Users\\analyst\\AppData\\Roaming\\a.exe"
+  }
+]

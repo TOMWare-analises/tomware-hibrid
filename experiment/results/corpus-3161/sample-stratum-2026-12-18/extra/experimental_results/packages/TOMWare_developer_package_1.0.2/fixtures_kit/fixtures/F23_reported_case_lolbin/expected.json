@@ -1,0 +1,21 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "REVERSED",
+  "rounds": {
+    "R2": {
+      "state": "ACTIVE",
+      "strong_classes": [
+        "P1_persistence",
+        "P3_executable_drop"
+      ],
+      "medium_score": 3,
+      "counts": {
+        "child": 1,
+        "file": 1,
+        "reg": 1,
+        "net": 1,
+        "inj": 0
+      }
+    }
+  }
+}

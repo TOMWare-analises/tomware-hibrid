@@ -208,24 +208,24 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
                                        "Proves":  "Pin environment variables hidden",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  2.294,
                                                         "Highlights":  [
                                                                            "\"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\"",
                                                                            "\"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s)",
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "PIN_APP_LD_LIBRARY_PATH : 0",
                                                                            "PIN_CRT_TZDATA          : 1",
-                                                                           "Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!"
+                                                                           "Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -233,19 +233,19 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  1.294,
                                                               "Highlights":  [
-                                                                                 "Ocorrências:",
-                                                                                 "Resumo de ocorrências:",
+                                                                                 "Occurrences:",
+                                                                                 "Occurrence summary:",
                                                                                  "PIN_APP_LD_LIBRARY_PATH : 0",
                                                                                  "PIN_CRT_TZDATA          : 0",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -449,24 +449,24 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
                                "Proves":  "Pin environment variables hidden",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  2.294,
                                                 "Highlights":  [
                                                                    "\"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\"",
                                                                    "\"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s)",
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "PIN_APP_LD_LIBRARY_PATH : 0",
                                                                    "PIN_CRT_TZDATA          : 1",
-                                                                   "Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!"
+                                                                   "Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -474,19 +474,19 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  1.294,
                                                       "Highlights":  [
-                                                                         "Ocorrências:",
-                                                                         "Resumo de ocorrências:",
+                                                                         "Occurrences:",
+                                                                         "Occurrence summary:",
                                                                          "PIN_APP_LD_LIBRARY_PATH : 0",
                                                                          "PIN_CRT_TZDATA          : 0",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -714,12 +714,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -747,12 +747,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -780,12 +780,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -813,12 +813,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -846,12 +846,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -879,12 +879,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -912,12 +912,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -945,12 +945,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -978,12 +978,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1011,12 +1011,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1044,12 +1044,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1077,12 +1077,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1110,12 +1110,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1143,12 +1143,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1176,12 +1176,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1209,12 +1209,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1242,12 +1242,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1275,12 +1275,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1308,12 +1308,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1341,12 +1341,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -de.",
-                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Alerta: mais de 0 ocorrências de \"PIN_CRT_TZDATA\" encontradas!; -de: Ocorrências: | Resumo de ocorrências: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -de.",
+                     "FunctionalEvidence":  "baseline: \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" | \"PIN_CRT_TZDATA=C:\\TOMWare\\pin/extras/crt/tzdata\" (_dupenv_s) | Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 1 | Warning: more than 0 occurrences of \"PIN_CRT_TZDATA\" found!; -de: Occurrences: | Occurrence summary: | PIN_APP_LD_LIBRARY_PATH : 0 | PIN_CRT_TZDATA          : 0 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.062 -\u003e 10.11 s (delta 0 s; 0%); pico de memoria 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.062 -\u003e 10.11 s (delta 0 s; 0%); peak memory 662.656 -\u003e 656.363 MB (delta -8.084 MB; -1.208%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Benchmark automatizado TOMWare sobre amostras do DBI-Log-Corpus (Fase 4).
+    TOMWare automated benchmark on DBI-Log-Corpus (Phase 4) samples.
 
 .EXAMPLE
     .\scripts\benchmark-corpus.ps1 -SamplesDir C:\Samples\MalwareBazaar -TimeoutSeconds 120
@@ -44,10 +44,10 @@ if (-not $OutputDir) {
 }
 
 if (-not (Test-Path $SamplesDir)) {
-    throw "SamplesDir nao encontrado: $SamplesDir"
+    throw "SamplesDir not found: $SamplesDir"
 }
 if (-not $DryRun -and -not (Test-Path $toolDll)) {
-    throw "Compile TOMWare ($Configuration|x64) antes do benchmark: $toolDll"
+    throw "Compile TOMWare ($Configuration|x64) before benchmark: $toolDll"
 }
 
 $results = @()
@@ -56,8 +56,8 @@ if ($MaxSamples -gt 0) {
     $sampleList = $sampleList | Select-Object -First $MaxSamples
 }
 
-Write-Host "Benchmark corpus: $($sampleList.Count) amostras" -ForegroundColor Cyan
-Write-Host "Saida: $OutputDir"
+Write-Host "Benchmark corpus: $($sampleList.Count) samples" -ForegroundColor Cyan
+Write-Host "Output: $OutputDir"
 
 foreach ($entry in $sampleList) {
     $sha = $entry.sha256
@@ -79,7 +79,7 @@ foreach ($entry in $sampleList) {
             Seconds      = 0
             ExitCode     = -1
             Improved     = $false
-            ImproveReason = "amostra ausente"
+            ImproveReason = "missing sample"
             Command      = ""
         }
         continue
@@ -154,9 +154,9 @@ if (-not $DryRun) {
     }
     $files = Export-TomwareBenchmarkSummary -Rows $results -OutputDir $OutputDir -Metadata $meta
     Write-Host ""
-    Write-Host "Resumo exportado:" -ForegroundColor Green
+    Write-Host "Exported summary:" -ForegroundColor Green
     Write-Host "  $($files.Csv)"
     Write-Host "  $($files.Markdown)"
 }
 
-Write-Host "Concluido."
+Write-Host "Completed."

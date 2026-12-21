@@ -208,9 +208,9 @@
     "MedianChangePercent":  1.773,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                                        "Proves":  "memory fingerprints masked (PIN_=0)",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
@@ -221,16 +221,16 @@
                                                         "Highlights":  [
                                                                            "\"pinvm.dll\"",
                                                                            "\"pinipc.dll\"",
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "PIN_     : 212",
                                                                            "pin.exe  : 11",
                                                                            "pinvm.dll : 14",
                                                                            "pinipc.dll : 18",
-                                                                           "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                           "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                        ],
                                                         "Counts":  {
                                                                        "PIN_":  212,
@@ -243,8 +243,8 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  38.513,
                                                               "Highlights":  [
-                                                                                 "Ocorrências:",
-                                                                                 "Resumo de ocorrências:",
+                                                                                 "Occurrences:",
+                                                                                 "Occurrence summary:",
                                                                                  "PIN_     : 0",
                                                                                  "pin.exe  : 0",
                                                                                  "pinvm.dll : 0",
@@ -259,9 +259,9 @@
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                                        "Answer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                                         "Basis":  "runtime and resource usage",
                                         "ComparisonValid":  true,
                                         "ComparisonReason":  "valid paired comparison",
@@ -465,9 +465,9 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                                "Proves":  "memory fingerprints masked (PIN_=0)",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
@@ -478,16 +478,16 @@
                                                 "Highlights":  [
                                                                    "\"pinvm.dll\"",
                                                                    "\"pinipc.dll\"",
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "PIN_     : 212",
                                                                    "pin.exe  : 11",
                                                                    "pinvm.dll : 14",
                                                                    "pinipc.dll : 18",
-                                                                   "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                   "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                ],
                                                 "Counts":  {
                                                                "PIN_":  212,
@@ -500,8 +500,8 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  38.513,
                                                       "Highlights":  [
-                                                                         "Ocorrências:",
-                                                                         "Resumo de ocorrências:",
+                                                                         "Occurrences:",
+                                                                         "Occurrence summary:",
                                                                          "PIN_     : 0",
                                                                          "pin.exe  : 0",
                                                                          "pinvm.dll : 0",
@@ -516,9 +516,9 @@
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                                  "Answer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                                   "Basis":  "runtime and resource usage",
                                   "ComparisonValid":  true,
                                   "ComparisonReason":  "valid paired comparison",
@@ -746,12 +746,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -779,12 +779,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -812,12 +812,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -845,12 +845,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -878,12 +878,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -911,12 +911,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -944,12 +944,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -977,12 +977,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1010,12 +1010,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1043,12 +1043,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1076,12 +1076,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1109,12 +1109,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1142,12 +1142,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1175,12 +1175,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1208,12 +1208,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1241,12 +1241,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1274,12 +1274,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1307,12 +1307,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1340,12 +1340,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1373,12 +1373,12 @@
                      "ComparisonValid":  true,
                      "ComparisonReason":  "valid paired comparison",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Tempo total: impacto mediano de 0.074 s (1.773%) em comparacao pareada. Recursos na janela: CPU mediana 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); pico de memoria 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
+                     "PerformanceAnswer":  "Total time: median impact of 0.074 s (1.773%) in a paired comparison. Resources in the window: median CPU 2.64 -\u003e 2.468 s (delta 0.008 s; 0.187%); peak memory 137.462 -\u003e 140.805 MB (delta 4.76 MB; 3.402%).",
                      "ResourceComparisonValid":  true
                  }
              ]

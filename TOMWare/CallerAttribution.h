@@ -15,7 +15,7 @@ enum CallerOrigin
     ORIGIN_SYSTEM_DLL,        // Windows OS / CRT DLLs (System32, SysWOW64, WinSxS)
     ORIGIN_USER_DLL,          // Non-system DLL shipped with the target
     ORIGIN_MAIN_EXECUTABLE,   // Target main executable (.exe)
-    ORIGIN_DYNAMIC_CODE       // Unbacked memory (unpacked payload / shellcode / JIT)
+    ORIGIN_DYNAMIC_CODE // Unbacked memory (unpacked payload / shellcode / JIT)
 };
 
 struct CallerInfo

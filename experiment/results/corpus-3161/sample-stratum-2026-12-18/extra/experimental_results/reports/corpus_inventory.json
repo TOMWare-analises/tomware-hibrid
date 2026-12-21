@@ -1,0 +1,34 @@
+{
+    "schema":  "tomware_corpus_inventory_v1",
+    "generated_utc":  "2026-12-11T00:59:58Z",
+    "corpus_design_total":  3161,
+    "corpus_breakdown":  {
+                             "malware_zips_in_samples_zip":  1161,
+                             "benign_exes_in_samples_zip":  2000
+                         },
+    "unique_result_zips":  {
+                               "malware":  928,
+                               "benign":  37,
+                               "total":  965
+                           },
+    "pending_approx":  {
+                           "malware":  233,
+                           "benign":  1963,
+                           "total":  2196
+                       },
+    "isolated_summary_csv":  {
+                                 "rows":  1424,
+                                 "unique_category_sample":  966,
+                                 "note":  "Append-only: re-runs add rows; unique samples can be \u003c rows. Do not confuse attempts with unique completed samples."
+                             },
+    "hybrid_reports_on_disk":  949,
+    "protocol_strata_in_reports":  [
+                                       "E4_v2_pre_kuser_25s",
+                                       "E5_v3_adaptive",
+                                       "E5b_v3_p0",
+                                       "E6_v3_scientific"
+                                   ],
+    "e6_scientific_reports_approx":  4,
+    "progress_counter_semantics":  "Runner prints [unique_done_or_index]/3161; MaxSamples operates on pending without zip/skip. Resume-safe.",
+    "negative_and_inconclusive_preserved":  true
+}

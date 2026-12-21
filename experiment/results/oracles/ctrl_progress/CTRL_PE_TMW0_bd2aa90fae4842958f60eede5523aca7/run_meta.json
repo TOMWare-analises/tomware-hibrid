@@ -3,7 +3,7 @@
     "run_id":  "bd2aa90fae4842958f60eede5523aca7",
     "mode":  "TMW0",
     "collection_scope":  "Observed process cohort only; sampling can miss short-lived processes. Watched directories only; no global filesystem/registry/network coverage.",
-    "metrics_scope":  "Per-process sampled cumulative CPU and working set. peak_ws is maximum sampled sum of observed live working sets, not sum of individual peaks.",
+    "metrics_scope": "Per-process sampled cumulative CPU and working set. peak_ws is maximum sampled sum of observed live working sets, not sum of individual peaks.",
     "resource_collection_errors":  0,
     "stdout_partial":  false,
     "stderr_partial":  false,
@@ -17,7 +17,7 @@
                               ],
     "input_files":  [
                         {
-                            "path":  "C:\\TOMWare\\m3_ctrl_progress\\payload.bin",
+                            "path": "C:\\TOMWare\\m3_ctrl_progress\\payload.bin",
                             "sha256":  "DAD7D83B37A9992EA6CCD6A513DCE44873EA04C1548570E87DFE0DD6F3E44EFC"
                         }
                     ],

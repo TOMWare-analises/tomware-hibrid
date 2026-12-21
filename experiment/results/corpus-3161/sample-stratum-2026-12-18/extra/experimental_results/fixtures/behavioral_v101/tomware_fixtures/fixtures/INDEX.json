@@ -1,0 +1,102 @@
+[
+  {
+    "id": "F01_reversed_basic",
+    "rule": "R1 exits early with nothing; R2 persists (Run) and writes .exe -> REVERSED"
+  },
+  {
+    "id": "F02_broken_injection",
+    "rule": "R1 injects into process outside the tree; R2 exits early -> BROKEN"
+  },
+  {
+    "id": "F03_concordant_active",
+    "rule": "both write executable -> CONCORDANT_ACTIVE"
+  },
+  {
+    "id": "F04_concordant_inactive",
+    "rule": "both exit early without activity -> CONCORDANT_INACTIVE"
+  },
+  {
+    "id": "F05_crash_resolved",
+    "rule": "R1 crashes (0xC0000005) without payload; R2 active -> CRASH_RESOLVED (outside ERR numerator)"
+  },
+  {
+    "id": "F06_ungated_no_signal",
+    "rule": "no leaf observed in R1 (target_calls=0) -> gate FAIL -> UNGATED_ACTIVATION"
+  },
+  {
+    "id": "F07_reversed_dual_use_cm",
+    "rule": "R1 only dual-use; CM applied to R2 DOES NOT promote the gate -> DUAL_USE_ONLY -> REVERSED_DUAL_USE (sensitivity only)"
+  },
+  {
+    "id": "F08_werfault_conhost_not_children",
+    "rule": "WerFault/conhost target's children do not count as children (M2); R1 CRASH -> CRASH_INVOLVED"
+  },
+  {
+    "id": "F09_tomware_path_ignored",
+    "rule": "writes to C:\\TOMWare\\** do not count (neither P3 nor M3)"
+  },
+  {
+    "id": "F10_injection_within_tree_not_p2",
+    "rule": "injection into own child (within the tree) is not P2"
+  },
+  {
+    "id": "F11_record_id_gap",
+    "rule": "RecordId gap -> COLLECTION_FAILED -> INVALID -> outside S_eligible"
+  },
+  {
+    "id": "F12_timeout_idle_stagnate",
+    "rule": "TIMEOUT and IDLE_STOP without activity -> STAGNATE"
+  },
+  {
+    "id": "F13_noise_filtered",
+    "rule": "DNS/network from noise profile and loopback are removed -> M1 does not fire"
+  },
+  {
+    "id": "F14_pin_crash_r1_excluded",
+    "rule": "Pin crash in R1 -> PIN_CRASH -> EXCLUDED_PIN_CRASH"
+  },
+  {
+    "id": "F15_no_telemetry_3_2_0",
+    "rule": "corpus 3.2.0 without Sysmon -> NOT_AVAILABLE (not INCONCLUSIVE), gate still calculated"
+  },
+  {
+    "id": "F16_self_delete_not_payload",
+    "rule": "cmd /c ping & del <self> after detect parse is evasive output, not M2"
+  },
+  {
+    "id": "F17_benign_not_applicable",
+    "rule": "benign does not go into S_eligible (goes to benign metrics)"
+  },
+  {
+    "id": "F18_no_double_count",
+    "rule": "3 recorded .exe counts as P3 and NOT again as M3"
+  },
+  {
+    "id": "F19_lolbin_child_alone",
+    "rule": "a LOLBin child (hidden powershell) is worth 2 -> ACTIVE just for MEDIUM"
+  },
+  {
+    "id": "F20_decoy_touched",
+    "rule": "file change-isca -> P4"
+  },
+  {
+    "id": "F21_mass_file_impact",
+    "rule": "25 user files in 25 s -> P4 (not M3)"
+  },
+  {
+    "id": "F22_mass_spread_out",
+    "rule": "25 files spaced 20 s apart (no 60 s window with ≥20) -> no P4; only M3"
+  },
+  {
+    "id": "F23_reported_case_lolbin",
+    "rule": "case reported (child 1, file 1, reg 1, network 1 -> medium 3): only 3 if the child is LOLBin"
+  },
+  {
+    "id": "F24_reported_case_non_lolbin",
+    "rule": "same case with child no-LOLBin -> medium 2"
+  },
+  {
+    "id": "F25_real_case_c87c_dual_use_no_sysmon",
+    "rule": "replica of the real case c87c25e553cfef58: 3.2.0 without Sysmon, ExitCode=2 in both rounds, only dual-use -> DUAL_USE_ONLY, no priority"
+  }
+]

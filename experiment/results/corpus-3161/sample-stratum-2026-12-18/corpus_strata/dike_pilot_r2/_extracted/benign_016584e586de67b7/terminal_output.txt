@@ -1,0 +1,212 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216180539
+Username: DESKTOP-47VL2AE\malware
+Run as user: DESKTOP-47VL2AE\malware
+Configuration name: 
+Computer: DESKTOP-47VL2AE (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\TOMWare\run_one.ps1 -Category benign -Label 016584e586de67b7 -SamplePath C:\TOMWare\sample_in\benign_016584e586de67b7.exe -TimeoutSec 600 -IdleTimeoutSec 45 -Progress 1/10
+Process ID: 4604
+PSVersion: 5.1.19041.3803
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.3803
+BuildVersion: 10.0.19041.3803
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+[ISOLATED RUN] progress=1/10  category=benign  sample=016584e586de67b7  max_timeout=600s  idle_stop=45s
+[ISOLATED RUN] snapshot=tomware_v3_ready  sample=C:\TOMWare\sample_in\benign_016584e586de67b7.exe
+
+[96m==============================================================================[0m
+  [1mTOMWare.M - Hybrid Analysis Monitor | Sample: benign_016584e586de67b7.exe[0m
+[96m==============================================================================[0m
+
+[96m[1/8][0m [1mExperiment Pre-Flight & Environment Validation[0m
+  [92m[✓][0m Target Binary (--sample): C:\TOMWare\sample_in\benign_016584e586de67b7.exe
+  [92m[✓][0m Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [92m[✓][0m TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [92m[✓][0m Provenance | RunID=run-c9455abe1d39 | Protocol=3.2.0-scientific | SampleSHA256=016584E586DE67B7...
+
+[96m[2/8][0m [1mStatic Analysis & Taxonomy-Based Identification[0m
+================ [PHASE 1: STATIC ANALYSIS] C:\TOMWare\sample_in\benign_016584e586de67b7.exe ================
+  [92m[✓][0m PE parsed in memory | Arch=x86 | Subsystem=WINDOWS_GUI (0x0002) | DLL=False | Entropy=6.51 (max_sec=6.55) | IAT=3 DLLs/82 APIs | TLS_cb=0 | Packer=None detected | Packed=False
+  [93m[!][0m [STATIC] Evasion Technique: [1mPIN_* Environment Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetEnvironmentStrings, GetEnvironmentVariable
+      -> Countermeasure        : [92mSanitizePinEnvVars (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCommand-Line Launcher Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetCommandLine
+      -> Countermeasure        : [92mCmdLineSanitizer (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mProcess & Handle Enumeration[0m (T1057)
+      -> APIs/Functions/Params : GetModuleFileName
+      -> Countermeasure        : [92mProcessEnumMask (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCode-Cache RWX Signature Scan[0m (T1497.001)
+      -> APIs/Functions/Params : frida
+      -> Countermeasure        : [92mCodeCacheHider (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mTLS Callback / Slot Inspection[0m (T1622)
+      -> APIs/Functions/Params : TlsAlloc, TlsGetValue
+      -> Countermeasure        : [92mTlsSlotGuard (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mJIT Compilation Latency (RDTSC)[0m (T1497.003)
+      -> APIs/Functions/Params : SleepEx
+      -> Countermeasure        : [92mJitCycleClamp (-mo)[0m [[96mOverhead[0m -mo]
+
+[96m[3/8][0m [1mAdaptive Planner & Configuration Selection[0m
+  [92m[✓][0m Selection mode: automatic planning (Phase 1) | Phase 2 Flags: [1m-ms -mo[0m
+      - Transp-Structural  (-ms) : [[92mENABLED [0m] | evasion_techniques=['Environment Variables', 'Command-Line Arguments', 'Process Handles / Parent Process', 'Cache Signature / Code Patterns / DBI Fingerprints', 'Thread Local Storage']
+      - Transp-Temporal    (-mt) : [[90mDISABLED[0m] | evasion_techniques=[]
+      - Overhead           (-mo) : [[92mENABLED [0m] | evasion_techniques=['Compiling Time / Execution Time']
+  [92m[✓][0m 32-bit (x86) binary detected -> 32-bit Pintool selected automatically: C:\TOMWare\x86\Release\TOMWare32.dll
+
+[96m[4/8][0m [1mExperimental Baseline Execution (Round 1/2: Pin Baseline x86)[0m
+================ [PHASE 2: DYNAMIC ANALYSIS] ================
+  [93m[!][0m Round 1 idle_stop (45s) | time=45178.5ms | peak_mem=3.48MB
+  [PROCESS CLOCK R1] source=kernel_GetProcessTimes | start=2026-12-16T21:05:40.875Z | end=2026-12-16T21:06:26.053Z | elapsed_ms=45178.5 | wall_ms=45178.5 | poll_ms=45194.7 | unix_ns=1797455140875438300→1797455186053904800
+
+[96m[5/8][0m [1mTOMWare.M Dynamic Analysis (Round 2/2: x86 | -ms -mo -mc)[0m
+  [93m[!][0m Round 2 timed out (600s) | time=601381.3ms | peak_mem=3.54MB
+  [PROCESS CLOCK R2] source=kernel_GetProcessTimes | start=2026-12-16T21:06:26.078Z | end=2026-12-16T21:16:27.460Z | elapsed_ms=601381.3 | wall_ms=601381.3 | poll_ms=601417.2 | unix_ns=1797455186078761300→1797455787460017500
+
+  [96m[WALL-CLOCK OVERHEAD: Native Pin vs TOMWare.M][0m
+    - Time   : Pin=45178.5ms | TOMWare.M=601381.3ms | Delta=NOT_APPLICABLE (NOT_COMPARABLE)
+    - Memory : Pin=3.48MB | TOMWare.M=3.54MB | Delta=+0.06MB
+    - Note   : NOT_COMPARABLE -- R1=IDLE_STOP, R2=HARD_TIMEOUT; distinct exit outcomes must not be read as proven overhead reduction
+
+[96m[6/8][0m [1mDynamic Telemetry & Forensic Evidence[0m
+  [92m[✓][0m Schema v2 telemetry loaded: C:\TOMWare\ci_isolated\benign\016584e586de67b7\benign_016584e586de67b7_phase2_events.json
+
++--------------------------------------------------------------------------------------+
+| [PHASE 2: DYNAMIC ANALYSIS - A/B INTERCEPTION SUMMARY]                               |
++--------------------+------------------+------------------+---------------------------+
+| Metric             | Pin Baseline     | TOMWare.M        | Delta / Note              |
++--------------------+------------------+------------------+---------------------------+
+| Status / ExitCode  | idle_stop (45s)  | TIMEOUT (600s)   | R1=idle_stop / R2=hard... |
+| Wall-Clock Time    |       45178.5 ms |      601381.3 ms |    NOT_COMPARABLE         |
+| Peak Memory        |          3.48 MB |          3.54 MB |    NOT_COMPARABLE         |
+| Traces Compiled    | -                |           32,797 | JIT: 1394.5 ns/ins        |
+| Sleep/RDTSC/QPC    | -                | 0 / 2 / 0        | 0 regressions (-mo)       |
++--------------------+------------------+------------------+---------------------------+
+
++--------------------------------------------------------------------------------------+
+| [DYNAMIC TELEMETRY BY MODULE]                                                        |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Module             | Intercepted | Mitigated | Target Calls | OS Noise | Techniques  |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Transp-Structural  |          25 |        25 |            4 |        0 | debug_flag, |
+| Transp-Temporal    |           0 |         0 |            0 |        0 |             |
+| Overhead           |      32,827 |    32,825 |            2 |        3 | compiling_t |
++--------------------+-------------+-----------+--------------+----------+-------------+
+
++--------------------------------------------------------------------------------------+
+| [OBSERVATION (L1) & INTERVENTION (L2) TIMING (QPC)]                                  |
++---------------------------+----------------+------------------------+----------------+
+| Technique (MITRE)         | Observation L1 | Intervention L2        | Timing (QPC)   |
++---------------------------+----------------+------------------------+----------------+
+| parent_process (T1497.001 | [91m[OBSERVED/L1] [0m | [93m[APPLIED/L2]          [0m | T_obs:2380.6ms |
+| -> PpidSpoofer (-ms)      | target=4       | interv=8               | RecLat:5.38us  |
+| execution_time (T1497.003 | [91m[OBSERVED/L1] [0m | [93m[APPLIED/L2]          [0m | T_obs:2380.6ms |
+| -> SkewMask (-mo)         | target=2       | interv=4               | RecLat:5.38us  |
++---------------------------+----------------+------------------------+----------------+
+
++--------------------------------------------------------------------------------------+
+| [EXACT EVASION ARTIFACTS / ASM & API MECHANISM TRIGGERED BY TARGET]                  |
++----------+-------------------+-------------------------+--------------+--------------+
+| Time(ms) | Leaf              | Mechanism / Hook        | Origin       | Caller RVA   |
++----------+-------------------+-------------------------+--------------+--------------+
+|   2380.6 | parent_process    | asm:syscall (direct)    | DYNAMIC_CODE | N/A (dyn)    |
+|   2385.5 | parent_process    | asm:syscall (direct)    | DYNAMIC_CODE | N/A (dyn)    |
+|   2451.0 | parent_process    | asm:syscall (direct)    | DYNAMIC_CODE | N/A (dyn)    |
+|   2461.0 | parent_process    | asm:syscall (direct)    | DYNAMIC_CODE | N/A (dyn)    |
+|   2681.3 | execution_time    | asm:mov [KUSER_SHARED_D | DYNAMIC_CODE | N/A (dyn)    |
+|  32741.1 | execution_time    | asm:mov [KUSER_SHARED_D | DYNAMIC_CODE | N/A (dyn)    |
++----------+-------------------+-------------------------+--------------+--------------+
+
++--------------------------------------------------------------------------------------+
+| TELEMETRY SUMMARY : [91m[OBSERVED/L1] DYNAMIC INDICATORS[0m  ->  [93m[APPLIED/L2] INTERVENTION RECORDED (L3: NOT_VERIFIED)[0m
+| Heuristic Tier    : HIGH (TierA=1, TierB=1) | T_obs: 2380.6 ms | RecLat: 5.38 us | OS Noise Filtered: 3
++--------------------------------------------------------------------------------------+
+
+  [96m[JIT CALIBRATION / -mo (DLL Telemetry)][0m
+    - jit_ns_per_ins          = 1394.49
+    - qpc_freq_hz             = 10000000.0
+    - traces_compiled         = 32797
+    - jit_calibration_samples = 30030
+    - jit_compile_ticks_total = 3875635
+    - rdtsc_virtualized       = 2
+
+[96m[7/8][0m [1mScientific Outcome Validation[0m
+
+  [10-DIMENSION SCIENTIFIC EVALUATION]
+    1. Detection      : DYNAMIC_OBSERVED_L1 (static_hyp=0, dynamic_L1=2, target_calls=6)
+    2. Evidence       : telemetry=OK_WITH_CAVEATS (persisted=6, detail_truncated=False, aggregates_intact=True) | heuristic_tier=HIGH (independent axis)
+    3. Intervention   : COUNTERMEASURE_APPLIED (L2_recorded=2)
+    4. Efficacy (L3)  : NOT_VERIFIED (L3_verified=0) -- 2 intervention(s) recorded at L2, but 0 have independent L3 proof; intervention does NOT prove neutralization or efficacy.
+    5. Transparency   : INCONCLUSIVE (R1_rc=-1, R2_rc=-1) -- Run termination (IDLE_STOP / HARD_TIMEOUT) prevents behavioral equivalence claims.
+    6. Overhead       : NOT_COMPARABLE: R1=IDLE_STOP, R2=HARD_TIMEOUT. Wall-clock ratio is not interpretable as overhead when either round did not terminate normally. Distinct exit outcomes must not be read as proven overhead reduction.
+    7. Compatibility  : DEGRADED_OR_INCOMPLETE (R1=IDLE_STOP, R2=HARD_TIMEOUT; comparison_validity=VALID_PARTIAL_OBSERVATION)
+    8. Reliability    : SINGLE_RUN_PROVENANCE_VERIFIED (replicates=1, counters_ok=False)
+    9. Limitations    : 7 documented (listed below)
+       1. comparison_validity=VALID_PARTIAL_OBSERVATION: Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.
+       2. overhead_not_comparable_due_to_exit_mismatch_R1=IDLE_STOP_R2=HARD_TIMEOUT
+       3. no_independent_L3_efficacy_evidence_in_single_sample_run
+       4. dynamic_code_zero_rva_count=6
+       5. non_normal_termination_R1=IDLE_STOP_R2=HARD_TIMEOUT
+       6. counter_consistency:module_sum_direct_syscalls=4_ne_verdict=209
+       7. single_run_no_multi_baseline_B0_B4_replicates
+   10. Analyst Benefit: Provides 2 dynamically attributed mechanism(s) with origin/RVA/timing (T_obs=2380.58 ms, OS noise filtered=3) to guide manual reverse engineering.
+
+  [EPISTEMIC SEPARATION]
+    - Observed Facts            : Arch=x86, Packed=False, R1=IDLE_STOP (rc=-1, 45178.5ms), R2=HARD_TIMEOUT (rc=-1, 601381.3ms) | Dynamic target calls=6, direct syscalls=209, OS noise filtered=3 | Telemetry status=OK_WITH_CAVEATS (persisted=6, detail_truncated=False, aggregates_intact=True)
+    - Heuristic Classifications : Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent) | Signal confidence tier (HEURISTIC ONLY): HIGH (TierA=1, TierB=1); not validity and not L3 efficacy
+    - Recorded Interventions L2 : parent_process (T1497.001) -> COUNTERMEASURE_APPLIED [L2], execution_time (T1497.003) -> COUNTERMEASURE_APPLIED [L2]
+    - Verified Results L3       : None (NOT_VERIFIED -- no independent L3 proof)
+    - Inconclusive / Unverified : Comparison validity: VALID_PARTIAL_OBSERVATION | Termination status R1=IDLE_STOP, R2=HARD_TIMEOUT | Behavioral preservation: INCONCLUSIVE | Countermeasure efficacy (L3): NOT_VERIFIED | Overhead A/B comparison: NOT_COMPARABLE
+    - Experimental Limitations  :
+         * comparison_validity=VALID_PARTIAL_OBSERVATION: Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.
+         * overhead_not_comparable_due_to_exit_mismatch_R1=IDLE_STOP_R2=HARD_TIMEOUT
+         * no_independent_L3_efficacy_evidence_in_single_sample_run
+         * dynamic_code_zero_rva_count=6
+         * non_normal_termination_R1=IDLE_STOP_R2=HARD_TIMEOUT
+         * counter_consistency:module_sum_direct_syscalls=4_ne_verdict=209
+         * single_run_no_multi_baseline_B0_B4_replicates
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) — R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[96m[8/8][0m [1mReproducibility, Integrity & Dataset Export[0m
+  [92m[✓][0m Hybrid report saved to: C:\TOMWare\ci_isolated\benign\016584e586de67b7\benign_016584e586de67b7_hybrid_report.json (SHA256=23C1CFFA4C1F4FC5...)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ SHA-256:               016584E586DE67B725AC1E3974FCCA320BF81C8C489EBB17D9909735D517E7AE
+ Architecture / Packer: x86 / None detected
+ Experiment / Run ID:   TOMWare-Corpus-3161 / run-c9455abe1d39
+ Protocol / Taxonomy:   3.2.0-scientific (FROZEN_FOR_CORPUS_CAMPAIGN) / tomware-19leaf-v2
+ Exit Reason (R1 / R2): IDLE_STOP / HARD_TIMEOUT
+ Target / OS Noise:     6 / 3
+ Evidence Levels:       L1_obs=2 | L2_interv=2 | L3_verified=0
+ Efficacy (L3 only):    NOT_VERIFIED
+ Transparency:          INCONCLUSIVE
+ Telemetry Integrity:   OK_WITH_CAVEATS (persisted=6, detail_truncated=False, aggregates_intact=True)
+ Heuristic Confidence:  HIGH (independent of validity/efficacy)
+ Observation Validity:  R1=VALID_PARTIAL_OBSERVATION | R2=VALID_PARTIAL_OBSERVATION
+ Comparison Validity:   VALID_PARTIAL_OBSERVATION
+ Behavior Eligibility:  EXCLUDED_NOT_MALWARE
+ Signal Tier Gate:      PASS (Tier A observed in R1)
+ Pairwise Class:        NOT_APPLICABLE
+ L3 Status:             NOT_VERIFIED
+ Allowed Claim:         "no behavioral claim (reason: EXCLUDED_NOT_MALWARE)"
+ Validity Justification:Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.
+ Wall-Clock (R1 / R2):  45178.5 ms / 601381.3 ms | Peak WS: 3.54 MB
+ Process End UTC R1:   2026-12-16T21:06:26.053Z (start 2026-12-16T21:05:40.875Z)
+ Process End UTC R2:   2026-12-16T21:16:27.460Z (start 2026-12-16T21:06:26.078Z)
+ Overhead Comparable:   False
+ Counter Consistency:   False
+====================================================
+  Evasion Verdict: {"evasion_detected": true, "distinct_target_techniques": 2, "total_target_evasion_calls": 6, "total_system_noise_calls": 3, "direct_syscalls_detected": 209}
+**********************
+Windows PowerShell transcript end
+End time: 20261216181629
+**********************
+[ISOLATED RUN] finished

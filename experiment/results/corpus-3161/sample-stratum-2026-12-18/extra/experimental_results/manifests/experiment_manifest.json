@@ -1,0 +1,21 @@
+﻿{
+    "snapshot_name":  "tomware_v3_ready",
+    "tomware_x64_sha256":  "F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5",
+    "source_preserved_readonly":  "C:\\Users\\laert\\TOMWare\\vm_results\\corpus_isolated",
+    "protocol_status":  "FROZEN_FOR_CORPUS_CAMPAIGN",
+    "protocol_version":  "3.2.0-scientific",
+    "strata_preserved":  [
+                             "E4_v2_pre_kuser_25s",
+                             "E5_v3_adaptive",
+                             "E5b_v3_p0",
+                             "E6_v3_scientific"
+                         ],
+    "taxonomy_version":  "tomware-19leaf-v2",
+    "tomware_x86_sha256":  "D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C",
+    "git_commit":  "0b7baa47848141da5e054f92ae6e56dcb2d6128e",
+    "pin_sha256":  "920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819",
+    "samples_processed_in_export":  948,
+    "mitre_attack_version":  "15.1",
+    "generated_utc":  "2026-12-11T01:00:12Z",
+    "git_branch":  "phd-v2-framework"
+}

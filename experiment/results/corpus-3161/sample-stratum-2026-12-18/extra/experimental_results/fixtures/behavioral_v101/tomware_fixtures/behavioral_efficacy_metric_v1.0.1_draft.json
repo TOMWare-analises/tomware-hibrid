@@ -1,0 +1,349 @@
+{
+  "schema": "behavioral_efficacy_metric",
+  "version": "1.0.1-draft",
+  "protocol_target": "3.3.0-scientific",
+  "status": "DRAFT_FOR_REVIEW",
+  "purpose": "Operational definition of 'aborta/estagna' and 'active payload' from Sysmon events collected in the guest on R1 (pure B1 Pin) and R2 (B3 Pin + TOMWare.M), to calculate ERR (Evasion Reversal Rate) and IBR (Induced Breakage Rate) and promote L3 from NOT_VERIFIED to VERIFIED_* only under gates.",
+  "sentinels": {
+    "NOT_AVAILABLE": "data not collected in this round (e.g.: corpus 3.2.0 without Sysmon) — becomes state NOT_AVAILABLE, never INCONCLUSIVE",
+    "NOT_APPLICABLE": "metric does not apply to this sample/round",
+    "COLLECTION_FAILED": "collection attempted and failed (Sysmon stopped, buffer lost, log truncated)",
+    "rule": "never use 0 to represent no measurement; 0 means 'measured and not observed'"
+  },
+  "collection": {
+    "source": "Sysmon (dedicated, versioned configuration with SHA-256 in the freeze)",
+    "rounds": [
+      "R1",
+      "R2"
+    ],
+    "optional_rounds_stage2": [
+      "B0",
+      "B2",
+      "R2_ablation_ms",
+      "R2_ablation_mt",
+      "R2_ablation_mo"
+    ],
+    "event_ids": {
+      "1": "ProcessCreate",
+      "3": "NetworkConnect",
+      "5": "ProcessTerminate",
+      "7": "ImageLoad (optional; high volume — use with filter only)",
+      "8": "CreateRemoteThread",
+      "10": "ProcessAccess",
+      "11": "FileCreate",
+      "12": "RegistryObject create/delete",
+      "13": "RegistryValue set",
+      "14": "RegistryObject rename",
+      "15": "FileCreateStreamHash",
+      "17": "PipeCreated",
+      "18": "PipeConnected",
+      "22": "DNSQuery",
+      "23": "FileDelete (archived)",
+      "25": "ProcessTampering",
+      "26": "FileDeleteDetected"
+    },
+    "integrity_checks": [
+      "Sysmon service RUNNING at the beginning and end of the round",
+      "no RecordId gap on channel Microsoft-Windows-Sysmon/Operational during round window",
+      "channel without overflow (maximum size configured above the peak observed in the pilot)",
+      "guest clock: window [t_launch, t_end] registered to QPC and UTC"
+    ],
+    "on_integrity_failure": "COLLECTION_FAILED for the round's behavioral vector; sample comes from S_eligible"
+  },
+  "attribution": {
+    "scope": "process tree rooted in instrumented target PID (not pin.exe)",
+    "root_pid_source": "PID reported by TOMWare telemetry (schema v2, merge multi-PID) and confirmed by Sysmon EID 1",
+    "include": [
+      "events with ProcessId ∈ tree(root)",
+      "events EID 8/10 with SourceProcessId ∈ tree(root), even if TargetProcessId outside it",
+      "processes created by WMI/service/schtasks whose CommandLine/ParentImage is traceable to a tree event (time binding ≤ 5 s + common artifact)"
+    ],
+    "exclude": [
+      "events from pin.exe itself and its modules (pinvm.dll, TOMWare*.dll) that are not the target's",
+      "writes to C:\\TOMWare\\** (logs, telemetry, sample_in)",
+      "crash handling processes: WerFault.exe, WerFaultSecure.exe, conhost.exe (counted separately in crash_signals)"
+    ],
+    "noise_profile": {
+      "method": "run N_null ≥ 10 rounds 'null sample' (benign binary that only sleeps until idle_stop) on each configuration (B1, B3) from the same snapshot",
+      "use": "events whose (EID, normalized Image, normalized TargetObject/TargetFilename, DestinationHostname) appear in ≥ 20% of null rounds are removed as noise",
+      "versioned_as": "noise_profile_<config>_<snapshot>.json with SHA-256"
+    },
+    "self_delete": {
+      "rule": "EID 1 of LOLBin child of tree whose CommandLine contains del|erase|Remove-Item and target image name",
+      "effect": "process and descendants are pruned from the tree (they do not count as a child, nor M2, nor 'living child'); round receives self_delete = true",
+      "rationale": "auto-remotion is typical output after detect analysis; counting -la as payload would reverse the direction of the metric"
+    }
+  },
+  "payload_indicators": {
+    "note": "Payload activity indicators. Classes STRONG are sufficient alone; MEDIUM require combination. Thresholds are calibrated parameters (see calibration) and reported with sensitivity analysis.",
+    "STRONG": {
+      "P1_persistence": {
+        "any_of": [
+          "EID 12/13 in HK*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run*, RunOnce*, Policies\\Explorer\\Run",
+          "EID 12/13 in HKLM\\SYSTEM\\CurrentControlSet\\Services\\* (service creation)",
+          "EID 13 in Winlogon\\Shell|Userinit, Image File Execution Options\\*\\Debugger, AppInit_DLLs",
+          "EID 11 in *\\Start Menu\\Programs\\Startup\\* or C:\\Windows\\System32\\Tasks\\*",
+          "EID 1 de schtasks.exe /create, sc.exe create, reg.exe add ...\\Run"
+        ]
+      },
+      "P2_injection_or_tampering": {
+        "any_of": [
+          "EID 8 with SourceProcessId ∈ tree and TargetProcessId ∉ tree",
+          "EID 10 with SourceProcessId ∈ tree, TargetProcessId ∉ tree and GrantedAccess containing PROCESS_VM_WRITE (0x0020) and (PROCESS_CREATE_THREAD (0x0002) or PROCESS_VM_OPERATION (0x0008))",
+          "EID 25 (ProcessTampering) in process ∈ tree or process target ∈ tree"
+        ],
+        "exclude": "read access to lsass without write → classified as P6 (credential access) if enabled, not P2"
+      },
+      "P3_executable_drop": {
+        "any_of": [
+          "EID 11 file with extension .exe|.dll|.sys|.scr|.ps1|.vbs|.js|.bat|.cmd|.hta outside of C:\\TOMWare\\**",
+          "EID 15 with Content Hash started by MZ (when available)"
+        ]
+      },
+      "P4_mass_file_impact": {
+        "rule": "≥ K_mass distinct files in user directories (Documents, Desktop, Pictures, planted decoys) modified/renamed/deleted (EID 11/23/26) within a 60 sec window",
+        "params": {
+          "K_mass": 20
+        },
+        "decoys": "snapshot must contain a fixed set of -isca files with SHA-256 registered; changing any decoy also counts as P4"
+      },
+      "P5_defense_impairment": {
+        "rule": "EID 1 with CommandLine matching versioned patterns (e.g.: vssadmin delete shadows, wmic shadowcopy delete, bcdedit /set recoveryenabled no, wevtutil cl, Set-MpPreference -Disable*, netsh advfirewall set * state off)",
+        "patterns_file": "defense_impairment_patterns_v1.txt (SHA-256 in the freeze)"
+      }
+    },
+    "MEDIUM": {
+      "M1_network": {
+        "any_of": [
+          "EID 22 for name not present in noise_profile",
+          "EID 3 with DestinationIp outside of loopback/link-local and not present in noise_profile"
+        ],
+        "note": "isolated/INetSim network: count attempt, not success"
+      },
+      "M2_child_process": {
+        "rule": "EID 1 with ParentProcessId ∈ tree, Image ∉ {WerFault*, conhost.exe}",
+        "upgrade": "if Image ∈ LOLBins (cmd, powershell, wscript, cscript, mshta, rundll32, regsvr32, certutil, bitsadmin), it counts double toward the MEDIUM threshold"
+      },
+      "M3_file_writes": {
+        "rule": "≥ K_fw distinct files created/modified outside of %TEMP% of the process itself and outside of C:\\TOMWare\\**",
+        "params": {
+          "K_fw": 3
+        }
+      },
+      "M4_registry_writes": {
+        "rule": "≥ K_reg distinct values written (EID 13) outside HKCU\\Software\\Classes\\Local Settings and shell MRU/cache keys",
+        "params": {
+          "K_reg": 3
+        }
+      },
+      "M5_ipc": {
+        "rule": "EID 17/18 with pipe name not present in noise_profile"
+      }
+    },
+    "payload_active_rule": "payload_active = (|STRONG observed| ≥ 1) OR (score MEDIUM ≥ M_min), where each class MEDIUM counts 1 (M2 with LOLBin counts 2)",
+    "params": {
+      "M_min": 2
+    },
+    "no_double_count": "an event consumed by any class STRONG is removed from the calculation of MEDIUM"
+  },
+  "crash_signals": {
+    "any_of": [
+      "ExitCode in error range NTSTATUS (0xC0000000–0xCFFFFFFF), e.g.: 0xC0000005, 0xC0000409, 0xC000001D",
+      "EID 1 from WerFault.exe with -p <pid ∈ tree>",
+      "pin.exe stderr containing 'Pin app terminated abnormally' or Pin VM error",
+      "runtime abort recognized (Go 'fatal error'/'panic', .NET unhandled exception) on last lines of stdout/stderr"
+    ],
+    "attribution": {
+      "PIN_CRASH": "error reported by pin.exe/pinvm (not by the application)",
+      "TOMWARE_CRASH": "crash occurs on R2 with the same binary that does not crash on R1, with evidence of origin in TOMWare*.dll (stack/address)",
+      "APP_CRASH": "demais casos"
+    }
+  },
+  "round_state": {
+    "note": "Each round receives exactly one state, evaluated in this order of precedence.",
+    "precedence": [
+      "INVALID",
+      "NOT_AVAILABLE",
+      "ACTIVE",
+      "CRASH",
+      "EARLY_EXIT",
+      "STAGNATE",
+      "INCONCLUSIVE"
+    ],
+    "states": {
+      "INVALID": "observation_validity ≠ VALID or behavioral vector = COLLECTION_FAILED",
+      "ACTIVE": "payload_active = true (regardless of subsequent crash; payload before crash is still payload)",
+      "CRASH": "crash_signals presentes e payload_active = false",
+      "EARLY_EXIT": "termination = EXIT, t_end_ms < T_early, no crash_signals, payload_active = false, medium_score = 0 and no (unpruned) children alive",
+      "STAGNATE": "termination ∈ {IDLE_STOP, TIMEOUT}, payload_active = false e medium_score = 0",
+      "INCONCLUSIVE": "observed, no payload and no crash, but with some MEDIUM activity (medium_score ≥ 1) or normal termination after T_early",
+      "NOT_AVAILABLE": "behavior_collection = NOT_AVAILABLE"
+    },
+    "params": {
+      "T_early_s": 10
+    },
+    "derived": {
+      "inactive": "state ∈ {EARLY_EXIT, STAGNATE}",
+      "abort_or_stagnate": "alias of inactive; CRASH DOES NOT enter (crash is not treated as evasion by default)"
+    },
+    "fairness_note": "R2 is slower than R1 (overhead). With the same timeout, R2 has less effective progress, which makes ACTIVE into R2 more difficult. The bias is conservative for ERR and should be stated; also report the fraction of R2 terminated by timeout."
+  },
+  "signal_tier_gate": {
+    "source": "existing signal heuristic (Peekaboo/EvDetector)",
+    "rule": "for reversed(s), the L1 leaves observed in R1 must include at least one leaf outside MODERATE_DUAL_USE (Tier A), OR the same dual-use leaves must have received COUNTERMEASURE_APPLIED in R2 with Target Calls > 0",
+    "rationale": "avoids crediting reversion to samples whose only observed 'evasion' is dual-use noise"
+  },
+  "pairwise_outcome": {
+    "eligibility": {
+      "S_eligible": "samples with category = malware, comparison_validity = VALID, R1 and R2 ∉ {INVALID}, noise_profile available for B1 and B3",
+      "excluded_reported_separately": [
+        "INVALID in any round",
+        "CRASH assigned to PIN_CRASH on R1"
+      ]
+    },
+    "classes": {
+      "REVERSED": "R1 inactive AND R2 = ACTIVE AND signal_tier_gate satisfied AND STRONG(R2) \\ STRONG(R1) ≠ ∅ or MEDIUM_score(R2) − MEDIUM_score(R1) ≥ M_min",
+      "BROKEN": "R1 = ACTIVE AND R2 ∈ {inactive, CRASH}",
+      "CONCORDANT_ACTIVE": "R1 = ACTIVE AND R2 = ACTIVE",
+      "CONCORDANT_INACTIVE": "R1 inactive AND R2 inactive",
+      "CRASH_RESOLVED": "R1 = CRASH AND R2 = ACTIVE (reported separately; does not go into the numerator of ERR by default)",
+      "OTHER": "eligible pair with some round INCONCLUSIVE",
+      "UNGATED_ACTIVATION": "R1 inactive, R2 ACTIVE, but gate FAIL or no new behavior; reported separately, outside the numerator of ERR",
+      "CRASH_INVOLVED": "pair with CRASH not covered by CRASH_RESOLVED/BROKEN"
+    },
+    "behavioral_delta": {
+      "reported_always": true,
+      "fields": [
+        "strong_classes_R1, strong_classes_R2",
+        "medium_score_R1, medium_score_R2",
+        "child_count, file_write_count, reg_write_count, net_attempt_count, injection_count por round",
+        "jaccard_events = |E1 ∩ E2| / |E1 ∪ E2| over normalized events (EID, Image, target)"
+      ]
+    },
+    "eligibility_algorithm": [
+      "category ≠ malware → EXCLUDED_NOT_MALWARE",
+      "comparison_validity ≠ VALID → EXCLUDED_COMPARISON_INVALID",
+      "algum round INVALID → EXCLUDED_INVALID",
+      "algum round NOT_AVAILABLE → EXCLUDED_NO_TELEMETRY",
+      "R1.crash_attribution = PIN_CRASH → EXCLUDED_PIN_CRASH",
+      "else → ELIGIBLE (not eligible ⇒ pairwise_class = NOT_APPLICABLE)"
+    ],
+    "classification_algorithm": [
+      "algum round INCONCLUSIVE → OTHER",
+      "R1 ACTIVE e R2 ACTIVE → CONCORDANT_ACTIVE",
+      "R1 ACTIVE and R2 not ACTIVE → BROKEN",
+      "R1 CRASH e R2 ACTIVE → CRASH_RESOLVED",
+      "R1 inactive and R2 ACTIVE → REVERSED if gate PASS and new behavior; otherwise UNGATED_ACTIVATION",
+      "R1 inactive e R2 inactive → CONCORDANT_INACTIVE",
+      "demais (envolvendo CRASH) → CRASH_INVOLVED"
+    ]
+  },
+  "metrics": {
+    "ERR": {
+      "definition": "|REVERSED| / |S_eligible ∩ {R1 inactive}|",
+      "note": "denominator are samples where there was something to revert; also report |REVERSED| / |S_eligible| for comparison",
+      "ci": "Wilson 95%"
+    },
+    "IBR": {
+      "definition": "|BROKEN| / |S_eligible ∩ {R1 = ACTIVE}|",
+      "ci": "Wilson 95%"
+    },
+    "net_effect": {
+      "test": "Exact McNemar on the 2×2 table (R1 ACTIVE?, R2 ACTIVE?) restricted to S_eligible without INCONCLUSIVE",
+      "report": "b = |R1 inactive, R2 ACTIVE|, c = |R1 ACTIVE, R2 not ACTIVE|, p-value, odds ratio b/c with CI"
+    },
+    "benign_metrics": {
+      "population": "category = benign, comparison_validity = VALID",
+      "functional_breakage": "ExitCode(R1) ≠ ExitCode(R2) OR R2 ∈ {CRASH} with R1 ∉ {CRASH} OR jaccard_events < θ_benign",
+      "params": {
+        "theta_benign": 0.7
+      },
+      "false_positive_detection": "fraction of benign with ≥ 1 leaf Tier A and Target Calls > 0 in R2"
+    },
+    "stratification": "all metrics reported by stratum (arch, packed, AVClass2 family, dominant origin) plus aggregate"
+  },
+  "stage2_confirmation": {
+    "selection": [
+      "all stage 1 samples REVERSED and BROKEN",
+      "stratified random sample of CONCORDANT_ACTIVE and CONCORDANT_INACTIVE (≥ 10% or ≥ 50 per class) as false negative control"
+    ],
+    "runs": {
+      "replicates": "N = 3 per configuration (B1, B3)",
+      "B0": "native execution, same VM, same snapshot, same Sysmon collection",
+      "ablation": "B3 with only -ms, only -mt, only -mo (in the REVERSED cases)"
+    },
+    "aggregation": "state of the round by majority among replicas (≥ 2/3); without majority → INCONCLUSIVE",
+    "interpretation_with_B0": {
+      "B0 ACTIVE, B1 inactive, B3 ACTIVE": "REVERSED_CONFIRMED_DBI — instrumentation evasion reversed",
+      "B0 inactive, B1 inactive, B3 ACTIVE": "REVERSED_CONFIRMED_ENV — environmental evasion (VM/sandbox) reversed; requires 3/3 replicas to not be treated as noise",
+      "B0 inactive, B1 inactive, B3 inactive": "outside S_eligible (sample does not detonate in this environment)",
+      "B0 ACTIVE, B1 ACTIVE, B3 inactive": "BROKEN_CONFIRMED"
+    }
+  },
+  "epistemic_promotion": {
+    "L3_values": [
+      "NOT_VERIFIED",
+      "VERIFIED_CONTROLLED",
+      "VERIFIED_BEHAVIORAL",
+      "REFUTED"
+    ],
+    "rules": {
+      "VERIFIED_CONTROLLED": "leaf checked in controlled benchmark (pafish/al-khaser): the benchmark itself reports 'detected' in B1 and 'not detected' in B3 for the check mapped to the leaf, in ≥ 2/3 replicas",
+      "VERIFIED_BEHAVIORAL": "sample REVERSED_CONFIRMED_DBI or REVERSED_CONFIRMED_ENV in stage 2; applied to leaves that received COUNTERMEASURE_APPLIED in B3 (ablation assignment when available)",
+      "REFUTED": "leaf with COUNTERMEASURE_APPLIED in B3 and controlled benchmark still reports detection, or sample CONCORDANT_INACTIVE confirmed with B0 ACTIVE",
+      "default": "NOT_VERIFIED"
+    },
+    "claim_language": {
+      "L2": "countermeasure has been applied",
+      "L3_VERIFIED_BEHAVIORAL": "Under the countermeasure, the sample exhibited payload behavior missing from the instrumented baseline",
+      "forbidden": "'neutralized evasion' without L3 = VERIFIED_*"
+    }
+  },
+  "calibration": {
+    "sets": [
+      "pafish e al-khaser (ground truth de checagens)",
+      "≥ 30 samples with known payload behavior (public reports) to validate STRONG/MEDIUM",
+      "benign subset for θ_benign and noise_profile"
+    ],
+    "sensitivity_analysis": "recalcular ERR e IBR na grade T_early_s ∈ {5,10,20}, M_min ∈ {1,2,3}, K_fw ∈ {1,3,5}, K_mass ∈ {10,20,50}; reportar a faixa obtida",
+    "freeze_rule": "parameters chosen from the calibration set and frozen (SHA-256) before running the corpus; no adjustments after viewing ERR"
+  },
+  "output_per_sample": {
+    "fields": {
+      "sample_sha256": "string (64 hex)",
+      "stratum": "string",
+      "rounds": {
+        "R1|R2|B0|...": {
+          "observation_validity": "VALID | INVALID",
+          "behavior_collection": "OK | COLLECTION_FAILED | NOT_AVAILABLE",
+          "state": "ACTIVE | CRASH | EARLY_EXIT | STAGNATE | INCONCLUSIVE | INVALID | NOT_AVAILABLE",
+          "termination": "EXIT | IDLE_STOP | TIMEOUT | CRASH",
+          "t_end_ms": "number | NOT_AVAILABLE",
+          "strong_classes": "array de P1..P5",
+          "medium_score": "integer | NOT_AVAILABLE",
+          "counts": "object with child/file/reg/net/inj/pipe (integer | sentinel)",
+          "crash_attribution": "PIN_CRASH | TOMWARE_CRASH | APP_CRASH | NOT_APPLICABLE",
+          "self_delete": "boolean | sentinel"
+        }
+      },
+      "pairwise_class": "REVERSED | BROKEN | CONCORDANT_ACTIVE | CONCORDANT_INACTIVE | CRASH_RESOLVED | UNGATED_ACTIVATION | CRASH_INVOLVED | OTHER | NOT_APPLICABLE",
+      "signal_tier_gate": "PASS | FAIL | NOT_APPLICABLE",
+      "jaccard_events": "number | NOT_AVAILABLE",
+      "L3": "NOT_VERIFIED | VERIFIED_CONTROLLED | VERIFIED_BEHAVIORAL | REFUTED",
+      "metric_version": "behavioral_efficacy_metric@1.0.1-draft",
+      "params_sha256": "string",
+      "telemetry_provenance": "OBSERVED | SYNTHETIC_FIXTURE",
+      "eligibility": "ELIGIBLE | EXCLUDED_NOT_MALWARE | EXCLUDED_COMPARISON_INVALID | EXCLUDED_INVALID | EXCLUDED_NO_TELEMETRY | EXCLUDED_PIN_CRASH"
+    }
+  },
+  "changelog": {
+    "1.0.1": [
+      "round_state: new state NOT_AVAILABLE when behavior_collection = NOT_AVAILABLE (previously dropped to INCONCLUSIVE)",
+      "round_state: EARLY_EXIT and STAGNATE require medium_score = 0; otherwise INCONCLUSIVE",
+      "attribution: self-delete (LOLBin with del/erase/Remove-Item citing the target image) and its descendants are pruned; marked in self_delete=true and does not count as M2",
+      "payload_indicators: event that triggered a class STRONG does not count again in MEDIUM",
+      "pairwise_outcome: explicit eligibility field; new classes UNGATED_ACTIVATION and CRASH_INVOLVED; exhaustive and ordered classification algorithm",
+      "output: telemetry_provenance (OBSERVED | SYNTHETIC_FIXTURE); validate_scientific_dataset must reject SYNTHETIC_FIXTURE in aggregation"
+    ]
+  }
+}

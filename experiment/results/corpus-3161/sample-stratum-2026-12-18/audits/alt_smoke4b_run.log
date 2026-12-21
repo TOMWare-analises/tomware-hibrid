@@ -1,0 +1,31 @@
+SMOKE candidates=4 TimeoutSec=45 OutRoot=C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke
+
+===== SMOKE [1/4] MALWARE fax_390392029_07_1074518 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [2/4] MALWARE 0e3e95ee66492381_0e3e95e =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [3/4] MALWARE _71257279_042b_3_d765e72 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+
+===== SMOKE [4/4] MALWARE 5744827787928747_5744827 =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+SMOKE_DONE
+
+FullName                                                                                       Length
+--------                                                                                       ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\0e3e95ee66492381_0e3e95e.zip   1226
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\17c7986320e427a1_17c7986.zip   1237
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\5744827787928747_5744827.zip   1526
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\66ebbc7d5f4e3c2b_66ebbc7.zip   1240
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\a0aeb837cb5e762f_a0aeb83.zip   1227
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\dump1_db8c0fc8.zip             1501
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\fax_390392029_07_1074518.zip   1533
+C:\Users\laert\TOMWare\vm_results\corpus_strata\alt_smoke\malware\_71257279_042b_3_d765e72.zip   1526
+
+

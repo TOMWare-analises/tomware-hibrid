@@ -1,0 +1,96 @@
+MANIFEST=C:\Users\laert\TOMWare-SPEC2006\experiments\dike_pilot\pilot10_r2_manifest.csv
+OUTROOT=C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2 IdleTimeoutSec=45 TimeoutSec=600
+
+===== [1/10] DIKE BENIGN 016584e586de67b7 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+  waiting 60s ...
+  waiting 120s ...
+  waiting 180s ...
+  waiting 240s ...
+  waiting 300s ...
+  waiting 360s ...
+  waiting 420s ...
+  waiting 480s ...
+  waiting 540s ...
+COLLECT zip=True code=0
+
+===== [2/10] DIKE BENIGN 0222aaf048e5bc28 =====
+  triage: arch=x64 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+
+===== [3/10] DIKE BENIGN 046041aba6ba7753 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+
+===== [4/10] DIKE BENIGN 04631dabeccc7d88 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+
+===== [5/10] DIKE BENIGN 04720bfdcf208646 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+  waiting 60s ...
+  waiting 120s ...
+  waiting 180s ...
+  waiting 240s ...
+  waiting 300s ...
+  waiting 360s ...
+  waiting 420s ...
+  waiting 480s ...
+  waiting 540s ...
+COLLECT zip=True code=0
+
+===== [6/10] DIKE MALWARE 000e731440308f57 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+
+===== [7/10] DIKE MALWARE 00145e98e0394c0a =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+  waiting 60s ...
+  waiting 120s ...
+  waiting 180s ...
+  waiting 240s ...
+  waiting 300s ...
+  waiting 360s ...
+  waiting 420s ...
+  waiting 480s ...
+  waiting 540s ...
+COLLECT zip=True code=0
+
+===== [8/10] DIKE MALWARE 00255bab3a31b108 =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=UPX elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+  waiting 60s ...
+COLLECT zip=True code=0
+
+===== [9/10] DIKE MALWARE 002d72a4eb8f8e2a =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+
+===== [10/10] DIKE MALWARE 003ad42cc2b8210c =====
+  triage: arch=x86 sub=WINDOWS_GUI packers=none elig=EXECUTABLE
+>>> VM GUI: PowerShell run_one (look at the window) <<<
+COLLECT zip=True code=0
+DIKE_PILOT_DONE
+
+FullName                                                                                   Length
+--------                                                                                   ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\benign\016584e586de67b7.zip   16723
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\benign\0222aaf048e5bc28.zip   11303
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\benign\046041aba6ba7753.zip   11332
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\benign\04631dabeccc7d88.zip   14645
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\benign\04720bfdcf208646.zip   16830
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\malware\000e731440308f57.zip  14532
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\malware\00145e98e0394c0a.zip  14835
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\malware\00255bab3a31b108.zip  16766
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\malware\002d72a4eb8f8e2a.zip  14901
+C:\Users\laert\TOMWare\vm_results\corpus_strata\dike_pilot_r2\malware\003ad42cc2b8210c.zip  15200
+
+

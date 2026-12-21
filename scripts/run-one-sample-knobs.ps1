@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Executa UMA amostra: baseline + cada contramedida (-de..-dp) + -da.
-    Usa Invoke-TomwarePinRun (mesmo metodo do benchmark-infected.ps1).
+    Runs ONE sample: baseline + each countermeasure (-de..-dp) + -da.
+    Uses Invoke-TomwarePinRun (same method as benchmark-infected.ps1).
 
 .EXAMPLE
     cd C:\TOMWare
@@ -33,28 +33,28 @@ if (-not $Sample) {
         Select-Object -First 1 -ExpandProperty FullName)
 }
 if (-not $Sample -or -not (Test-Path $Sample)) {
-    throw "Defina -Sample ou coloque a amostra em malwares\infected\"
+    throw "Set -Sample or place the sample in malware\infected\"
 }
 if (-not (Test-Path $toolDll)) {
-    throw "TOMWare.dll nao encontrada: $toolDll"
+    throw "TOMWare.dll not found: $toolDll"
 }
 
 $scenarios = @(
-    @{ Nome = "baseline (TOMWare sem CM)"; Knobs = @() }
-    @{ Nome = "-de (ambiente)";           Knobs = @("-de", "-q") }
-    @{ Nome = "-dm (memoria)";            Knobs = @("-dm", "-q", "-sf", "config/signatures.txt") }
-    @{ Nome = "-do (timing)";             Knobs = @("-do", "-q") }
-    @{ Nome = "-dd (anti-debug)";         Knobs = @("-dd", "-q") }
-    @{ Nome = "-dp (processos)";          Knobs = @("-dp", "-q") }
-    @{ Nome = "-da (todas)";              Knobs = @("-da", "-q", "-sf", "config/signatures.txt") }
+    @{ Name = "baseline (TOMWare without CM)"; Knobs = @() }
+    @{ Name = "-de (environment)";           Knobs = @("-de", "-q") }
+    @{ Name = "-dm (memory)";            Knobs = @("-dm", "-q", "-sf", "config/signatures.txt") }
+    @{ Name = "-do (timing)";             Knobs = @("-do", "-q") }
+    @{ Name = "-dd (anti-debug)";         Knobs = @("-dd", "-q") }
+    @{ Name = "-dp (processes)";          Knobs = @("-dp", "-q") }
+    @{ Name = "-da (all)";              Knobs = @("-da", "-q", "-sf", "config/signatures.txt") }
 )
 
-Write-Host "Amostra: $Sample" -ForegroundColor Cyan
-Write-Host "Timeout: ${TimeoutSeconds}s | Metodo: Invoke-TomwarePinRun (igual benchmark)`n"
+Write-Host "Sample: $Sample" -ForegroundColor Cyan
+Write-Host "Timeout: ${TimeoutSeconds}s | Method: Invoke-TomwarePinRun (same as benchmark)`n"
 
 $results = @()
 foreach ($sc in $scenarios) {
-    Write-Host "=== $($sc.Nome) ===" -ForegroundColor Yellow
+    Write-Host "=== $($sc.Name) ===" -ForegroundColor Yellow
     $run = Invoke-TomwarePinRun `
         -PinExe $pinExe `
         -ToolDll $toolDll `
@@ -62,34 +62,34 @@ foreach ($sc in $scenarios) {
         -Knobs $sc.Knobs `
         -FollowChild:$FollowChild `
         -TimeoutSeconds $TimeoutSeconds `
-        -Scenario $sc.Nome
+        -Scenario $sc.Name
 
     Write-Host "  outcome=$($run.Outcome) sec=$($run.Seconds) exit=$($run.ExitCode)" -ForegroundColor Green
     $results += [PSCustomObject]@{
-        Cenario  = $sc.Nome
+        Scenario  = $sc.Name
         Outcome  = $run.Outcome
-        Segundos = $run.Seconds
+        Seconds = $run.Seconds
         Exit     = $run.ExitCode
     }
 }
 
-$base = $results[0].Segundos
-Write-Host "`n=== COMPARATIVO (baseline = ${base}s) ===" -ForegroundColor Cyan
+$base = $results[0].Seconds
+Write-Host "`n=== COMPARISON (baseline = ${base}s) ===" -ForegroundColor Cyan
 $results | ForEach-Object {
     [PSCustomObject]@{
-        Cenario         = $_.Cenario
+        Scenario         = $_.Scenario
         Outcome         = $_.Outcome
-        Segundos        = $_.Segundos
-        DeltaVsBaseline = [math]::Round($_.Segundos - $base, 2)
+        Seconds        = $_.Seconds
+        DeltaVsBaseline = [math]::Round($_.Seconds - $base, 2)
         Exit            = $_.Exit
     }
 } | Format-Table -AutoSize
 
-$da = $results | Where-Object { $_.Cenario -like "-da*" } | Select-Object -First 1
-if ($da.Segundos -gt ($base * 1.25) -and $base -lt $TimeoutSeconds) {
-    Write-Host "Conclusao: -da prolongou execucao vs baseline (+$([math]::Round($da.Segundos - $base, 1))s)" -ForegroundColor Green
+$da = $results | Where-Object { $_.Scenario -like "-da*" } | Select-Object -First 1
+if ($da.Seconds -gt ($base * 1.25) -and $base -lt $TimeoutSeconds) {
+    Write-Host "Conclusion: -da prolonged execution vs baseline (+$([math]::Round($da.Seconds - $base, 1))s)" -ForegroundColor Green
 }
 else {
-    Write-Host "Conclusao: nesta execucao, nenhum cenario prolongou claramente vs baseline." -ForegroundColor Yellow
-    Write-Host "Compare Outcome/Seconds - overhead de -do/-da pode aumentar tempo mesmo sem deteccao evitada." -ForegroundColor DarkGray
+    Write-Host "Conclusion: in this run, no scenario clearly extended vs baseline." -ForegroundColor Yellow
+    Write-Host "Compare Outcome/Seconds - overhead from -do/-da can increase time even without avoided detection." -ForegroundColor DarkGray
 }

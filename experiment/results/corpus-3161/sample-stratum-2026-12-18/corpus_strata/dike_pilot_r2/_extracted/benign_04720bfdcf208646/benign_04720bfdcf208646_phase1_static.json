@@ -1,0 +1,122 @@
+{
+  "sample": "benign_04720bfdcf208646.exe",
+  "size_bytes": 83456,
+  "entropy": 6.04,
+  "max_section_entropy": 6.5,
+  "is_pe": true,
+  "arch": "x86",
+  "is_dll": false,
+  "pe_characteristics": 258,
+  "pe_subsystem": 2,
+  "pe_subsystem_name": "WINDOWS_GUI",
+  "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": false,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 8,
+    "function_count": 128
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 5.98,
+      "raw_size": 70144,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 2.18,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".idata",
+      "entropy": 5.07,
+      "raw_size": 4096,
+      "rwx": false
+    },
+    {
+      "name": ".rsrc",
+      "entropy": 4.5,
+      "raw_size": 3584,
+      "rwx": false
+    },
+    {
+      "name": ".reloc",
+      "entropy": 6.5,
+      "raw_size": 4096,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Command-Line Arguments": [
+          "GetCommandLine"
+        ],
+        "Process Handles / Parent Process": [
+          "OpenProcess"
+        ],
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "RegOpenKeyEx"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Unsupported Behaviors": [
+          "SetUnhandledExceptionFilter"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "QueryPerformanceCounter",
+          "GetTickCount",
+          "GetSystemTimeAsFileTime"
+        ],
+        "Loading Time": [
+          "LoadLibraryA",
+          "LoadLibraryW",
+          "LoadLibraryEx"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "04720BFDCF20864606B17EABEA2B9EAD471C1FBD71BF8CE8246EDB7247B5D148",
+  "static_analysis_ms": 6.66
+}

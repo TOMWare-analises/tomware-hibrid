@@ -1,4 +1,4 @@
-// TestGetEnvironments.cpp — oracle stdout: Resumo then Alerta (baseline) / OK (with knob)
+// TestGetEnvironments.cpp — oracle stdout: Summary then Alert (baseline) / OK (with knob)
 #include <windows.h>
 #include <iostream>
 #include <string>
@@ -17,7 +17,7 @@ static void GetEnvString(EnvSig* sigs, size_t nSigs, bool verbose)
     LPWCH envBlock = GetEnvironmentStringsW();
     if (envBlock == nullptr)
     {
-        fprintf(stderr, "Falha em GetEnvironmentStringsW. Erro = %lu\n", GetLastError());
+        fprintf(stderr, "GetEnvironmentStringsW failed. Error = %lu\n", GetLastError());
         return;
     }
 
@@ -39,7 +39,7 @@ static void GetEnvString(EnvSig* sigs, size_t nSigs, bool verbose)
 
     if (!FreeEnvironmentStringsW(envBlock))
     {
-        fprintf(stderr, "Falha em FreeEnvironmentStringsW. Erro = %lu\n", GetLastError());
+        fprintf(stderr, "Failed in FreeEnvironmentStringsW. Error = %lu\n", GetLastError());
     }
 }
 
@@ -55,10 +55,10 @@ static void Dupenv(bool verbose)
     }
 }
 
-static void PrintResumo(const EnvSig* sigs, size_t nSigs)
+static void PrintSummary(const EnvSig* sigs, size_t nSigs)
 {
-    printf("Ocorr\xC3\xAAncias:\n\n");
-    printf("Resumo de ocorr\xC3\xAAncias:\n");
+    printf("Occurrences:\n\n");
+    printf("Occurrence summary:\n");
     printf("PIN_APP_LD_LIBRARY_PATH : %zu\n", sigs[0].count);
     printf("PIN_VM_LD_LIBRARY_PATH  : %zu\n", sigs[1].count);
     printf("PIN_CRT_TZDATA          : %zu\n", sigs[2].count);
@@ -66,14 +66,14 @@ static void PrintResumo(const EnvSig* sigs, size_t nSigs)
     bool anyAlert = false;
     for (size_t i = 0; i < nSigs; ++i) {
         if (sigs[i].count > sigs[i].alertThreshold) {
-            printf("Alerta: mais de %zu ocorr\xC3\xAAncias de \"%ls\" encontradas!\n",
+            printf("Warning: more than %zu occurrences of \"%ls\" found!\n",
                 sigs[i].alertThreshold, sigs[i].name);
             anyAlert = true;
         }
     }
 
     if (!anyAlert)
-        printf("OK - nenhuma anomalia\n");
+        printf("OK - no anomaly\n");
 
     printf("-------------------------------\n");
 }
@@ -111,7 +111,7 @@ int wmain()
             totals[i].count = totals[i].count / static_cast<size_t>(TOMWARE_LOOP_COUNT);
     }
 
-    PrintResumo(totals, nSigs);
+    PrintSummary(totals, nSigs);
     TomwarePrintLoopFooter(t0);
     return 0;
 }

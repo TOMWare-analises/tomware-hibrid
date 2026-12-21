@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Generate article-ready PDF for infected corpus with detailed evidence tables.
 
-Same layout as the current benign PDF (TOMWare-corpus-benigno-17-amostras.pdf):
+Same layout as the current benign PDF (TOMWare-benign-corpus-17-samples.pdf):
   1. Objective and how to read the table + overview
   2. Per-sample detail
   3. Notes for the article
@@ -29,12 +29,12 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-ROOT = Path(r"D:\MMB\evidencias_VM\malign")
-OUT = ROOT / "TOMWare-corpus-maligno-14-amostras.pdf"
-OUT_TMP = ROOT / "TOMWare-corpus-maligno-14-amostras-novo.pdf"
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "TOMWare-malware-corpus-14-samples.pdf"
+OUT_TMP = ROOT / "TOMWare-malware-corpus-14-samples-new.pdf"
 REPO_OUT = Path(
     r"D:\MMB\workspace\tomware-melhorias\TOMWare\experiment\results\corpus\malign"
-    r"\TOMWare-corpus-maligno-14-amostras.pdf"
+    r"\TOMWare-malware-corpus-14-samples.pdf"
 )
 REPO_SCRIPT = Path(
     r"D:\MMB\workspace\tomware-melhorias\TOMWare\experiment\results\corpus\malign"
@@ -42,7 +42,7 @@ REPO_SCRIPT = Path(
 )
 DOCS_OUT = Path(
     r"D:\MMB\workspace\tomware-melhorias\TOMWare\docs\avaliacao"
-    r"\TOMWare-corpus-maligno-14-amostras.pdf"
+    r"\TOMWare-malware-corpus-14-samples.pdf"
 )
 
 EXECUTION_ORDER = [
@@ -70,6 +70,7 @@ N_CELLS = N_SAMPLES * 5
 def register_fonts() -> tuple[str, str]:
     candidates = [
         (Path(r"C:\Windows\Fonts\arial.ttf"), Path(r"C:\Windows\Fonts\arialbd.ttf")),
+        (Path("/System/Library/Fonts/Supplemental/Arial.ttf"), Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")),
         (Path(r"C:\Windows\Fonts\calibri.ttf"), Path(r"C:\Windows\Fonts\calibrib.ttf")),
     ]
     for regular, bold in candidates:
@@ -81,7 +82,7 @@ def register_fonts() -> tuple[str, str]:
 
 
 def load_rows() -> list[dict]:
-    path = ROOT / "consolidado-infected-14-amostras.csv"
+    path = ROOT / "consolidated-infected-14-samples.csv"
     with path.open(encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle, delimiter=";"))
 
@@ -98,14 +99,14 @@ def parse_num(value: str | None) -> float | None:
 def fmt_num(value: float | None, digits: int = 3) -> str:
     if value is None:
         return "—"
-    return f"{value:.{digits}f}".replace(".", ",")
+    return f"{value:.{digits}f}"
 
 
 def fmt_pct(value: float | None) -> str:
     if value is None:
         return "—"
     sign = "+" if value > 0 else ""
-    return f"{sign}{value:.1f}%".replace(".", ",")
+    return f"{sign}{value:.1f}%"
 
 
 def short_evidence(cm: str, evidence: str) -> str:
@@ -121,10 +122,10 @@ def short_evidence(cm: str, evidence: str) -> str:
             return f"PIN_: {m.group(1)} → {m.group(2)}; Pin modules → 0"
         return "PIN_: N → 0; Pin modules → 0"
     if cm == "DO":
-        ticks = re.findall(r"Ticks \+ Latencia:\s*([0-9]+(?:[.,][0-9]+)?)", text)
+        ticks = re.findall(r"Ticks \+ (?:Latencia|Latency):\s*([0-9]+(?:[.,][0-9]+)?)", text)
         if len(ticks) >= 2:
-            a = ticks[0].replace(".", ",")
-            b = ticks[1].replace(".", ",")
+            a = ticks[0].replace(",", ".")
+            b = ticks[1].replace(",", ".")
             return f"Perceived ticks: {a} → {b} (&lt; 3000)"
         return "Ticks: anomaly → OK (&lt; 3000)"
     if cm == "DD":
@@ -158,55 +159,55 @@ def sample_metric_cells(row: dict) -> tuple[str, str, str]:
     mem_pct = parse_num(row.get("MedianPeakWorkingSetChangePercent"))
 
     if profile == "short-lived" and runtime_valid and cm != "DP":
-        amostra = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
-        variacao = fmt_pct(wall_pct)
+        sample = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
+        variation = fmt_pct(wall_pct)
         abs_delta = abs((wall_c or 0) - (wall_b or 0))
         if abs_delta < 0.05 or (wall_pct is not None and abs(wall_pct) < 15):
-            avaliacao = "Passed functionally; negligible time cost"
+            evaluation = "Passed functionally; negligible time cost"
         else:
-            avaliacao = "Passed functionally; time variation within typical noise"
-        return amostra, variacao, avaliacao
+            evaluation = "Passed functionally; time variation within typical noise"
+        return sample, variation, evaluation
 
     if profile == "persistent" and resource_valid:
-        amostra = (
+        sample = (
             f"CPU {fmt_num(cpu_b, 2)}→{fmt_num(cpu_c, 2)} s; "
             f"mem {fmt_num(mem_b, 0)}→{fmt_num(mem_c, 0)} MB"
         )
         if cm == "DO" and mem_pct is not None and abs(mem_pct) > 50:
-            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
-            avaliacao = (
+            variation = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            evaluation = (
                 "Masking OK; anomalous resource deltas (do not treat as a gain)"
             )
         elif cm == "DP":
-            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
-            avaliacao = (
+            variation = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            evaluation = (
                 "Passed functionally; time/resource are not a DP effectiveness metric"
             )
         else:
-            variacao = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
+            variation = f"CPU {fmt_pct(cpu_pct)} / mem {fmt_pct(mem_pct)}"
             if (
                 cpu_pct is not None
                 and abs(cpu_pct) < 10
                 and mem_pct is not None
                 and abs(mem_pct) < 15
             ):
-                avaliacao = "Passed functionally; moderate/low resource cost"
+                evaluation = "Passed functionally; moderate/low resource cost"
             else:
-                avaliacao = "Passed functionally; record the resource impact"
-        return amostra, variacao, avaliacao
+                evaluation = "Passed functionally; record the resource impact"
+        return sample, variation, evaluation
 
     if cm == "DP":
-        amostra = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
-        variacao = "n/a"
-        avaliacao = (
+        sample = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
+        variation = "n/a"
+        evaluation = (
             "Passed functionally; time is not an effectiveness metric, but it is impact"
         )
-        return amostra, variacao, avaliacao
+        return sample, variation, evaluation
 
-    amostra = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
-    variacao = fmt_pct(wall_pct) if wall_pct is not None else "n/a"
-    avaliacao = f"Functional status: {func}"
-    return amostra, variacao, avaliacao
+    sample = f"{fmt_num(wall_b, 3)} s → {fmt_num(wall_c, 3)} s"
+    variation = fmt_pct(wall_pct) if wall_pct is not None else "n/a"
+    evaluation = f"Functional status: {func}"
+    return sample, variation, evaluation
 
 
 def build_pdf() -> Path:
@@ -428,7 +429,7 @@ def build_pdf() -> Path:
         Paragraph("<b>Variation</b>", cell_b),
         Paragraph("<b>Assessment</b>", cell_b),
     ]
-    detail_widths = [2.0 * cm, 4.3 * cm, 4.6 * cm, 2.4 * cm, 4.5 * cm]
+    detail_widths = [2.8 * cm, 4.0 * cm, 4.3 * cm, 2.4 * cm, 4.3 * cm]
 
     for index, short in enumerate(EXECUTION_ORDER, start=1):
         group = by_short[short]
@@ -452,14 +453,14 @@ def build_pdf() -> Path:
         for knob in CM_ORDER:
             row = group[knob]
             evid = short_evidence(knob, row.get("FunctionalEvidence") or "")
-            amostra, variacao, avaliacao = sample_metric_cells(row)
+            sample, variation, evaluation = sample_metric_cells(row)
             data.append(
                 [
                     Paragraph(knob, cell_b),
                     Paragraph(evid, cell),
-                    Paragraph(amostra, cell),
-                    Paragraph(variacao, cell),
-                    Paragraph(avaliacao, cell),
+                    Paragraph(sample, cell),
+                    Paragraph(variation, cell),
+                    Paragraph(evaluation, cell),
                 ]
             )
 
@@ -534,9 +535,9 @@ def build_pdf() -> Path:
     )
     story.append(
         Paragraph(
-            "Source files: consolidado-infected-14-amostras.csv / .json. "
+            "Source files: consolidated-infected-14-samples.csv/.json."
             "Comparison with the benign corpus: "
-            "TOMWare-comparativo-benigno-vs-maligno.pdf.",
+            "TOMWare-comparison-benign-vs-malware.pdf.",
             caption,
         )
     )
@@ -553,10 +554,6 @@ def build_pdf() -> Path:
 
     doc.build(story, onFirstPage=_footer, onLaterPages=_footer)
 
-    DOCS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    DOCS_OUT.write_bytes(OUT_TMP.read_bytes())
-    REPO_OUT.parent.mkdir(parents=True, exist_ok=True)
-    REPO_OUT.write_bytes(OUT_TMP.read_bytes())
 
     try:
         if OUT.exists():

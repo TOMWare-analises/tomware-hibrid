@@ -70,12 +70,12 @@ function Parse-Overhead([string]$text) {
     $ticks = $null
     $thr = $null
     $ok = $null
-    if ($text -match "Ticks \+ Latencia:\s*([0-9.]+),\s*Limite:\s*([0-9.]+)") {
+    if ($text -match "Ticks \+ (?:Latencia|Latência|Latency):\s*([0-9.]+),\s*Limit:\s*([0-9.]+)") {
         $ticks = [double]$Matches[1]
         $thr = [double]$Matches[2]
     }
-    if ($text -match "OK - nenhuma anomalia") { $ok = $true }
-    elseif ($text -match "Overhead anomalo") { $ok = $false }
+    if ($text -match "OK - no anomaly") { $ok = $true }
+    elseif ($text -match "Abnormal Overhead") { $ok = $false }
     return [PSCustomObject]@{ Ticks = $ticks; Threshold = $thr; BelowThreshold = $ok }
 }
 
@@ -142,7 +142,7 @@ $funcRows = foreach ($f in $func) {
     $r = Invoke-PinApp -Knobs $f.Knobs -ExeName $f.Exe
     $clip = ""
     if ($r.StdOut) {
-        $clip = (($r.StdOut -split "`n") | Where-Object { $_ -match "pin\.exe|Resumo|Alerta|OK -|Overhead|ZZZ_|PIN_|memcmp|Ticks" } | Select-Object -First 12) -join " | "
+        $clip = (($r.StdOut -split "`n") | Where-Object { $_ -match "pin\.exe|Resumo|Summary|Alerta|Warning|Alert|OK -|Overhead|ZZZ_|PIN_|memcmp|Ticks" } | Select-Object -First 12) -join " | "
     }
     if ($r.StdErr -match "assertion failed") { $clip = "PIN_IPC_ASSERT " + $clip }
     if ($r.TimedOut) { $clip = "TIMEOUT " + $clip }

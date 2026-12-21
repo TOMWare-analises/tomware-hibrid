@@ -1,0 +1,18 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "BROKEN",
+  "rounds": {
+    "R1": {
+      "state": "ACTIVE",
+      "strong_classes": [
+        "P2_injection_or_tampering"
+      ],
+      "counts": {
+        "inj": 2
+      }
+    },
+    "R2": {
+      "state": "EARLY_EXIT"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "sample_id": "F17_benign_not_applicable",
+  "rule_tested": "benign does not go into S_eligible (goes to benign metrics)",
+  "category": "benign",
+  "comparison_validity": "VALID",
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "noise_profile": "../noise_profile.json",
+  "decoys": "../decoys.json",
+  "rounds": {
+    "R1": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 0,
+      "termination": "EXIT",
+      "t_end_ms": 1200,
+      "stderr_tail": "",
+      "leaves": [],
+      "sysmon_integrity": {
+        "service_running_start": true,
+        "service_running_end": true,
+        "record_id_gap": false,
+        "overflow": false
+      },
+      "sysmon": "R1_sysmon.json"
+    },
+    "R2": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 0,
+      "termination": "EXIT",
+      "t_end_ms": 1400,
+      "stderr_tail": "",
+      "leaves": [],
+      "sysmon_integrity": {
+        "service_running_start": true,
+        "service_running_end": true,
+        "record_id_gap": false,
+        "overflow": false
+      },
+      "sysmon": "R2_sysmon.json"
+    }
+  }
+}

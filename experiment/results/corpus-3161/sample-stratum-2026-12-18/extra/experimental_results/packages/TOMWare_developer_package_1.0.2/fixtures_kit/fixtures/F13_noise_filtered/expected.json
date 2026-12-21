@@ -1,0 +1,13 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "CONCORDANT_INACTIVE",
+  "rounds": {
+    "R2": {
+      "state": "EARLY_EXIT",
+      "medium_score": 0,
+      "counts": {
+        "net": 0
+      }
+    }
+  }
+}

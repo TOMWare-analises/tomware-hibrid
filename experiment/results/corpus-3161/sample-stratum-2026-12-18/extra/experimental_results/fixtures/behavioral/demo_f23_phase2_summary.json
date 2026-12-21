@@ -1,0 +1,5 @@
+{
+  "l1_leaves": ["parent_process", "execution_time", "compiling_time"],
+  "tier_a": ["parent_process", "syscall direct"],
+  "countermeasures_applied": ["PpidSpoofer", "JitCycleClamp", "SkewMask"]
+}

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Executa uma corrida experimental individual de forma auditavel e com gravacao atomica (TOMWare.M).
+  Run an individual experimental run in an auditable way and with atomic recording (TOMWare.M).
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -16,7 +16,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Carregar coletor de processo
+# Load process collector
 . (Join-Path $RepoRoot "experiment/scripts/collectors/ProcessCollector.ps1")
 
 # Collector v2.1: never treat a null ExitCode as a crash.
@@ -48,7 +48,7 @@ $timeoutSec = [int]$PlanRow.timeout_seconds
 $windowSec = [int]$PlanRow.window_seconds
 $samplingIntervalMs = if ($Config -and $Config.sampling) { [int]$Config.sampling.resource_interval_ms } else { 200 }
 
-# Diretorios de saida
+# Output directories
 $runsDir = Join-Path $CampaignDir "raw/runs"
 $resourcesDir = Join-Path $CampaignDir "raw/resources"
 $stdoutDir = Join-Path $CampaignDir "raw/stdout"
@@ -66,9 +66,9 @@ $stdoutPath = Join-Path $stdoutDir "$runId.stdout.txt"
 $stderrPath = Join-Path $stderrDir "$runId.stderr.txt"
 $timeSeriesPath = Join-Path $resourcesDir "$($runId)_resources.csv"
 
-# Idempotencia segura: nao sobrescrever silenciosamente execucao concluida
+# Secure idempotency: do not silently overwrite completed execution
 if (Test-Path $finalJsonPath) {
-    Write-Host "    [SKIP] Execucao ja concluida anteriormente: $runId" -ForegroundColor DarkGray
+    Write-Host " [SKIP] Execution previously completed: $runId" -ForegroundColor DarkGray
     return [PSCustomObject]@{
         RunId  = $runId
         Status = "already_completed"
@@ -76,7 +76,7 @@ if (Test-Path $finalJsonPath) {
     }
 }
 
-# 1. Localizar binario da amostra
+# 1. Find sample binary
 $samplePath = $null
 $candidateDirs = @(
     (Join-Path $RepoRoot "samples/benign"),
@@ -99,14 +99,14 @@ foreach ($d in $candidateDirs) {
 }
 
 if (-not $samplePath) {
-    # Procura recursiva por SHA ou nome de oracle
+    # Recursive search by SHA or oracle name
     $found = Get-ChildItem -Path $RepoRoot -Recurse -File -ErrorAction SilentlyContinue |
         Where-Object { $_.BaseName -ieq $expectedSha256 -or $_.Name -ieq "$expectedSha256.exe" -or $_.BaseName -ieq $sampleId } |
         Select-Object -First 1
     if ($found) { $samplePath = $found.FullName }
 }
 
-# 2. Verificacao do hash antes da execucao
+# 2. Checking the hash before execution
 $hashValid = $false
 $actualSha256 = ""
 if ($samplePath -and (Test-Path $samplePath)) {
@@ -116,10 +116,10 @@ if ($samplePath -and (Test-Path $samplePath)) {
     }
 }
 
-# 3. Limpeza pre-execucao de processos residuais
+# 3. Pre-execution cleaning of residual processes
 Stop-ProcessTreeGuaranteed -SamplePath $samplePath
 
-# Ferramentas auxiliares
+# Auxiliary tools
 $pinExe = Resolve-Path (Join-Path $RepoRoot "pin/pin.exe") -ErrorAction SilentlyContinue
 $tomwareDll = Resolve-Path (Join-Path $RepoRoot "x64/Release/TOMWare.dll") -ErrorAction SilentlyContinue
 $emptyToolDll = Resolve-Path (Join-Path $RepoRoot "x64/Release/EmptyPinTool.dll") -ErrorAction SilentlyContinue
@@ -127,7 +127,7 @@ $emptyToolDll = Resolve-Path (Join-Path $RepoRoot "x64/Release/EmptyPinTool.dll"
 $startUtc = (Get-Date).ToUniversalTime().ToString("o")
 
 if ($DryRun) {
-    Write-Host "    [DRY-RUN] Planejado: $runId ($cond) -> $samplePath" -ForegroundColor Yellow
+    Write-Host " [DRY-RUN] Planned: $runId ($cond) -> $samplePath" -ForegroundColor Yellow
     return [PSCustomObject]@{
         RunId   = $runId
         Status  = "dry_run"
@@ -135,7 +135,7 @@ if ($DryRun) {
     }
 }
 
-# Tratamento se a amostra nao existir ou o hash for invalido
+# Treatment if the sample does not exist or the hash is invalid
 if (-not $samplePath -or -not (Test-Path $samplePath) -or -not $hashValid) {
     $endUtc = (Get-Date).ToUniversalTime().ToString("o")
     $missingReason = if (-not $samplePath) { "file_not_found" } else { "sha256_mismatch" }
@@ -229,7 +229,7 @@ if (-not $samplePath -or -not (Test-Path $samplePath) -or -not $hashValid) {
     return [PSCustomObject]@{ RunId = $runId; Status = "launch_failed"; Outcome = "launch_failed" }
 }
 
-# 4. Resolver comando a executar
+# 4. Resolve the command to execute
 $cmdExe = ""
 $cmdArgs = @()
 
@@ -256,7 +256,7 @@ switch ($cond) {
     }
 }
 
-# 5. Execucao instrumentada com amostragem periodica
+# 5. Instrumented execution with periodic sampling
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $timedOut = $false
 $controlledTermination = $false
@@ -409,19 +409,19 @@ while (-not $proc.HasExited) {
         [void]$allChildPids.Add($c)
     }
 
-    # Tenta ler modulos do processo raiz
+    # Try to read modules from the root process
     if ($loadedModules.Count -eq 0) {
         $loadedModules = Get-LoadedModulesSafe -Process $proc
     }
 
-    # Criterio 1: Timeout de aplicacao curta
+    # Criterion 1: Short application timeout
     if ($prof -eq "short_lived" -and $elapsedSec -ge $timeoutSec) {
         $timedOut = $true
         Stop-ProcessTreeGuaranteed -RootPid $rootPid -SamplePath $samplePath
         break
     }
 
-    # Criterio 2: Termino controlado da janela de aplicacao persistente
+    # Criterion 2: Controlled termination of the persistent application window
     if ($prof -eq "persistent" -and $elapsedSec -ge $windowSec) {
         $controlledTermination = $true
         Stop-ProcessTreeGuaranteed -RootPid $rootPid -SamplePath $samplePath
@@ -446,17 +446,17 @@ $endUtc = (Get-Date).ToUniversalTime().ToString("o")
 # Captura de I/O final
 $ioSnapshot = Get-ProcessIoSnapshot -Process $proc
 
-# Garantir termino completo
+# Ensure complete completion
 Stop-ProcessTreeGuaranteed -RootPid $rootPid -SamplePath $samplePath
 
-# Garantir existencia dos arquivos stdout/stderr
+# Ensure existence of stdout/stderr files
 if (-not (Test-Path $stdoutPath)) { Set-Content -Path $stdoutPath -Value "" -Encoding UTF8 }
 if (-not (Test-Path $stderrPath)) { Set-Content -Path $stderrPath -Value "" -Encoding UTF8 }
 
 $stdoutSha = (Get-FileHash -Path $stdoutPath -Algorithm SHA256).Hash.ToLower()
 $stderrSha = (Get-FileHash -Path $stderrPath -Algorithm SHA256).Hash.ToLower()
 
-# Salvar serie temporal de recursos
+# Save resource time series
 if ($timeSeriesRows.Count -gt 0) {
     $timeSeriesRows | Export-Csv -Path $timeSeriesPath -NoTypeInformation -Encoding UTF8
 }
@@ -465,7 +465,7 @@ $sampleCount = $timeSeriesRows.Count
 $avgWs = if ($sampleCount -gt 0) { $wsSum / $sampleCount } else { 0 }
 $avgPriv = if ($sampleCount -gt 0) { $privSum / $sampleCount } else { 0 }
 
-# Determinar motivo de termino mutuamente exclusivo
+# Determine mutually exclusive termination reason
 $termReason = "natural_exit"
 if ($timedOut) { $termReason = "timeout_expired" }
 elseif ($controlledTermination) { $termReason = "window_controlled_termination" }
@@ -487,7 +487,7 @@ $meanCpuPercent = if ($sw.Elapsed.TotalSeconds -gt 0) {
     [Math]::Round(($finalCpuTotal / ($sw.Elapsed.TotalSeconds * 1000.0)) * 100.0, 2)
 } else { 0 }
 
-# Montar registro completo conforme run_record.schema.json
+# Build the complete record according to run_record.schema.json
 $record = [ordered]@{
     schema_version = 1
     identification = [ordered]@{
@@ -613,7 +613,7 @@ $record = [ordered]@{
     }
 }
 
-# 6. Gravacao Atomica: primeiro em .tmp, depois Move-Item
+# 6. Atomic Recording: first to .tmp, then Move-Item
 $record | ConvertTo-Json -Depth 8 | Set-Content -Path $tempJsonPath -Encoding UTF8
 Move-Item -Path $tempJsonPath -Destination $finalJsonPath -Force
 

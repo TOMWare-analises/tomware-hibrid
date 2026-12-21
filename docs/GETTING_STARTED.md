@@ -28,7 +28,7 @@ CI workflow: `.github/workflows/build-and-validate-v2.yml` (uploads both DLLs).
 cl /O2 /MD /Oi- /EHsc /W3 /nologo experiment\apps\src\EvasiveMalwareSim\EvasiveMalwareSim.cpp /Fe:experiment\apps\oracles\EvasiveMalwareSim.exe /link psapi.lib winmm.lib advapi32.lib iphlpapi.lib
 ```
 
-Full order (clone, Pin, build, first run, output files): root [README.md](../README.md#como-rodar-o-framework-passo-a-passo).
+Full order (clone, Pin, build, first run, output files): root [README.md](../README.md#how-to-run-the-framework-step-by-step).
 
 ## 3. First A/B run (orchestrator)
 

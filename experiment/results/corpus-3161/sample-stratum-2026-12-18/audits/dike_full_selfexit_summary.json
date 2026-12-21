@@ -1,0 +1,63 @@
+{
+  "dike_full_zips_audited": 1416,
+  "dual_normal_comparable": 215,
+  "benign": 139,
+  "malware": 76,
+  "subsystem_counts": {
+    "?": 215
+  },
+  "outcome_top": [
+    [
+      "APPLICATION_CRASH/APPLICATION_CRASH|cmp=False",
+      801
+    ],
+    [
+      "NORMAL_EXIT/NORMAL_EXIT|cmp=True",
+      215
+    ],
+    [
+      "NOT_LAUNCHED/NOT_LAUNCHED|cmp=False",
+      120
+    ],
+    [
+      "SAMPLE_NOT_EXECUTABLE/SAMPLE_NOT_EXECUTABLE|cmp=False",
+      87
+    ],
+    [
+      "IDLE_STOP/HARD_TIMEOUT|cmp=False",
+      75
+    ],
+    [
+      "IDLE_STOP/NORMAL_EXIT|cmp=False",
+      61
+    ],
+    [
+      "NORMAL_EXIT/APPLICATION_CRASH|cmp=False",
+      23
+    ],
+    [
+      "IDLE_STOP/APPLICATION_CRASH|cmp=False",
+      11
+    ],
+    [
+      "IDLE_STOP/IDLE_STOP|cmp=False",
+      10
+    ],
+    [
+      "NORMAL_EXIT/IDLE_STOP|cmp=False",
+      7
+    ],
+    [
+      "APPLICATION_CRASH/IDLE_STOP|cmp=False",
+      4
+    ],
+    [
+      "APPLICATION_CRASH/NORMAL_EXIT|cmp=False",
+      2
+    ]
+  ],
+  "scaled_manifest_n": 218,
+  "scaled_manifest": "C:\\Users\\laert\\TOMWare-SPEC2006\\experiments\\dike_pilot\\ok_selfexit_scaled_manifest.csv",
+  "passes_csv": "C:\\Users\\laert\\TOMWare-SPEC2006\\results\\audits\\dike_full_selfexit_passes.csv",
+  "freeze_3133": "untouched"
+}

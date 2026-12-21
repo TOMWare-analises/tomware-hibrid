@@ -208,9 +208,9 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "INCONCLUSIVE",
-                                       "Answer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                                       "Answer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                                        "Proves":  "memory fingerprints masked (PIN_=0)",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  false,
@@ -221,16 +221,16 @@
                                                         "Highlights":  [
                                                                            "\"pinvm.dll\"",
                                                                            "\"pinipc.dll\"",
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "PIN_     : 212",
                                                                            "pin.exe  : 11",
                                                                            "pinvm.dll : 14",
                                                                            "pinipc.dll : 18",
-                                                                           "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                           "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                        ],
                                                         "Counts":  {
                                                                        "PIN_":  212,
@@ -243,7 +243,7 @@
                                                               "Outcome":  "timeout",
                                                               "Seconds":  121.211,
                                                               "Highlights":  [
-                                                                                 "(sem stdout)"
+                                                                                 "(no stdout)"
                                                                              ],
                                                               "Counts":  {
                                                                              "PIN_":  null,
@@ -254,9 +254,9 @@
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -460,9 +460,9 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "INCONCLUSIVE",
-                               "Answer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                               "Answer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                                "Proves":  "memory fingerprints masked (PIN_=0)",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  false,
@@ -473,16 +473,16 @@
                                                 "Highlights":  [
                                                                    "\"pinvm.dll\"",
                                                                    "\"pinipc.dll\"",
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "PIN_     : 212",
                                                                    "pin.exe  : 11",
                                                                    "pinvm.dll : 14",
                                                                    "pinipc.dll : 18",
-                                                                   "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                   "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                ],
                                                 "Counts":  {
                                                                "PIN_":  212,
@@ -495,7 +495,7 @@
                                                       "Outcome":  "timeout",
                                                       "Seconds":  121.211,
                                                       "Highlights":  [
-                                                                         "(sem stdout)"
+                                                                         "(no stdout)"
                                                                      ],
                                                       "Counts":  {
                                                                      "PIN_":  null,
@@ -506,9 +506,9 @@
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -736,12 +736,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -769,12 +769,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -802,12 +802,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -835,12 +835,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -868,12 +868,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -901,12 +901,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -934,12 +934,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -967,12 +967,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1000,12 +1000,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1033,12 +1033,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1066,12 +1066,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1099,12 +1099,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1132,12 +1132,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1165,12 +1165,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1198,12 +1198,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1231,12 +1231,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1264,12 +1264,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1297,12 +1297,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1330,12 +1330,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1363,12 +1363,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -dm.",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=; pin.exe: baseline=11, -dm=; pinvm.dll: baseline=14, -dm=; pinipc.dll: baseline=18, -dm=",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "timeout",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); pico de memoria 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 1.672 -\u003e 1.867 s (delta 0.188 s; 11.233%); peak memory 90.354 -\u003e 90.926 MB (delta 0.611 MB; 0.676%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

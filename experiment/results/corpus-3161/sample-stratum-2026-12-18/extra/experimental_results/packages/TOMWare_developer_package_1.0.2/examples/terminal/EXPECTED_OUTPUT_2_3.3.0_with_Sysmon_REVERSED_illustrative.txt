@@ -1,0 +1,74 @@
+﻿[ISOLATED RUN] progress=485/3161  category=malware  sample=1df0c1d9e2deef45  max_timeout=600s  idle_stop=30s
+[ISOLATED RUN] snapshot=tomware_v3_3_sysmon_ready  sample=C:\TOMWare\sample_in\malware_1df0c1d9e2deef45.exe
+
+==============================================================================
+  TOMWare.M - Hybrid Analysis Monitor | Sample: malware_1df0c1d9e2deef45.exe
+==============================================================================
+
+[1/8] Experiment Pre-Flight & Environment Validation
+  [OK] Target Binary (--sample): C:\TOMWare\sample_in\malware_1df0c1d9e2deef45.exe
+  [OK] Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [OK] TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [OK] Provenance | RunID=run-<id> | Protocol=3.3.0-scientific | SampleSHA256=1DF0C1D9E2DEEF45...
+
+[2/8] Static Analysis & Taxonomy-Based Identification
+  (UNCHANGED)
+
+[3/8] Adaptive Planner & Configuration Selection
+  (UNCHANGED)
+
+[4/8] Experimental Baseline Execution (Round 1/2: Pin Baseline x64)
+  [OK] Round 1 ExitCode=0 | time=3000.0ms | peak_mem=3.73MB
+
+[5/8] TOMWare.M Dynamic Analysis (Round 2/2: x64 | -ms -mt -mo -mc | -smc_strict)
+  [OK] Round 2 ExitCode=0 | time=9000.0ms | peak_mem=3.74MB
+  [WALL-CLOCK OVERHEAD]
+    - Time   : Pin=3000.0ms | TOMWare.M=9000.0ms | Delta=+6000.0ms (3.00x)
+
+[6/8] Dynamic Telemetry & Forensic Evidence
+  (UNCHANGED - tables A/B, MODULE, L1/L2 TIMING, ARTIFACTS)
+  TELEMETRY SUMMARY : [OBSERVED/L1] -> [APPLIED/L2] (L3: NOT_VERIFIED)
+  Heuristic Tier    : HIGH (TierA=1, TierB=2)
+
+[7/8] Scientific Outcome Validation
+  (UNCHANGED - 10 dimensions + epistemic separation)
+  4. Efficacy (L3)  : NOT_VERIFIED
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) - R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+  +--------------------+------------------------+------------------------------------+
+  | Field              | R1 Pin Baseline        | R2 Pin + TOMWare.M                 |
+  +--------------------+------------------------+------------------------------------+
+  | Sysmon collection  | OK                     | OK                                 |
+  | Termination        | EXIT @ 3000.0 ms       | EXIT @ 9000.0 ms                   |
+  | Crash attribution  | NOT_APPLICABLE         | NOT_APPLICABLE                     |
+  | Self-delete        | no                     | no                                 |
+  | STRONG             | -                      | P1_persistence, P3_executable_drop |
+  | MEDIUM score       | 0                      | 3                                  |
+  | child/file/reg/net | 0 / 0 / 0 / 0          | 1 / 1 / 1 / 1                      |
+  | inj/pipe           | 0 / 0                  | 0 / 0                              |
+  | ROUND STATE        | EARLY_EXIT  (inactive) | ACTIVE                             |
+  +--------------------+------------------------+------------------------------------+
+
+  [7.2 PAYLOAD EVIDENCE - R2 (new classes compared to R1)]
+    Time(ms)  Class                        Sysmon  Evidence
+      1000.0  P1_persistence               EID 13  HKU\S-1-5-21-1000\Software\Microsoft\Windows\CurrentVersion\Run\updater
+      1100.0  P3_executable_drop           EID 11  C:\Users\analyst\AppData\Roaming\svc.exe
+      1200.0  M1_network                   EID 22  c2.example.invalid
+      1300.0  M2_child (LOLBin)            EID 1   cmd.exe /c whoami
+
+[8/8] Reproducibility, Integrity & Dataset Export
+  (UNCHANGED - keep exactly as it is today)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ Evidence Levels:       L1_obs=3 | L2_interv=3 | L3_verified=0
+ Efficacy (L3 only):    NOT_VERIFIED
+ Heuristic Confidence:  HIGH
+ Comparison Validity:   VALID
+ Behavior Eligibility:  ELIGIBLE
+ Signal Tier Gate:      PASS (Tier A observed in R1)
+ Pairwise Class:        REVERSED  (EARLY_EXIT -> ACTIVE, new: P1, P3)
+ L3 Status: NOT_VERIFIED -> candidate for stage 2 (B0 + N=3 + ablation)
+ Allowed Claim: "under the countermeasure, the sample exhibited missing payload in the instrumented baseline (stage 1, N=1)"
+====================================================
+[ISOLATED RUN] finished

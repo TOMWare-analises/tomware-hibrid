@@ -1,0 +1,12 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "CONCORDANT_INACTIVE",
+  "rounds": {
+    "R1": {
+      "state": "STAGNATE"
+    },
+    "R2": {
+      "state": "STAGNATE"
+    }
+  }
+}

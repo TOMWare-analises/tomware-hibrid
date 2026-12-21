@@ -61,7 +61,7 @@ TOMWare/SkewMask.h,pintool_source,true,296,eb1cccdb7169e26295b67a628ccd28bb7e029
 TOMWare/TomwareLog.h,pintool_source,true,449,b13bb42231bd66645f63e8b33861db312454b3548db23c1408adcf1a4913a98f,
 TOMWare/utils.h,pintool_source,true,1301,2cfb36037827e25e761c99971506289d69ea45f98973a23c7bd47ffe5a6f4e99,
 TOMWare/YaraContradef.h,pintool_source,true,441,ffac23b39fa30f60ebb9ee161d27f6ad2452707977809287ea909226e077b593,
-x64/Release/TOMWare.dll,dll_host,true,4718592,3a3afb6ff2964ebff82958911ee32f31b5c5e5aad74f289d9a1b9a0bcfa51fc0,DLL no host; pode diferir da usada na VM
-x64/Release/EmptyPinTool.dll,dll_host,true,5888512,99a7ca1857db9d89f401c7530dfedf630ba027c02af21ca083862b69a25e77c0,EmptyPinTool no host; pode diferir da usada na VM
+x64/Release/TOMWare.dll,dll_host,true,4718592,3a3afb6ff2964ebff82958911ee32f31b5c5e5aad74f289d9a1b9a0bcfa51fc0,DLL on the host; may differ from the one used in the VM
+x64/Release/EmptyPinTool.dll,dll_host,true,5888512,99a7ca1857db9d89f401c7530dfedf630ba027c02af21ca083862b69a25e77c0,EmptyPinTool on the host; may differ from the one used in the VM
 experiment/results/oracles/raw_runs_sha256.csv,raw_catalog,true,1047166,eac004414df77d771ea17d09c25c64e1d17d6c33d221efca66bfe7fb54d8d0c3,OMITTED on disk: campaign raw/runs JSON. Existing catalog kept; do not regenerate empty.
 experiment/results/oracles/omitted_files.csv,omitted_catalog,true,1616,564cd264766d32b4a63fd0694d549f5d182b1ca6defea813f63cf572be1ae635,Files kept off-repo or only on the guest/Downloads tree

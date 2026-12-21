@@ -1,0 +1,128 @@
+{
+  "sample": "benign_046041aba6ba7753.exe",
+  "size_bytes": 537432,
+  "entropy": 5.73,
+  "max_section_entropy": 6.46,
+  "is_pe": true,
+  "arch": "x86",
+  "is_dll": false,
+  "pe_characteristics": 258,
+  "pe_subsystem": 2,
+  "pe_subsystem_name": "WINDOWS_GUI",
+  "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": false,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 6,
+    "function_count": 135
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 6.46,
+      "raw_size": 72704,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 2.33,
+      "raw_size": 4096,
+      "rwx": false
+    },
+    {
+      "name": ".rsrc",
+      "entropy": 5.41,
+      "raw_size": 446464,
+      "rwx": false
+    },
+    {
+      "name": ".reloc",
+      "entropy": 4.32,
+      "raw_size": 7168,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Debug Flag": [
+          "IsDebuggerPresent",
+          "OutputDebugString"
+        ],
+        "Environment Variables": [
+          "GetEnvironmentStrings"
+        ],
+        "Command-Line Arguments": [
+          "GetCommandLine"
+        ],
+        "Process Handles / Parent Process": [
+          "OpenProcess",
+          "GetModuleFileName"
+        ],
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "frida",
+          "RegOpenKeyEx"
+        ],
+        "Thread Local Storage": [
+          "TlsAlloc",
+          "TlsGetValue"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Unsupported Behaviors": [
+          "SetUnhandledExceptionFilter"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "QueryPerformanceCounter",
+          "GetTickCount",
+          "GetSystemTimeAsFileTime"
+        ],
+        "Loading Time": [
+          "LoadLibraryA",
+          "LoadLibraryW"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "046041ABA6BA77534C36BB0C2496408D23C6A09F930C46B392F1EDC70DFD66DE",
+  "static_analysis_ms": 40.83
+}

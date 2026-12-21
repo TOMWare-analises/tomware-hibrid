@@ -208,9 +208,9 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "PASS",
-                                       "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                                       "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                                        "Proves":  "memory fingerprints masked (PIN_=0)",
                                        "BaselineDetectedPin":  true,
                                        "CountermeasureMaskedPin":  true,
@@ -221,16 +221,16 @@
                                                         "Highlights":  [
                                                                            "\"pinvm.dll\"",
                                                                            "\"pinipc.dll\"",
-                                                                           "Ocorrências:",
-                                                                           "Resumo de ocorrências:",
+                                                                           "Occurrences:",
+                                                                           "Occurrence summary:",
                                                                            "PIN_     : 212",
                                                                            "pin.exe  : 11",
                                                                            "pinvm.dll : 14",
                                                                            "pinipc.dll : 18",
-                                                                           "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                           "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                           "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                           "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                        ],
                                                         "Counts":  {
                                                                        "PIN_":  212,
@@ -243,8 +243,8 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  45.633,
                                                               "Highlights":  [
-                                                                                 "Ocorrências:",
-                                                                                 "Resumo de ocorrências:",
+                                                                                 "Occurrences:",
+                                                                                 "Occurrence summary:",
                                                                                  "PIN_     : 0",
                                                                                  "pin.exe  : 0",
                                                                                  "pinvm.dll : 0",
@@ -259,9 +259,9 @@
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -465,9 +465,9 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "PASS",
-                               "Answer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                               "Answer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                                "Proves":  "memory fingerprints masked (PIN_=0)",
                                "BaselineDetectedPin":  true,
                                "CountermeasureMaskedPin":  true,
@@ -478,16 +478,16 @@
                                                 "Highlights":  [
                                                                    "\"pinvm.dll\"",
                                                                    "\"pinipc.dll\"",
-                                                                   "Ocorrências:",
-                                                                   "Resumo de ocorrências:",
+                                                                   "Occurrences:",
+                                                                   "Occurrence summary:",
                                                                    "PIN_     : 212",
                                                                    "pin.exe  : 11",
                                                                    "pinvm.dll : 14",
                                                                    "pinipc.dll : 18",
-                                                                   "Alerta: mais de 4 ocorrências de \"PIN_\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pin.exe\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinvm.dll\" encontradas!",
-                                                                   "Alerta: mais de 2 ocorrências de \"pinipc.dll\" encontradas!"
+                                                                   "Warning: more than 4 occurrences of \"PIN_\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pin.exe\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinvm.dll\" found!",
+                                                                   "Warning: more than 2 occurrences of \"pinipc.dll\" found!"
                                                                ],
                                                 "Counts":  {
                                                                "PIN_":  212,
@@ -500,8 +500,8 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  45.633,
                                                       "Highlights":  [
-                                                                         "Ocorrências:",
-                                                                         "Resumo de ocorrências:",
+                                                                         "Occurrences:",
+                                                                         "Occurrence summary:",
                                                                          "PIN_     : 0",
                                                                          "pin.exe  : 0",
                                                                          "pinvm.dll : 0",
@@ -516,9 +516,9 @@
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -746,12 +746,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -779,12 +779,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -812,12 +812,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -845,12 +845,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -878,12 +878,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -911,12 +911,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -944,12 +944,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -977,12 +977,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1010,12 +1010,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1043,12 +1043,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1076,12 +1076,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1109,12 +1109,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1142,12 +1142,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1175,12 +1175,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1208,12 +1208,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1241,12 +1241,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1274,12 +1274,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1307,12 +1307,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1340,12 +1340,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1373,12 +1373,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "PASS",
-                     "FunctionalAnswer":  "Sim. O PoC detectou o Pin no baseline e confirmou a ocultacao com -dm.",
+                     "FunctionalAnswer":  "Yes. The PoC detected Pin in the baseline and confirmed hiding with -dm.",
                      "FunctionalEvidence":  "PIN_: baseline=212, -dm=0; pin.exe: baseline=11, -dm=0; pinvm.dll: baseline=14, -dm=0; pinipc.dll: baseline=18, -dm=0",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); pico de memoria 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 10.148 -\u003e 10.157 s (delta 0.001 s; 0.006%); peak memory 435.822 -\u003e 407.19 MB (delta -5.145 MB; -1.306%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

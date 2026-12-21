@@ -1,0 +1,12 @@
+SMOKE candidates=1 TimeoutSec=30 OutRoot=C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_selfexit
+
+===== SMOKE [1/1] BENIGN selfexit_probe =====
+>>> VM GUI: smoke ladder NAT/EMPTY/TMW0 <<<
+COLLECT zip=True code=0
+SMOKE_DONE
+
+FullName                                                                                     Length
+--------                                                                                     ------
+C:\Users\laert\TOMWare\vm_results\corpus_strata\pathcheck_selfexit\benign\selfexit_probe.zip   1211
+
+

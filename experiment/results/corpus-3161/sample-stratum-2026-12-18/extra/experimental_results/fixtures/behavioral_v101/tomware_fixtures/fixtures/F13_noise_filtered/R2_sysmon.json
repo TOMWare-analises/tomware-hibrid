@@ -1,0 +1,36 @@
+[
+  {
+    "EventID": 22,
+    "UtcTime": "2026-12-11 20:00:00.500",
+    "RecordID": 100021,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "QueryName": "wpad"
+  },
+  {
+    "EventID": 22,
+    "UtcTime": "2026-12-11 20:00:00.600",
+    "RecordID": 100022,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "QueryName": "settings-win.data.microsoft.com"
+  },
+  {
+    "EventID": 3,
+    "UtcTime": "2026-12-11 20:00:00.700",
+    "RecordID": 100023,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "DestinationIp": "13.107.4.50",
+    "DestinationPort": 443
+  },
+  {
+    "EventID": 3,
+    "UtcTime": "2026-12-11 20:00:00.800",
+    "RecordID": 100024,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "DestinationIp": "127.0.0.1",
+    "DestinationPort": 443
+  }
+]

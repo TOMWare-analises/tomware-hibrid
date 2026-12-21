@@ -1,0 +1,5 @@
+category,label,arch,NAT,NAT_ms,NAT_rc,EMPTY,EMPTY_ms,EMPTY_rc,TMW0,TMW0_ms,TMW0_rc,nat_normal,tmw0_normal,overhead_candidate
+benign,016584e586de67b7,x86,HARD_TIMEOUT,90062,-1,,,,HARD_TIMEOUT,90002.8,-1,False,False,False
+benign,04720bfdcf208646,x86,HARD_TIMEOUT,90046.1,-1,,,,HARD_TIMEOUT,90025.1,-1,False,False,False
+malware,00145e98e0394c0a,x86,HARD_TIMEOUT,90040.2,-1,,,,HARD_TIMEOUT,89994.1,-1,False,False,False
+malware,00255bab3a31b108,x86,HARD_TIMEOUT,90031.5,-1,,,,NORMAL_EXIT,7564.3,0,False,True,False

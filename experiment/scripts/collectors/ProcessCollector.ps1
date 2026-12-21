@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Coletor modular de metricas de processo, memoria, CPU, I/O e modulos (TOMWare.M).
-  Desenvolvido com chamadas nativas de alta performance (sem consultas WMI lentas no loop continuo).
+  Modular collector of process metrics, memory, CPU, I/O and modules (TOMWare.M).
+  Developed with high-performance native calls (without slow WMI queries in the continuous loop).
 #>
 
 $win32IoDefinition = @"
@@ -73,7 +73,7 @@ function Get-ProcessMetricsSample {
     $trackedPids = [System.Collections.Generic.HashSet[int]]::new()
     $childPids = @()
 
-    # 1. Processo raiz direto via .NET (5 ms)
+    # 1. Direct root process via .NET (5 ms)
     if ($RootPid -gt 0) {
         try {
             $p = Get-Process -Id $RootPid -ErrorAction SilentlyContinue
@@ -91,7 +91,7 @@ function Get-ProcessMetricsSample {
         } catch {}
     }
 
-    # 2. Processos associados da arvore por nome rapido (pin, pinbin e executavel da amostra)
+    # 2. Associated tree processes by quick name (pin, pinbin and sample executable)
     $namesToQuery = @("pin", "pinbin")
     if ($SampleBaseName) {
         $namesToQuery += $SampleBaseName

@@ -1,0 +1,23 @@
+﻿[7/8] Scientific Outcome Validation
+  ... 10 dimensions + epistemic separation (existing) ...
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) - R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[8/8] Reproducibility, Integrity & Dataset Export
+  ... (existing) ...
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ Evidence Levels:       (existing)
+ Efficacy (L3 only):    (existing)
+ Heuristic Confidence:  (existing)
+ Comparison Validity:   (existing)
+ Behavior Eligibility:  EXCLUDED_NO_TELEMETRY
+ Signal Tier Gate:      DUAL_USE_ONLY (only dual-use leaves; reversal counts only in sensitivity analysis) -> no rerun priority
+ Pairwise Class:        NOT_APPLICABLE
+ L3 Status:             NOT_VERIFIED
+ Allowed Claim:         "no behavioral claim (reason: EXCLUDED_NO_TELEMETRY)"
+====================================================
+[ISOLATED RUN] finished

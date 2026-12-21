@@ -1,0 +1,138 @@
+{
+  "sample": "benign_selfexit_probe.exe",
+  "size_bytes": 111104,
+  "entropy": 5.94,
+  "max_section_entropy": 6.42,
+  "is_pe": true,
+  "arch": "x64",
+  "is_dll": false,
+  "pe_characteristics": 34,
+  "pe_subsystem": 3,
+  "pe_subsystem_name": "WINDOWS_CUI",
+  "pe_subsystem_label": "WINDOWS_CUI (0x0003)",
+  "execution_eligibility": "EXECUTABLE",
+  "execution_skip_reasons": [],
+  "is_packed_or_obfuscated": false,
+  "zero_static_hits_fallback": false,
+  "heavens_gate_hint": false,
+  "tls_directory": {
+    "present": false,
+    "callback_count": 0
+  },
+  "rwx_sections": [],
+  "imports_summary": {
+    "dll_count": 1,
+    "function_count": 76
+  },
+  "sections": [
+    {
+      "name": ".text",
+      "entropy": 6.42,
+      "raw_size": 60416,
+      "rwx": false
+    },
+    {
+      "name": ".rdata",
+      "entropy": 4.72,
+      "raw_size": 39424,
+      "rwx": false
+    },
+    {
+      "name": ".data",
+      "entropy": 1.93,
+      "raw_size": 3072,
+      "rwx": false
+    },
+    {
+      "name": ".pdata",
+      "entropy": 4.52,
+      "raw_size": 4608,
+      "rwx": false
+    },
+    {
+      "name": ".fptable",
+      "entropy": -0.0,
+      "raw_size": 512,
+      "rwx": false
+    },
+    {
+      "name": ".reloc",
+      "entropy": 4.88,
+      "raw_size": 2048,
+      "rwx": false
+    }
+  ],
+  "packers_detected": [],
+  "modules": {
+    "Transp-Structural": {
+      "recommended": true,
+      "flag": "-ms",
+      "mitre_ta0005": [
+        "T1622 (Debugger Evasion)",
+        "T1497.001 (System Checks)",
+        "T1057 (Process Discovery)",
+        "T1106 (Native API / Direct Syscalls)"
+      ],
+      "indicators": {
+        "Debug Flag": [
+          "IsDebuggerPresent"
+        ],
+        "Environment Variables": [
+          "GetEnvironmentStrings"
+        ],
+        "Command-Line Arguments": [
+          "GetCommandLine"
+        ],
+        "Process Handles / Parent Process": [
+          "GetModuleFileName"
+        ],
+        "Cache Signature / Code Patterns / DBI Fingerprints": [
+          "frida"
+        ],
+        "Thread Local Storage": [
+          "TlsAlloc",
+          "TlsGetValue"
+        ]
+      }
+    },
+    "Transp-Temporal": {
+      "recommended": true,
+      "flag": "-mt",
+      "mitre_ta0005": [
+        "T1497.001 (System Checks -- Handles / RAM)",
+        "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+      ],
+      "indicators": {
+        "Unsupported Behaviors": [
+          "SetUnhandledExceptionFilter"
+        ],
+        "Memory Page Guard": [
+          "VirtualProtect"
+        ]
+      }
+    },
+    "Overhead": {
+      "recommended": true,
+      "flag": "-mo",
+      "mitre_ta0005": [
+        "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+      ],
+      "indicators": {
+        "Compiling Time / Execution Time": [
+          "QueryPerformanceCounter",
+          "GetSystemTimeAsFileTime"
+        ],
+        "Loading Time": [
+          "LoadLibraryEx"
+        ]
+      }
+    }
+  },
+  "recommended_flags": [
+    "-ms",
+    "-mt",
+    "-mo"
+  ],
+  "sha256": "2E8984BF6F90E1DF2D1FA3C1AEB2ACF1389514CF23188BC604AF6E77F7410F09",
+  "static_analysis_ms": 9.56
+}

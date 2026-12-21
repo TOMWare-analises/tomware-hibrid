@@ -1,4 +1,4 @@
-// Arquivos de dica ajudam o Visual Studio IDE a interpretar identificadores do Visual C++
-// por exemplo, nomes de funções e macros.
-// Para obter mais informações, consulte https://go.microsoft.com/fwlink/?linkid=865984
+// Hint files help Visual Studio IDE interpret Visual C++ identifiers
+// for example, function and macro names.
+// For more information, see https://go.microsoft.com/fwlink/?linkid=865984
 #define _STLP_STATIC_ASSERT(expr) typedef char __static_assert[expr ? 1 : -1] __attribute__((__unused__));

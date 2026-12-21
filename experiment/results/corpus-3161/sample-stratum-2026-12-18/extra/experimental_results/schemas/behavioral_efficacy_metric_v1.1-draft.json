@@ -1,0 +1,393 @@
+{
+  "schema": "tomware_behavioral_efficacy_metric",
+  "version": "1.1.0-draft",
+  "supersedes": "tomware_behavioral_efficacy_metric_v1 (DESIGN_ONLY)",
+  "protocol_current_corpus": "3.2.0-scientific",
+  "protocol_target": "3.3.0-scientific",
+  "status": "DRAFT_FOR_REVIEW_MERGED",
+  "provenance": {
+    "tomware_base": "experimental_results/schemas/behavioral_efficacy_metric_v1.json",
+    "external_operational_draft": "collaborator Sysmon/ERR/IBR/L3 draft 1.0.0-draft",
+    "merge_note": "Operational Sysmon definitions, round states, ERR/IBR/McNemar, stage-2 B0, and L3 promotion values merged into TOMWare epistemic model (L1/L2/L3, sentinels, dual-use gate, F01–F12)."
+  },
+  "purpose": "Operational definition of aborta/estagna and active payload from Sysmon on R1 (B1) and R2 (B3), for ERR, IBR, McNemar and L3 promotion under gates only. L2 COUNTERMEASURE_APPLIED never implies L3.",
+  "research_question": "RQ2 (primary); supports RQ3 benign rates",
+  "statistical_unit": "sample_per_stratum",
+  "binding_rule": "L2 COUNTERMEASURE_APPLIED never implies L3. Forbidden claim language: 'neutralizado a evasion' without L3 in VERIFIED_*.",
+
+  "sentinels": {
+    "NOT_AVAILABLE": "data not collected in this round",
+    "NOT_APPLICABLE": "metric does not apply to this sample/round",
+    "COLLECTION_FAILED": "collection attempted and failed (Sysmon stopped, buffer lost, RecordId gap)",
+    "rule": "never use 0 for no measurement; 0 = measured and not observed"
+  },
+
+  "relationship_to_3_2_0": {
+    "E6_corpus_isolated": "Noteo/caracterization (RQ1/RQ4) under freeze 3.2.0; behavioral vector Sysmon = NOT_AVAILABLE; L3 default NOT_VERIFIED",
+    "E7_or_3_3_0_campaign": "Requires Sysmon collection + this metric; do not mix 3.2.0 and 3.3.0 rows in the same stratum label",
+    "pintool_countermeasures": "Unchanged; Sysmon is guest-side observer only"
+  },
+
+  "comparison_arms": {
+    "stage1": {
+      "B1_pin_only": "R1",
+      "B3_tomware": "R2",
+      "telemetry": ["TOMWare phase2_events", "Sysmon EVTX"]
+    },
+    "stage2": {
+      "B0_native": "No Pin — required to rate REVERSED_CONFIRMED_DBI vs ENV",
+      "replicates": "N=3 (maioria 2/3)",
+      "ablation": ["R2_ablation_ms", "R2_ablation_mt", "R2_ablation_mo"],
+      "selection": ["all REVERSED", "all BROKEN", "stratified random control ≥10% or ≥50 per concordant class"]
+    }
+  },
+
+  "collection": {
+    "source": "Sysmon (dedicated, versioned configuration, SHA-256 in the freeze)",
+    "rounds": ["R1", "R2"],
+    "optional_rounds_stage2": ["B0", "B2", "R2_ablation_ms", "R2_ablation_mt", "R2_ablation_mo"],
+    "event_ids": {
+      "1": "ProcessCreate",
+      "3": "NetworkConnect",
+      "5": "ProcessTerminate",
+      "7": "ImageLoad (optional; high volume — only with filter)",
+      "8": "CreateRemoteThread",
+      "10": "ProcessAccess",
+      "11": "FileCreate",
+      "12": "RegistryObject create/delete",
+      "13": "RegistryValue set",
+      "14": "RegistryObject rename",
+      "15": "FileCreateStreamHash",
+      "17": "PipeCreated",
+      "18": "PipeConnected",
+      "22": "DNSQuery",
+      "23": "FileDelete (archived)",
+      "25": "ProcessTampering",
+      "26": "FileDeleteDetected"
+    },
+    "integrity_checks": [
+      "Sysmon service RUNNING at the beginning and end of the round",
+      "no RecordId gap on channel Microsoft-Windows-Sysmon/Operational in the round window",
+      "channel without overflow (max size above the pilot peak)",
+      "[t_launch, t_end] window on QPC and UTC"
+    ],
+    "on_integrity_failure": "COLLECTION_FAILED for the round's behavioral vector; sample outside of S_eligible"
+  },
+
+  "attribution": {
+    "scope": "process tree rooted in PID of instrumented target (not pin.exe)",
+    "root_pid_source": "PID from TOMWare telemetry (schema v2/v3, merge multi-PID) confirmed by Sysmon EID 1",
+    "include": [
+      "events with ProcessId ∈ tree(root)",
+      "EID 8/10 with SourceProcessId ∈ tree(root) even if TargetProcessId outside",
+      "WMI/service/schtasks tree-linkable (time ≤ 5 s + common artifact)"
+    ],
+    "exclude": [
+      "pin.exe and modules (pinvm.dll, TOMWare*.dll) other than the target",
+      "writes in C:\\TOMWare\\**",
+      "WerFault.exe, WerFaultSecure.exe, conhost.exe (crash_signals aside)"
+    ],
+    "noise_profile": {
+      "method": "N_null ≥ 10 rounds null sample (Sleep until idle_stop) by config B1 and B3 in the same snapshot",
+      "use": "tuples (EID, Image, TargetObject/TargetFilename, DestinationHostname) in ≥ 20% of null rounds → noise removed",
+      "versioned_as": "noise_profile_<config>_<snapshot>.json + SHA-256"
+    }
+  },
+
+  "feature_map_F_to_sysmon": {
+    "note": "Update availability relative to v1 when Sysmon is in guest 3.3.0",
+    "F01_unique_target_apis": { "availability_under_3_3_0": "PARTIAL", "source": "phase2_events (Pin)" },
+    "F02_total_target_calls": { "availability_under_3_3_0": "AVAILABLE", "source": "phase2_events" },
+    "F03_child_processes": { "availability_under_3_3_0": "AVAILABLE", "source": "Sysmon EID 1 (M2)" },
+    "F04_file_writes": { "availability_under_3_3_0": "AVAILABLE", "source": "Sysmon EID 11/15/23/26 (M3/P3/P4)" },
+    "F05_registry_writes": { "availability_under_3_3_0": "AVAILABLE", "source": "Sysmon EID 12/13/14 (M4/P1)" },
+    "F06_network_attempts": { "availability_under_3_3_0": "AVAILABLE", "source": "Sysmon EID 3/22 (M1); count attempts under INetSim" },
+    "F07_injection_attempts": { "availability_under_3_3_0": "AVAILABLE", "source": "Sysmon EID 8/10/25 (P2)" },
+    "F08_active_runtime_ms": { "availability_under_3_3_0": "PARTIAL", "source": "orchestrator elapsed + EID 5" },
+    "F09_traces_compiled": { "availability_under_3_3_0": "AVAILABLE", "source": "Pin skew counters (proxy)" },
+    "F10_code_origin_mix": {
+      "availability_under_3_3_0": "AVAILABLE_IF_AGGREGATE_COUNTERS",
+      "source": "MUST use complete ModuleCounters / origin aggregates — NOT the capped evasion_events[] log",
+      "bias_warning": "Global 32-event forensic cap biases early timing leaves; prefer per-leaf first-k or reservoir sampling in a future pintool patch"
+    },
+    "F11_mechanism_mix": { "availability_under_3_3_0": "PARTIAL", "source": "phase2_events" },
+    "F12_clock_consistency": { "availability_under_3_3_0": "PARTIAL", "source": "Pin -mo regressions_detected" }
+  },
+
+  "payload_indicators": {
+    "note": "STRONG alone is enough; MEDIUM requires combination. Thresholds = calibration parameters (freeze before the corpus)",
+    "STRONG": {
+      "P1_persistence": {
+        "any_of": [
+          "EID 12/13 in HK*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run*|RunOnce*|Policies\\Explorer\\Run",
+          "EID 12/13 in HKLM\\SYSTEM\\CurrentControlSet\\Services\\* (service creation)",
+          "EID 13 in Winlogon\\Shell|Userinit, IFEO\\*\\Debugger, AppInit_DLLs",
+          "EID 11 in *\\Start Menu\\Programs\\Startup\\* or C:\\Windows\\System32\\Tasks\\*",
+          "EID 1 de schtasks.exe /create, sc.exe create, reg.exe add ...\\Run"
+        ]
+      },
+      "P2_injection_or_tampering": {
+        "any_of": [
+          "EID 8 SourceProcessId ∈ tree and TargetProcessId ∉ tree",
+          "EID 10 Source ∈ tree, Target ∉ tree, GrantedAccess with PROCESS_VM_WRITE (0x20) and (CREATE_THREAD 0x2 or VM_OPERATION 0x8)",
+          "EID 25 ProcessTampering on process ∈ tree or ∈ tree target"
+        ],
+        "exclude": "lsass read without write → no P2"
+      },
+      "P3_executable_drop": {
+        "any_of": [
+          "EID 11 .exe|.dll|.sys|.scr|.ps1|.vbs|.js|.bat|.cmd|.hta outside C:\\TOMWare\\**",
+          "EID 15 Hash/content MZ when available"
+        ]
+      },
+      "P4_mass_file_impact": {
+        "rule": "≥ K_mass distinct files in user dirsrio/decoys (EID 11/23/26) in window 60 s",
+        "params": { "K_mass": 20 },
+        "decoys": "snapshot with fixed SHA-256 baits; bait change counts as P4"
+      },
+      "P5_defense_impairment": {
+        "rule": "EID 1 CommandLine in defense_impairment_patterns_v1.txt (SHA-256 in the freeze)"
+      }
+    },
+    "MEDIUM": {
+      "M1_network": {
+        "any_of": [
+          "EID 22 hostname ∉ noise_profile",
+          "EID 3 DestinationIp outside loopback/link-local and ∉ noise_profile"
+        ],
+        "note": "isolated/INetSim network: count attempt, not success"
+      },
+      "M2_child_process": {
+        "rule": "EID 1 Parent ∈ tree, Image ∉ {WerFault*, conhost.exe}",
+        "upgrade": "LOLBin (cmd, powershell, wscript, cscript, mshta, rundll32, regsvr32, certutil, bitsadmin) counts 2 in the MEDIUM score"
+      },
+      "M3_file_writes": {
+        "rule": "≥ K_fw distinct files outside %TEMP% of the process and outside C:\\TOMWare\\**",
+        "params": { "K_fw": 3 }
+      },
+      "M4_registry_writes": {
+        "rule": "≥ K_reg EID 13 values outside Local Settings / MRU/cache shell",
+        "params": { "K_reg": 3 }
+      },
+      "M5_ipc": {
+        "rule": "EID 17/18 pipe ∉ noise_profile"
+      }
+    },
+    "payload_active_rule": "payload_active = (|STRONG| ≥ 1) OR (MEDIUM_score ≥ M_min); MEDIUM class = 1 (M2 LOLBin = 2)",
+    "params": { "M_min": 2 }
+  },
+
+  "crash_signals": {
+    "any_of": [
+      "ExitCode NTSTATUS error 0xC0000000–0xCFFFFFFF",
+      "EID 1 WerFault.exe -p <pid ∈ tree>",
+      "pin.exe stderr: Pin app terminated abnormally / VM fault",
+      "runtime abort (Go panic/fatal, .NET unhandled) in stdout/stderr"
+    ],
+    "attribution": {
+      "PIN_CRASH": "failure reported by pin/pinvm",
+      "TOMWARE_CRASH": "crash on R2 with same stable binary on R1 + evidence TOMWare*.dll",
+      "APP_CRASH": "demais"
+    }
+  },
+
+  "round_state": {
+    "precedence": ["INVALID", "ACTIVE", "CRASH", "EARLY_EXIT", "STAGNATE", "INCONCLUSIVE"],
+    "states": {
+      "INVALID": "observation_validity ≠ VALID OR behavior_collection = COLLECTION_FAILED",
+      "ACTIVE": "payload_active = true (payload before later crash still counts)",
+      "CRASH": "crash_signals e payload_active = false",
+      "EARLY_EXIT": "root ended (EID 5) at t < T_early_s, no crash, no payload, no living children",
+      "STAGNATE": "no payload and (idle_stop OR timeout) with activity only timing/env/reads",
+      "INCONCLUSIVE": "does not fit (e.g. 1 file and normal exit after T_early)"
+    },
+    "params": { "T_early_s": 10 },
+    "derived": {
+      "inactive": "EARLY_EXIT | STAGNATE",
+      "abort_or_stagnate": "alias of inactive; CRASH is NOT evasion by default"
+    },
+    "fairness_note": "R2 slower under same timeout → less progress → ACTIVE on R2 harder → ERR conservative; declare and report R2 timeout fraction"
+  },
+
+  "signal_tier_gate": {
+    "source": "classify_evasion_signal_tiers (Peekaboo/EvDetector)",
+    "rule": "reversed(s) requires: ≥1 Tier A leaf in R1, OR dual-use leaves with COUNTERMEASURE_APPLIED in R2 and Target Calls > 0",
+    "rationale": "do not credit reversal only to MODERATE_DUAL_USE"
+  },
+
+  "pairwise_outcome": {
+    "eligibility": {
+      "S_eligible": "malware AND comparison_validity=VALID AND R1,R2 ∉ {INVALID} AND noise_profile B1/B3 available",
+      "excluded_reported_separately": ["INVALID in any round", "PIN_CRASH in R1"]
+    },
+    "classes": {
+      "REVERSED": "R1 inactive AND R2 ACTIVE AND signal_tier_gate AND (STRONG(R2)\\STRONG(R1) ≠ ∅ OR MEDIUM_score(R2)-MEDIUM_score(R1) ≥ M_min)",
+      "BROKEN": "R1 ACTIVE AND R2 ∈ {inactive, CRASH}",
+      "CONCORDANT_ACTIVE": "R1 ACTIVE AND R2 ACTIVE",
+      "CONCORDANT_INACTIVE": "R1 inactive AND R2 inactive",
+      "CRASH_RESOLVED": "R1 CRASH AND R2 ACTIVE (outside the ERR numerator by default)",
+      "OTHER": "any pair with INCONCLUSIVE"
+    },
+    "behavioral_delta": {
+      "reported_always": true,
+      "fields": [
+        "strong_classes_R1/R2",
+        "medium_score_R1/R2",
+        "child/file/reg/net/inj counts",
+        "jaccard_events over normalized events"
+      ]
+    }
+  },
+
+  "metrics": {
+    "ERR": {
+      "definition": "|REVERSED| / |S_eligible ∩ {R1 inactive}|",
+      "also_report": "|REVERSED| / |S_eligible|",
+      "ci": "Wilson 95%"
+    },
+    "IBR": {
+      "name": "Induced Breakage Rate",
+      "definition": "|BROKEN| / |S_eligible ∩ {R1 ACTIVE}|",
+      "ci": "Wilson 95%"
+    },
+    "net_effect": {
+      "test": "Exact McNemar 2×2 (R1 ACTIVE?, R2 ACTIVE?) in S_eligible without INCONCLUSIVE",
+      "report": "b=|R1 inactive,R2 ACTIVE|, c=|R1 ACTIVE,R2 not ACTIVE|, p, OR=b/c + IC"
+    },
+    "benign_metrics": {
+      "population": "benign AND comparison_validity=VALID",
+      "functional_breakage": "ExitCode R1≠R2 OR (R2 CRASH and R1 not) OR jaccard_events < θ_benign",
+      "params": { "theta_benign": 0.7 },
+      "false_positive_detection": "fraction with ≥1 leaf Tier A and Target Calls > 0 in R2"
+    },
+    "stratification": "arch, packed, AVClass2 family, origem dominante + agregado",
+    "overhead_rule_preserved": "wall-clock/peak_mem means only if overhead_comparable AND not censored (from v1)"
+  },
+
+  "stage2_confirmation": {
+    "selection": [
+      "all stage 1 REVERSED and BROKEN",
+      "CONCORDANT_* stratified randomized control (≥10% or ≥50/classe)"
+    ],
+    "runs": {
+      "replicates": "N=3 por B1 e B3",
+      "B0": "native, same VM/snapshot/Sysmon",
+      "ablation": "only -ms / only -mt / only -mo in REVERSED"
+    },
+    "aggregation": "majority ≥2/3; else INCONCLUSIVE",
+    "interpretation_with_B0": {
+      "B0 ACTIVE, B1 inactive, B3 ACTIVE": "REVERSED_CONFIRMED_DBI",
+      "B0 inactive, B1 inactive, B3 ACTIVE": "REVERSED_CONFIRMED_ENV (requires 3/3 replicas)",
+      "B0 inactive, B1 inactive, B3 inactive": "outside S_eligible",
+      "B0 ACTIVE, B1 ACTIVE, B3 inactive": "BROKEN_CONFIRMED"
+    }
+  },
+
+  "epistemic_promotion": {
+    "L3_values": ["NOT_VERIFIED", "VERIFIED_CONTROLLED", "VERIFIED_BEHAVIORAL", "REFUTED"],
+    "rules": {
+      "VERIFIED_CONTROLLED": "pafish/al-khaser: check detected in B1 and not detected in B3 for mapped leaf, ≥2/3 replicas",
+      "VERIFIED_BEHAVIORAL": "REVERSED_CONFIRMED_DBI|ENV in stage 2; assign to leaves with COUNTERMEASURE_APPLIED (ablation if any)",
+      "REFUTED": "CM applied and benchmark still detects, OR CONCORDANT_INACTIVE confirmed with B0 ACTIVE",
+      "default": "NOT_VERIFIED"
+    },
+    "claim_language": {
+      "L2": "countermeasure has been applied",
+      "L3_VERIFIED_BEHAVIORAL": "under the countermeasure, the sample displayed missing payload in the instrumented baseline",
+      "forbidden": "'neutralized evasion' without L3 VERIFIED_*"
+    }
+  },
+
+  "calibration": {
+    "sets": [
+      "pafish e al-khaser",
+      "≥30 samples with known payload (public reports)",
+      "benign subset for θ_benign and noise_profile"
+    ],
+    "initial_params_UNCALIBRATED": {
+      "T_early_s": 10,
+      "M_min": 2,
+      "K_fw": 3,
+      "K_reg": 3,
+      "K_mass": 20,
+      "theta_benign": 0.7,
+      "warning": "contributor initial values — calibrate and freeze SHA-256 BEFORE corpus 3.3.0; no adjustments post-ERR"
+    },
+    "sensitivity_analysis": "grade T_early∈{5,10,20}, M_min∈{1,2,3}, K_fw∈{1,3,5}, K_mass∈{10,20,50}; reportar faixa ERR/IBR"
+  },
+
+  "open_review_points": [
+    "Confirm root PID multi-process merge vs Sysmon tree on samples that spawn early",
+    "Network policy (isolated/INetSim) versioned with freeze",
+    "Decoys: quais paths e quantos no snapshot",
+    "Per-leaf forensic sampling in Pintool (separate from Sysmon) to not bias RVA audit",
+    "TOMWARE_CRASH attribution without symbolic stack may be fragile — set minimum evidence",
+    "Choose Option A (3.3.0 before continuing corpus) vs B (E6 only RQ1/RQ4)"
+  ],
+
+  "implementation_phases": [
+    {
+      "phase": "P0_merged_draft",
+      "status": "THIS_DOCUMENT",
+      "action": "Review with collaborator; freeze params after calibration set"
+    },
+    {
+      "phase": "P0b_controlled_L3",
+      "status": "NEXT_FAST",
+      "action": "pafish + al-khaser B1/B3 → VERIFIED_CONTROLLED (does not block E6)"
+    },
+    {
+      "phase": "P1_sysmon_guest",
+      "status": "BEFORE_3_3_0_CAMPAIGN",
+      "action": "Sysmon config + noise_profile + decoys no snapshot; integrity gates no run_one"
+    },
+    {
+      "phase": "P1b_reference_evaluator",
+      "status": "NEXT_NATURAL",
+      "action": "Python: EVTX Sysmon + *_phase2_events.json → output_per_sample (without changing C++ CMs)"
+    },
+    {
+      "phase": "P2_stage1_corpus",
+      "status": "AFTER_3_3_0_FREEZE",
+      "action": "Full corpus R1/R2 + Sysmon once each"
+    },
+    {
+      "phase": "P3_stage2",
+      "status": "AFTER_STAGE1",
+      "action": "REVERSED/BROKEN + control → B0, N=3, ablation"
+    }
+  ],
+
+  "output_per_sample": {
+    "fields": {
+      "sample_sha256": "string (64 hex)",
+      "stratum": "string",
+      "rounds": {
+        "R1|R2|B0|...": {
+          "observation_validity": "VALID | INVALID",
+          "behavior_collection": "OK | COLLECTION_FAILED | NOT_AVAILABLE",
+          "state": "ACTIVE | CRASH | EARLY_EXIT | STAGNATE | INCONCLUSIVE | INVALID",
+          "termination": "EXIT | IDLE_STOP | TIMEOUT | CRASH",
+          "t_end_ms": "number | NOT_AVAILABLE",
+          "strong_classes": "array P1..P5",
+          "medium_score": "integer | NOT_AVAILABLE",
+          "counts": "child/file/reg/net/inj/pipe",
+          "crash_attribution": "PIN_CRASH | TOMWARE_CRASH | APP_CRASH | NOT_APPLICABLE"
+        }
+      },
+      "pairwise_class": "REVERSED | BROKEN | CONCORDANT_ACTIVE | CONCORDANT_INACTIVE | CRASH_RESOLVED | OTHER | NOT_APPLICABLE",
+      "signal_tier_gate": "PASS | FAIL | NOT_APPLICABLE",
+      "jaccard_events": "number | NOT_AVAILABLE",
+      "L3": "NOT_VERIFIED | VERIFIED_CONTROLLED | VERIFIED_BEHAVIORAL | REFUTED",
+      "metric_version": "tomware_behavioral_efficacy_metric@1.1.0-draft",
+      "params_sha256": "string"
+    }
+  },
+
+  "rq_table_binding": {
+    "RQ1": ["F10/F11 from Pin aggregates", "prevalence"],
+    "RQ2": ["ERR", "IBR", "McNemar", "L3 VERIFIED_*"],
+    "RQ3": ["overhead_comparable", "B0 slowdown", "benign functional_breakage", "false_positive_detection"],
+    "RQ4": ["static→dynamic confusion matrix"]
+  }
+}

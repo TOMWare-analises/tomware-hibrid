@@ -1,0 +1,193 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261216230558
+Username: DESKTOP-47VL2AE\malware
+Run as user: DESKTOP-47VL2AE\malware
+Configuration name: 
+Computer: DESKTOP-47VL2AE (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoExit -ExecutionPolicy Bypass -File C:\TOMWare\run_one.ps1 -Category benign -Label selfexit_probe -SamplePath C:\TOMWare\sample_in\benign_selfexit_probe.exe -TimeoutSec 600 -IdleTimeoutSec 45 -Progress 3/3
+Process ID: 3012
+PSVersion: 5.1.19041.3803
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.3803
+BuildVersion: 10.0.19041.3803
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+[ISOLATED RUN] progress=3/3  category=benign  sample=selfexit_probe  max_timeout=600s  idle_stop=45s
+[ISOLATED RUN] snapshot=tomware_v3_ready  sample=C:\TOMWare\sample_in\benign_selfexit_probe.exe
+
+[96m==============================================================================[0m
+  [1mTOMWare.M - Hybrid Analysis Monitor | Sample: benign_selfexit_probe.exe[0m
+[96m==============================================================================[0m
+
+[96m[1/8][0m [1mExperiment Pre-Flight & Environment Validation[0m
+  [92m[✓][0m Target Binary (--sample): C:\TOMWare\sample_in\benign_selfexit_probe.exe
+  [92m[✓][0m Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [92m[✓][0m TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [92m[✓][0m Provenance | RunID=run-dcac008844bc | Protocol=3.2.0-scientific | SampleSHA256=2E8984BF6F90E1DF...
+
+[96m[2/8][0m [1mStatic Analysis & Taxonomy-Based Identification[0m
+================ [PHASE 1: STATIC ANALYSIS] C:\TOMWare\sample_in\benign_selfexit_probe.exe ================
+  [92m[✓][0m PE parsed in memory | Arch=x64 | Subsystem=WINDOWS_CUI (0x0003) | DLL=False | Entropy=5.94 (max_sec=6.42) | IAT=1 DLLs/76 APIs | TLS_cb=0 | Packer=None detected | Packed=False
+  [93m[!][0m [STATIC] Evasion Technique: [1mPEB/Heap/Syscall Anti-Debug[0m (T1622)
+      -> APIs/Functions/Params : IsDebuggerPresent
+      -> Countermeasure        : [92mAntiDebugMask (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mPIN_* Environment Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetEnvironmentStrings
+      -> Countermeasure        : [92mSanitizePinEnvVars (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCommand-Line Launcher Inspection[0m (T1497.001)
+      -> APIs/Functions/Params : GetCommandLine
+      -> Countermeasure        : [92mCmdLineSanitizer (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mProcess & Handle Enumeration[0m (T1057)
+      -> APIs/Functions/Params : GetModuleFileName
+      -> Countermeasure        : [92mProcessEnumMask (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mCode-Cache RWX Signature Scan[0m (T1497.001)
+      -> APIs/Functions/Params : frida
+      -> Countermeasure        : [92mCodeCacheHider (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mTLS Callback / Slot Inspection[0m (T1622)
+      -> APIs/Functions/Params : TlsAlloc, TlsGetValue
+      -> Countermeasure        : [92mTlsSlotGuard (-ms)[0m [[96mTransp-Structural[0m -ms]
+  [93m[!][0m [STATIC] Evasion Technique: [1mAnti-DBI Exception Traps (2D/F1)[0m (T1497.001)
+      -> APIs/Functions/Params : SetUnhandledExceptionFilter
+      -> Countermeasure        : [92mTrapNormalizer (-mt)[0m [[96mTransp-Temporal[0m -mt]
+  [93m[!][0m [STATIC] Evasion Technique: [1mPAGE_GUARD & NX/DEP Enforcement[0m (T1497.001)
+      -> APIs/Functions/Params : VirtualProtect
+      -> Countermeasure        : [92mShadowPageEnforcer (-mt)[0m [[96mTransp-Temporal[0m -mt]
+  [93m[!][0m [STATIC] Evasion Technique: [1mJIT Compilation Latency (RDTSC)[0m (T1497.003)
+      -> APIs/Functions/Params : QueryPerformanceCounter, GetSystemTimeAsFileTime
+      -> Countermeasure        : [92mJitCycleClamp (-mo)[0m [[96mOverhead[0m -mo]
+  [93m[!][0m [STATIC] Evasion Technique: [1mDLL LoadLibrary Latency Check[0m (T1497.003)
+      -> APIs/Functions/Params : LoadLibraryEx
+      -> Countermeasure        : [92mLoaderLatencyAbsorber (-mo)[0m [[96mOverhead[0m -mo]
+
+[96m[3/8][0m [1mAdaptive Planner & Configuration Selection[0m
+  [92m[✓][0m Selection mode: automatic planning (Phase 1) | Phase 2 Flags: [1m-ms -mt -mo[0m
+      - Transp-Structural  (-ms) : [[92mENABLED [0m] | evasion_techniques=['Debug Flag', 'Environment Variables', 'Command-Line Arguments', 'Process Handles / Parent Process', 'Cache Signature / Code Patterns / DBI Fingerprints', 'Thread Local Storage']
+      - Transp-Temporal    (-mt) : [[92mENABLED [0m] | evasion_techniques=['Unsupported Behaviors', 'Memory Page Guard']
+      - Overhead           (-mo) : [[92mENABLED [0m] | evasion_techniques=['Compiling Time / Execution Time', 'Loading Time']
+
+[96m[4/8][0m [1mExperimental Baseline Execution (Round 1/2: Pin Baseline x64)[0m
+================ [PHASE 2: DYNAMIC ANALYSIS] ================
+  [92m[✓][0m Round 1 completed | ExitCode=0 | time=1129.4ms | peak_mem=3.75MB
+  [PROCESS CLOCK R1] source=kernel_GetProcessTimes | start=2026-12-17T02:05:59.648Z | end=2026-12-17T02:06:00.777Z | elapsed_ms=1129.4 | wall_ms=1129.4 | poll_ms=1502.5 | unix_ns=1797473159648190500→1797473160777605500
+    | selfexit_ok
+
+[96m[5/8][0m [1mTOMWare.M Dynamic Analysis (Round 2/2: x64 | -ms -mt -mo -mc)[0m
+  [92m[✓][0m Round 2 completed | ExitCode=0 | time=12717.9ms | peak_mem=3.79MB
+  [PROCESS CLOCK R2] source=kernel_GetProcessTimes | start=2026-12-17T02:06:01.157Z | end=2026-12-17T02:06:13.875Z | elapsed_ms=12717.9 | wall_ms=12717.9 | poll_ms=13516.4 | unix_ns=1797473161157678400→1797473173875558800
+    | selfexit_ok
+
+  [96m[WALL-CLOCK OVERHEAD: Native Pin vs TOMWare.M][0m
+    - Time   : Pin=1129.4ms | TOMWare.M=12717.9ms | Delta=+11588.5ms (11.26x)
+    - Memory : Pin=3.75MB | TOMWare.M=3.79MB | Delta=+0.04MB
+    - Note   : lab wall-clock (not the virtualized -mo clock seen by the sample)
+
+[96m[6/8][0m [1mDynamic Telemetry & Forensic Evidence[0m
+  [92m[✓][0m Schema v2 telemetry loaded: C:\TOMWare\ci_isolated\benign\selfexit_probe\benign_selfexit_probe_phase2_events.json
+
++--------------------------------------------------------------------------------------+
+| [PHASE 2: DYNAMIC ANALYSIS - A/B INTERCEPTION SUMMARY]                               |
++--------------------+------------------+------------------+---------------------------+
+| Metric             | Pin Baseline     | TOMWare.M        | Delta / Note              |
++--------------------+------------------+------------------+---------------------------+
+| Status / ExitCode  | ExitCode=0       | ExitCode=0       | R1=exited(rc=0) / R2=e... |
+| Wall-Clock Time    |        1129.4 ms |       12717.9 ms | +11588.5 ms (11.26x)      |
+| Peak Memory        |          3.75 MB |          3.79 MB |    +0.04 MB               |
+| Traces Compiled    | -                |            3,400 | JIT: 1300.1 ns/ins        |
+| Sleep/RDTSC/QPC    | -                | 0 / 0 / 0        | 0 regressions (-mo)       |
++--------------------+------------------+------------------+---------------------------+
+
++--------------------------------------------------------------------------------------+
+| [DYNAMIC TELEMETRY BY MODULE]                                                        |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Module             | Intercepted | Mitigated | Target Calls | OS Noise | Techniques  |
++--------------------+-------------+-----------+--------------+----------+-------------+
+| Transp-Structural  |           4 |         4 |            0 |        0 | debug_flag, |
+| Transp-Temporal    |           0 |         0 |            0 |        0 |             |
+| Overhead           |       3,405 |     3,405 |            0 |        0 | compiling_t |
++--------------------+-------------+-----------+--------------+----------+-------------+
+
++--------------------------------------------------------------------------------------+
+| TELEMETRY SUMMARY : [96m[NO_DYNAMIC_EVIDENCE_OBSERVED][0m (absence of evidence does NOT prove absence of evasion)
+| OS Noise Filtered : 0
++--------------------------------------------------------------------------------------+
+
+  [96m[JIT CALIBRATION / -mo (DLL Telemetry)][0m
+    - jit_ns_per_ins          = 1300.11
+    - qpc_freq_hz             = 10000000.0
+    - traces_compiled         = 3400
+    - jit_calibration_samples = 3036
+    - jit_compile_ticks_total = 421176
+    - rdtsc_virtualized       = 0
+
+[96m[7/8][0m [1mScientific Outcome Validation[0m
+
+  [10-DIMENSION SCIENTIFIC EVALUATION]
+    1. Detection      : NO_INDICATOR_OBSERVED (static_hyp=0, dynamic_L1=0, target_calls=0)
+    2. Evidence       : telemetry=OK (persisted=0, detail_truncated=False, aggregates_intact=True) | heuristic_tier=NONE (independent axis)
+    3. Intervention   : NOT_EVALUATED (L2_recorded=0)
+    4. Efficacy (L3)  : NOT_EVALUATED (L3_verified=0) -- No dynamic target intervention was triggered; absence of evidence is not absence of evasion.
+    5. Transparency   : NOT_VERIFIED (R1_rc=0, R2_rc=0) -- Process survival and/or matching ExitCode do NOT prove behavioral preservation without an independent behavioral baseline comparison.
+    6. Overhead       : Wall-clock delta +11588.5 ms (11.26x), peak WS delta +0.04 MB; measured in laboratory wall-clock domain (separate from virtualized -mo clock).
+    7. Compatibility  : COMPATIBLE_COMPLETE (R1=NORMAL_EXIT, R2=NORMAL_EXIT; comparison_validity=VALID)
+    8. Reliability    : SINGLE_RUN_PROVENANCE_VERIFIED (replicates=1, counters_ok=True)
+    9. Limitations    : 3 documented (listed below)
+       1. matching_exit_codes_do_not_prove_behavioral_equivalence
+       2. absence_of_dynamic_evidence_does_not_prove_absence_of_evasion
+       3. single_run_no_multi_baseline_B0_B4_replicates
+   10. Analyst Benefit: Documented execution trajectory, wall-clock/memory profile, and exit classification without observed evasion indicators.
+
+  [EPISTEMIC SEPARATION]
+    - Observed Facts            : Arch=x64, Packed=False, R1=NORMAL_EXIT (rc=0, 1129.4ms), R2=NORMAL_EXIT (rc=0, 12717.9ms) | Dynamic target calls=0, direct syscalls=0, OS noise filtered=0 | Telemetry status=OK (persisted=0, detail_truncated=False, aggregates_intact=True)
+    - Heuristic Classifications : Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent) | Signal confidence tier (HEURISTIC ONLY): NONE (TierA=0, TierB=0); not validity and not L3 efficacy
+    - Recorded Interventions L2 : None recorded
+    - Verified Results L3       : None (NOT_EVALUATED -- no independent L3 proof)
+    - Inconclusive / Unverified : Behavioral preservation: NOT_VERIFIED
+    - Experimental Limitations  :
+         * matching_exit_codes_do_not_prove_behavioral_equivalence
+         * absence_of_dynamic_evidence_does_not_prove_absence_of_evasion
+         * single_run_no_multi_baseline_B0_B4_replicates
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) — R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[96m[8/8][0m [1mReproducibility, Integrity & Dataset Export[0m
+  [92m[✓][0m Hybrid report saved to: C:\TOMWare\ci_isolated\benign\selfexit_probe\benign_selfexit_probe_hybrid_report.json (SHA256=AFEFB20269E62D1C...)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ SHA-256:               2E8984BF6F90E1DF2D1FA3C1AEB2ACF1389514CF23188BC604AF6E77F7410F09
+ Architecture / Packer: x64 / None detected
+ Experiment / Run ID:   TOMWare-Corpus-3161 / run-dcac008844bc
+ Protocol / Taxonomy:   3.2.0-scientific (FROZEN_FOR_CORPUS_CAMPAIGN) / tomware-19leaf-v2
+ Exit Reason (R1 / R2): NORMAL_EXIT / NORMAL_EXIT
+ Target / OS Noise:     0 / 0
+ Evidence Levels:       L1_obs=0 | L2_interv=0 | L3_verified=0
+ Efficacy (L3 only):    NOT_EVALUATED
+ Transparency:          NOT_VERIFIED
+ Telemetry Integrity:   OK (persisted=0, detail_truncated=False, aggregates_intact=True)
+ Heuristic Confidence:  NONE (independent of validity/efficacy)
+ Observation Validity:  R1=VALID | R2=VALID
+ Comparison Validity:   VALID
+ Behavior Eligibility:  EXCLUDED_NOT_MALWARE
+ Signal Tier Gate:      FAIL (no evasion leaf observed in R1)
+ Pairwise Class:        NOT_APPLICABLE
+ L3 Status:             NOT_VERIFIED
+ Allowed Claim:         "no behavioral claim (reason: EXCLUDED_NOT_MALWARE)"
+ Validity Justification:Both rounds completed with complete observation; A/B comparison is experimentally valid.
+ Wall-Clock (R1 / R2):  1129.4 ms / 12717.9 ms | Peak WS: 3.79 MB
+ Process End UTC R1:   2026-12-17T02:06:00.777Z (start 2026-12-17T02:05:59.648Z)
+ Process End UTC R2:   2026-12-17T02:06:13.875Z (start 2026-12-17T02:06:01.157Z)
+ Overhead Comparable:   True
+ Counter Consistency:   True
+====================================================
+  Evasion Verdict: {"evasion_detected": false, "distinct_target_techniques": 0, "total_target_evasion_calls": 0, "total_system_noise_calls": 0, "direct_syscalls_detected": 0}
+**********************
+Windows PowerShell transcript end
+End time: 20261216230616
+**********************
+[ISOLATED RUN] finished

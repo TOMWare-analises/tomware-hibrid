@@ -1,0 +1,663 @@
+{
+  "schema_version": "tomware_hybrid_report_v3_scientific",
+  "run_provenance": {
+    "experiment_id": "TOMWare-Corpus-3161",
+    "run_id": "run-a2f5e8ee463c",
+    "protocol_version": "3.2.0-scientific",
+    "protocol_status": "FROZEN_FOR_CORPUS_CAMPAIGN",
+    "taxonomy_version": "tomware-19leaf-v2",
+    "mitre_attack_version": "15.1",
+    "sample_sha256": "016584E586DE67B725AC1E3974FCCA320BF81C8C489EBB17D9909735D517E7AE",
+    "pin_sha256": "920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819",
+    "pintool_sha256": "D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C",
+    "timeout_policy": {
+      "max_timeout_s": 600,
+      "idle_stop_s": 30
+    },
+    "experiment_start_utc": "2026-12-16T20:44:10.872Z",
+    "experiment_end_utc": "2026-12-16T20:54:42.054Z"
+  },
+  "sample": "C:\\TOMWare\\sample_in\\benign_016584e586de67b7.exe",
+  "sample_args": [],
+  "phase1_static_triage": {
+    "sample": "benign_016584e586de67b7.exe",
+    "size_bytes": 74936,
+    "entropy": 6.51,
+    "max_section_entropy": 6.55,
+    "is_pe": true,
+    "arch": "x86",
+    "is_dll": false,
+    "pe_characteristics": 33166,
+    "pe_subsystem": 2,
+    "pe_subsystem_name": "WINDOWS_GUI",
+    "pe_subsystem_label": "WINDOWS_GUI (0x0002)",
+    "execution_eligibility": "EXECUTABLE",
+    "execution_skip_reasons": [],
+    "is_packed_or_obfuscated": false,
+    "zero_static_hits_fallback": false,
+    "heavens_gate_hint": false,
+    "tls_directory": {
+      "present": true,
+      "callback_count": 0
+    },
+    "rwx_sections": [],
+    "imports_summary": {
+      "dll_count": 3,
+      "function_count": 82
+    },
+    "sections": [
+      {
+        "name": ".text",
+        "entropy": 6.55,
+        "raw_size": 45056,
+        "rwx": false
+      },
+      {
+        "name": ".data",
+        "entropy": 4.9,
+        "raw_size": 10240,
+        "rwx": false
+      },
+      {
+        "name": ".tls",
+        "entropy": -0.0,
+        "raw_size": 512,
+        "rwx": false
+      },
+      {
+        "name": ".rdata",
+        "entropy": 0.19,
+        "raw_size": 512,
+        "rwx": false
+      },
+      {
+        "name": ".idata",
+        "entropy": 4.77,
+        "raw_size": 2560,
+        "rwx": false
+      },
+      {
+        "name": ".edata",
+        "entropy": 2.65,
+        "raw_size": 512,
+        "rwx": false
+      },
+      {
+        "name": ".rsrc",
+        "entropy": 3.77,
+        "raw_size": 5120,
+        "rwx": false
+      },
+      {
+        "name": ".reloc",
+        "entropy": 6.49,
+        "raw_size": 2560,
+        "rwx": false
+      }
+    ],
+    "packers_detected": [],
+    "modules": {
+      "Transp-Structural": {
+        "recommended": true,
+        "flag": "-ms",
+        "mitre_ta0005": [
+          "T1622 (Debugger Evasion)",
+          "T1497.001 (System Checks)",
+          "T1057 (Process Discovery)",
+          "T1106 (Native API / Direct Syscalls)"
+        ],
+        "indicators": {
+          "Environment Variables": [
+            "GetEnvironmentStrings",
+            "GetEnvironmentVariable"
+          ],
+          "Command-Line Arguments": [
+            "GetCommandLine"
+          ],
+          "Process Handles / Parent Process": [
+            "GetModuleFileName"
+          ],
+          "Cache Signature / Code Patterns / DBI Fingerprints": [
+            "frida"
+          ],
+          "Thread Local Storage": [
+            "TlsAlloc",
+            "TlsGetValue"
+          ]
+        }
+      },
+      "Transp-Temporal": {
+        "recommended": false,
+        "flag": "-mt",
+        "mitre_ta0005": [
+          "T1497.001 (System Checks -- Handles / RAM)",
+          "T1622 (Debugger Evasion -- PAGE_GUARD / SEH)"
+        ],
+        "indicators": {}
+      },
+      "Overhead": {
+        "recommended": true,
+        "flag": "-mo",
+        "mitre_ta0005": [
+          "T1497.003 (Time Based Evasion -- RDTSC / QPC / Sleep / LoadLibrary)"
+        ],
+        "indicators": {
+          "Compiling Time / Execution Time": [
+            "SleepEx"
+          ]
+        }
+      }
+    },
+    "recommended_flags": [
+      "-ms",
+      "-mo"
+    ],
+    "sha256": "016584E586DE67B725AC1E3974FCCA320BF81C8C489EBB17D9909735D517E7AE",
+    "static_analysis_ms": 5.6
+  },
+  "phase2_selected_flags": [
+    "-ms",
+    "-mo"
+  ],
+  "phase2_pin_prefix": [],
+  "phase2_round1_pin_only": {
+    "returncode": -1,
+    "timed_out": true,
+    "idle_stopped": true,
+    "elapsed_ms": 30159.2,
+    "elapsed_wall_ms": 30159.2,
+    "elapsed_poll_ms": 30179.9,
+    "timing_source": "kernel_GetProcessTimes",
+    "t_start_utc": "2026-12-16T20:44:10.890Z",
+    "t_end_utc": "2026-12-16T20:44:41.049Z",
+    "t_start_unix_ns": 1797453850890278000,
+    "t_end_unix_ns": 1797453881049439300,
+    "peak_mem_mb": 3.47,
+    "exit_classification": {
+      "exit_reason": "IDLE_STOP",
+      "run_completeness": "PARTIAL_IDLE_STOP",
+      "experimental_validity": "VALID_PARTIAL_OBSERVATION"
+    },
+    "live_children_at_timeout": [
+      4352,
+      408
+    ],
+    "new_files": [],
+    "stderr": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stdout": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stderr_tail": "",
+    "stdout_tail": "",
+    "error": "Idle/resident early-stop after 30s inactivity (elapsed 30.1s)",
+    "oracle": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    }
+  },
+  "phase2_round2_tomware": {
+    "returncode": -1,
+    "timed_out": true,
+    "idle_stopped": false,
+    "elapsed_ms": 600939.9,
+    "elapsed_wall_ms": 600939.9,
+    "elapsed_poll_ms": 600952.6,
+    "timing_source": "kernel_GetProcessTimes",
+    "t_start_utc": "2026-12-16T20:44:41.078Z",
+    "t_end_utc": "2026-12-16T20:54:42.018Z",
+    "t_start_unix_ns": 1797453881078846600,
+    "t_end_unix_ns": 1797454482018784900,
+    "peak_mem_mb": 3.54,
+    "exit_classification": {
+      "exit_reason": "HARD_TIMEOUT",
+      "run_completeness": "PARTIAL_HARD_TIMEOUT",
+      "experimental_validity": "VALID_PARTIAL_OBSERVATION"
+    },
+    "live_children_at_timeout": [
+      7028,
+      7816
+    ],
+    "new_files": [],
+    "stderr": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stdout": {
+      "chars_total": 0,
+      "truncated": false,
+      "head": "",
+      "tail": "",
+      "body": ""
+    },
+    "stderr_tail": "",
+    "stdout_tail": "",
+    "error": "Hard timeout after 600s",
+    "oracle": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    }
+  },
+  "oracle_gate_triage": {
+    "round1_pin_only": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    },
+    "round2_tomware": {
+      "profile": "",
+      "failed_gate_count": -1,
+      "failed_gates": [],
+      "payload_executed": false,
+      "parse_ok": false
+    },
+    "cleared_by_tomware": [],
+    "remaining_after_tomware": [],
+    "introduced_under_tomware": [],
+    "all_cleared": false,
+    "parse_ok": false
+  },
+  "recovery_chain": {
+    "hook_seen": true,
+    "result_changed": false,
+    "extra_behavior_vs_pin": false,
+    "extra_files_vs_pin": [],
+    "chain_status": "partial",
+    "chain_complete": false,
+    "r1_trajectory": "stalled_timeout",
+    "r2_trajectory": "stalled_timeout"
+  },
+  "run_lifecycle": {
+    "round1_started": false,
+    "round2_started": true,
+    "round1_trajectory": "stalled_timeout",
+    "round2_trajectory": "stalled_timeout",
+    "round2_completed_clean": false,
+    "wall_slowdown_ratio": 19.93,
+    "smc_strict_enabled": false,
+    "timeout_budget_s": 600,
+    "timeout_warning": true,
+    "trajectory_note": "stalled_timeout_under_skew_mask_verify_wait_behavior",
+    "ram_drop_warning": null
+  },
+  "overhead_wall_clock": {
+    "comparable": false,
+    "pin_ms": 30159.2,
+    "tomware_ms": 600939.9,
+    "delta_ms": "NOT_APPLICABLE",
+    "ratio": "NOT_APPLICABLE",
+    "raw_delta_ms_uninterpreted": 570780.7,
+    "raw_ratio_uninterpreted": 19.93,
+    "pin_peak_mem_mb": 3.47,
+    "tomware_peak_mem_mb": 3.54,
+    "mem_delta_mb": "NOT_APPLICABLE",
+    "note": "NOT_COMPARABLE: R1=IDLE_STOP, R2=HARD_TIMEOUT; raw deltas retained as uninterpreted only"
+  },
+  "skew_mask_calibration": {
+    "sleep_calls_intercepted": 0,
+    "time_queries_intercepted": 0,
+    "requested_delay_ms_total": 0,
+    "observed_delay_ms_total": 0,
+    "accumulated_skew_ticks": 0,
+    "corrections_applied": 0,
+    "regressions_detected": 0,
+    "rdtsc_virtualized": 10,
+    "jit_compile_ticks_total": 3830991,
+    "image_load_ticks_total": 26793552,
+    "cpu_time_compensated": 0,
+    "ram_compensated": 0,
+    "jit_ns_per_ins": 1569.57,
+    "qpc_freq_hz": 10000000.0,
+    "traces_compiled": 33105,
+    "jit_calibration_samples": 30409
+  },
+  "phase2_module_actions": {
+    "Transp-Structural": {
+      "total_intercepted": 25,
+      "total_mitigated": 25,
+      "total_target_calls": 4,
+      "active_leaves": {
+        "debug_flag": {
+          "intercepted": 2,
+          "mitigated": 2,
+          "target_calls": 0,
+          "system_calls": 0,
+          "direct_syscalls": 0
+        },
+        "environment_variables": {
+          "intercepted": 1,
+          "mitigated": 1,
+          "target_calls": 0,
+          "system_calls": 0,
+          "direct_syscalls": 0
+        },
+        "parent_process": {
+          "intercepted": 8,
+          "mitigated": 8,
+          "target_calls": 4,
+          "system_calls": 0,
+          "direct_syscalls": 4
+        },
+        "system_library_hooks": {
+          "intercepted": 1,
+          "mitigated": 1,
+          "target_calls": 0,
+          "system_calls": 0,
+          "direct_syscalls": 0
+        },
+        "thread_local_storage": {
+          "intercepted": 13,
+          "mitigated": 13,
+          "target_calls": 0,
+          "system_calls": 0,
+          "direct_syscalls": 0
+        }
+      }
+    },
+    "Transp-Temporal": {
+      "total_intercepted": 0,
+      "total_mitigated": 0,
+      "total_target_calls": 0,
+      "active_leaves": {}
+    },
+    "Overhead": {
+      "total_intercepted": 33159,
+      "total_mitigated": 33157,
+      "total_target_calls": 2,
+      "active_leaves": {
+        "compiling_time": {
+          "intercepted": 33114,
+          "mitigated": 33114,
+          "target_calls": 0,
+          "system_calls": 9,
+          "direct_syscalls": 0
+        },
+        "execution_time": {
+          "intercepted": 22,
+          "mitigated": 20,
+          "target_calls": 2,
+          "system_calls": 10,
+          "direct_syscalls": 0
+        },
+        "loading_time": {
+          "intercepted": 23,
+          "mitigated": 23,
+          "target_calls": 0,
+          "system_calls": 0,
+          "direct_syscalls": 0
+        }
+      }
+    }
+  },
+  "signal_confidence": {
+    "confidence": "high",
+    "tier_a_high_signal": [
+      "parent_process"
+    ],
+    "tier_b_dual_use": [
+      "execution_time"
+    ],
+    "direct_syscalls_total": 4,
+    "basis": "Peekaboo (JISA 2025) & EvDetector (IEEE Access 2022) benign-overlap stratification"
+  },
+  "evasion_verdict": {
+    "evasion_detected": true,
+    "distinct_target_techniques": 2,
+    "total_target_evasion_calls": 6,
+    "total_system_noise_calls": 19,
+    "direct_syscalls_detected": 209
+  },
+  "telemetry_integrity": {
+    "telemetry_status": "OK_WITH_CAVEATS",
+    "schema_version": 2,
+    "events_persisted": 6,
+    "target_calls_total": 6,
+    "forensic_log_truncated": false,
+    "estimated_unlogged_events": 0,
+    "aggregate_counters_complete": true,
+    "detail_event_cap": 32,
+    "detail_event_log_truncated": false,
+    "terminal_presentation_limit": 16,
+    "terminal_presentation_truncated": false,
+    "truncation_semantics": "Aggregate ModuleCounters (target_calls/mitigated/intercepted/os_noise) are complete. The forensic evasion_events[] array is capped at 32 by the Pintool (per-event DETAIL loss beyond the cap; counters are NOT lost). The terminal table shows at most 16 of the persisted detail events (presentation limit only).",
+    "has_mechanism_field": true,
+    "dynamic_code_zero_rva_count": 6,
+    "issues": [
+      "dynamic_code_reported_as_rva_zero_count=6"
+    ]
+  },
+  "counter_consistency_audit": {
+    "module_sum_target_calls": 6,
+    "module_sum_os_noise": 19,
+    "module_sum_mitigated": 33182,
+    "module_sum_direct_syscalls": 4,
+    "verdict_target_calls": 6,
+    "verdict_os_noise": 19,
+    "verdict_direct_syscalls": 209,
+    "consistent": false,
+    "issues": [
+      "module_sum_direct_syscalls=4_ne_verdict=209"
+    ]
+  },
+  "scientific_validation": {
+    "countermeasure_outcomes": [
+      {
+        "leaf": "parent_process",
+        "mitre": "T1497.001",
+        "module": "Transp-Structural",
+        "static_indicated": false,
+        "observed_dynamically": true,
+        "intervention_recorded": true,
+        "outcome": "COUNTERMEASURE_APPLIED",
+        "evidence_level": "LEVEL_2_INTERVENTION_RECORDED",
+        "independent_evidence_present": false
+      },
+      {
+        "leaf": "execution_time",
+        "mitre": "T1497.003",
+        "module": "Overhead",
+        "static_indicated": false,
+        "observed_dynamically": true,
+        "intervention_recorded": true,
+        "outcome": "COUNTERMEASURE_APPLIED",
+        "evidence_level": "LEVEL_2_INTERVENTION_RECORDED",
+        "independent_evidence_present": false
+      }
+    ],
+    "observed_mechanisms": 2,
+    "interventions_recorded_l2": 2,
+    "effects_verified_l3": 0,
+    "inconclusive_outcomes": 1,
+    "overall_efficacy_status": "NOT_VERIFIED",
+    "overall_transparency_status": "INCONCLUSIVE",
+    "experimental_validity": {
+      "observation_validity_r1": "VALID_PARTIAL_OBSERVATION",
+      "observation_validity_r2": "VALID_PARTIAL_OBSERVATION",
+      "r1_exit_reason": "IDLE_STOP",
+      "r2_exit_reason": "HARD_TIMEOUT",
+      "comparison_validity": "VALID_PARTIAL_OBSERVATION",
+      "justification": "Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID."
+    },
+    "combined_experimental_validity": "VALID_PARTIAL_OBSERVATION",
+    "heuristic_confidence": "HIGH",
+    "telemetry_integrity_status": "OK_WITH_CAVEATS"
+  },
+  "temporal_domains": {
+    "lab_wall_clock_r1_ms": 30159.2,
+    "lab_wall_clock_r2_ms": 600939.9,
+    "instrumentation_first_observation_ms": 2359.92,
+    "telemetry_record_latency_us": 5.43333,
+    "telemetry_record_events": 6,
+    "countermeasure_execution_latency_us": "NOT_AVAILABLE",
+    "notes": "telemetry_record_latency_us reflects legacy avg_contain_us (QPC delta around ModuleCounters_Taxonomy_RecordWithOriginEx), NOT countermeasure efficacy or runtime."
+  },
+  "scientific_evaluation": {
+    "protocol_version": "3.2.0-scientific",
+    "overall_efficacy_status": "NOT_VERIFIED",
+    "overall_transparency_status": "INCONCLUSIVE",
+    "experimental_validity": {
+      "observation_validity_r1": "VALID_PARTIAL_OBSERVATION",
+      "observation_validity_r2": "VALID_PARTIAL_OBSERVATION",
+      "r1_exit_reason": "IDLE_STOP",
+      "r2_exit_reason": "HARD_TIMEOUT",
+      "comparison_validity": "VALID_PARTIAL_OBSERVATION",
+      "justification": "Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID."
+    },
+    "dimensions_10": {
+      "1_detection": {
+        "static_hypotheses_count": 0,
+        "dynamic_observed_techniques_l1": 2,
+        "target_calls_total": 6,
+        "direct_syscalls_detected": 209,
+        "os_noise_filtered": 19,
+        "status": "DYNAMIC_OBSERVED_L1"
+      },
+      "2_evidence": {
+        "telemetry_status": "OK_WITH_CAVEATS",
+        "events_persisted": 6,
+        "aggregate_counters_complete": true,
+        "detail_event_log_truncated": false,
+        "forensic_log_truncated": false,
+        "terminal_presentation_truncated": false,
+        "truncation_semantics": "Aggregate ModuleCounters (target_calls/mitigated/intercepted/os_noise) are complete. The forensic evasion_events[] array is capped at 32 by the Pintool (per-event DETAIL loss beyond the cap; counters are NOT lost). The terminal table shows at most 16 of the persisted detail events (presentation limit only).",
+        "has_mechanism_field": true,
+        "signal_confidence_heuristic": "HIGH",
+        "note": "Heuristic tier is NOT telemetry integrity and NOT experimental validity. Detail-log cap != aggregate counter loss."
+      },
+      "3_intervention": {
+        "interventions_recorded_l2": 2,
+        "status": "COUNTERMEASURE_APPLIED",
+        "note": "Recorded by Pintool counters (L2); does not imply verified efficacy."
+      },
+      "4_efficacy": {
+        "effects_verified_l3": 0,
+        "status": "NOT_VERIFIED",
+        "note": "2 intervention(s) recorded at L2, but 0 have independent L3 proof; intervention does NOT prove neutralization or efficacy."
+      },
+      "5_transparency": {
+        "status": "INCONCLUSIVE",
+        "r1_returncode": -1,
+        "r2_returncode": -1,
+        "note": "Run termination (IDLE_STOP / HARD_TIMEOUT) prevents behavioral equivalence claims."
+      },
+      "6_overhead": {
+        "comparable": false,
+        "wall_clock_r1_ms": 30159.2,
+        "wall_clock_r2_ms": 600939.9,
+        "wall_clock_delta_ms": "NOT_APPLICABLE",
+        "wall_clock_ratio": "NOT_APPLICABLE",
+        "peak_mem_delta_mb": "NOT_APPLICABLE",
+        "raw_wall_clock_delta_ms_uninterpreted": 570780.7,
+        "traces_compiled": 33105,
+        "jit_ns_per_ins": 1569.57,
+        "note": "NOT_COMPARABLE: R1=IDLE_STOP, R2=HARD_TIMEOUT. Wall-clock ratio is not interpretable as overhead when either round did not terminate normally. Distinct exit outcomes must not be read as proven overhead reduction."
+      },
+      "7_compatibility": {
+        "arch": "x86",
+        "r1_exit_reason": "IDLE_STOP",
+        "r2_exit_reason": "HARD_TIMEOUT",
+        "observation_validity_r1": "VALID_PARTIAL_OBSERVATION",
+        "observation_validity_r2": "VALID_PARTIAL_OBSERVATION",
+        "comparison_validity": "VALID_PARTIAL_OBSERVATION",
+        "comparison_validity_justification": "Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.",
+        "status": "DEGRADED_OR_INCOMPLETE"
+      },
+      "8_reliability": {
+        "replicates": 1,
+        "telemetry_status": "OK_WITH_CAVEATS",
+        "counter_consistency": false,
+        "provenance_complete": true,
+        "status": "SINGLE_RUN_PROVENANCE_VERIFIED"
+      },
+      "9_limitations": {
+        "count": 7,
+        "items": [
+          "comparison_validity=VALID_PARTIAL_OBSERVATION: Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.",
+          "overhead_not_comparable_due_to_exit_mismatch_R1=IDLE_STOP_R2=HARD_TIMEOUT",
+          "no_independent_L3_efficacy_evidence_in_single_sample_run",
+          "dynamic_code_zero_rva_count=6",
+          "non_normal_termination_R1=IDLE_STOP_R2=HARD_TIMEOUT",
+          "counter_consistency:module_sum_direct_syscalls=4_ne_verdict=209",
+          "single_run_no_multi_baseline_B0_B4_replicates"
+        ]
+      },
+      "10_practical_benefit": {
+        "summary": "Provides 2 dynamically attributed mechanism(s) with origin/RVA/timing (T_obs=2359.92 ms, OS noise filtered=19) to guide manual reverse engineering."
+      }
+    },
+    "epistemic_separation": {
+      "observed_facts": [
+        "Arch=x86, Packed=False, R1=IDLE_STOP (rc=-1, 30159.2ms), R2=HARD_TIMEOUT (rc=-1, 600939.9ms)",
+        "Dynamic target calls=6, direct syscalls=209, OS noise filtered=19",
+        "Telemetry status=OK_WITH_CAVEATS (persisted=6, detail_truncated=False, aggregates_intact=True)"
+      ],
+      "heuristic_classifications": [
+        "Static triage hypotheses (STATIC_INDICATOR): 0 (API presence != evasive intent)",
+        "Signal confidence tier (HEURISTIC ONLY): HIGH (TierA=1, TierB=1); not validity and not L3 efficacy"
+      ],
+      "recorded_interventions_l2": [
+        "parent_process (T1497.001) -> COUNTERMEASURE_APPLIED [L2]",
+        "execution_time (T1497.003) -> COUNTERMEASURE_APPLIED [L2]"
+      ],
+      "verified_results_l3": [
+        "None (NOT_VERIFIED -- no independent L3 proof)"
+      ],
+      "inconclusive_or_unverified": [
+        "Comparison validity: VALID_PARTIAL_OBSERVATION",
+        "Termination status R1=IDLE_STOP, R2=HARD_TIMEOUT",
+        "Behavioral preservation: INCONCLUSIVE",
+        "Countermeasure efficacy (L3): NOT_VERIFIED",
+        "Overhead A/B comparison: NOT_COMPARABLE"
+      ],
+      "experimental_limitations": [
+        "comparison_validity=VALID_PARTIAL_OBSERVATION: Mixed completeness: R1=IDLE_STOP (VALID_PARTIAL_OBSERVATION), R2=HARD_TIMEOUT (VALID_PARTIAL_OBSERVATION). Per-round observations remain usable where collected; the integral A/B comparison (overhead ratio, behavioral equivalence) is inconclusive and MUST NOT be labeled VALID.",
+        "overhead_not_comparable_due_to_exit_mismatch_R1=IDLE_STOP_R2=HARD_TIMEOUT",
+        "no_independent_L3_efficacy_evidence_in_single_sample_run",
+        "dynamic_code_zero_rva_count=6",
+        "non_normal_termination_R1=IDLE_STOP_R2=HARD_TIMEOUT",
+        "counter_consistency:module_sum_direct_syscalls=4_ne_verdict=209",
+        "single_run_no_multi_baseline_B0_B4_replicates"
+      ]
+    },
+    "interpretation_guards": [
+      "Interception != evasion detection; static API presence != evasive intent.",
+      "Detection (L1) != neutralization; recorded intervention (L2) != verified efficacy (L3).",
+      "Process survival / equal ExitCodes != behavioral preservation.",
+      "Heuristic confidence, telemetry integrity, experimental validity, and L3 efficacy are independent axes.",
+      "Wall-clock delta under mismatched or early exits != proven overhead reduction."
+    ],
+    "counter_audit": {
+      "module_sum_target_calls": 6,
+      "module_sum_os_noise": 19,
+      "module_sum_mitigated": 33182,
+      "module_sum_direct_syscalls": 4,
+      "verdict_target_calls": 6,
+      "verdict_os_noise": 19,
+      "verdict_direct_syscalls": 209,
+      "consistent": false,
+      "issues": [
+        "module_sum_direct_syscalls=4_ne_verdict=209"
+      ]
+    }
+  }
+}

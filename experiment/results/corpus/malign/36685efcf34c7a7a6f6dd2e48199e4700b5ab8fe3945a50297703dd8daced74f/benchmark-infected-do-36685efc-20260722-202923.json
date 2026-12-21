@@ -208,20 +208,20 @@
     "MedianChangePercent":  null,
     "Answers":  {
                     "Functional":  {
-                                       "Question":  "A contramedida ocultou o Pin?",
+                                       "Question":  "Did the countermeasure hide Pin?",
                                        "Status":  "INCONCLUSIVE",
-                                       "Answer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
+                                       "Answer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
                                        "Proves":  "timing overhead masked (no anomaly)",
                                        "BaselineDetectedPin":  false,
                                        "CountermeasureMaskedPin":  true,
-                                       "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                                       "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                                        "Baseline":  {
                                                         "Outcome":  "complete",
                                                         "Seconds":  32.417,
                                                         "Highlights":  [
-                                                                           "Sleep invocado",
-                                                                           "Ticks + Latencia: 2678.78, Limite: 3000",
-                                                                           "OK - nenhuma anomalia"
+                                                                           "Sleep invoked",
+                                                                           "Ticks + Latency: 2678.78, Limit: 3000",
+                                                                           "OK - no anomaly"
                                                                        ],
                                                         "Counts":  null
                                                     },
@@ -229,17 +229,17 @@
                                                               "Outcome":  "complete",
                                                               "Seconds":  30.844,
                                                               "Highlights":  [
-                                                                                 "Sleep invocado",
-                                                                                 "Ticks + Latencia: 2134.98, Limite: 3000",
-                                                                                 "OK - nenhuma anomalia"
+                                                                                 "Sleep invoked",
+                                                                                 "Ticks + Latency: 2134.98, Limit: 3000",
+                                                                                 "OK - no anomaly"
                                                                              ],
                                                               "Counts":  null
                                                           }
                                    },
                     "Performance":  {
-                                        "Question":  "Qual foi o impacto no desempenho?",
+                                        "Question":  "What was the performance impact?",
                                         "Status":  "VALID",
-                                        "Answer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                        "Answer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                         "Basis":  "fixed-window resource usage",
                                         "ComparisonValid":  false,
                                         "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -443,20 +443,20 @@
                                     }
                 },
     "FunctionalEvidence":  {
-                               "Question":  "A contramedida ocultou o Pin?",
+                               "Question":  "Did the countermeasure hide Pin?",
                                "Status":  "INCONCLUSIVE",
-                               "Answer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
+                               "Answer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
                                "Proves":  "timing overhead masked (no anomaly)",
                                "BaselineDetectedPin":  false,
                                "CountermeasureMaskedPin":  true,
-                               "EvidenceSummary":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                               "EvidenceSummary":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                                "Baseline":  {
                                                 "Outcome":  "complete",
                                                 "Seconds":  32.417,
                                                 "Highlights":  [
-                                                                   "Sleep invocado",
-                                                                   "Ticks + Latencia: 2678.78, Limite: 3000",
-                                                                   "OK - nenhuma anomalia"
+                                                                   "Sleep invoked",
+                                                                   "Ticks + Latency: 2678.78, Limit: 3000",
+                                                                   "OK - no anomaly"
                                                                ],
                                                 "Counts":  null
                                             },
@@ -464,17 +464,17 @@
                                                       "Outcome":  "complete",
                                                       "Seconds":  30.844,
                                                       "Highlights":  [
-                                                                         "Sleep invocado",
-                                                                         "Ticks + Latencia: 2134.98, Limite: 3000",
-                                                                         "OK - nenhuma anomalia"
+                                                                         "Sleep invoked",
+                                                                         "Ticks + Latency: 2134.98, Limit: 3000",
+                                                                         "OK - no anomaly"
                                                                      ],
                                                       "Counts":  null
                                                   }
                            },
     "PerformanceAssessment":  {
-                                  "Question":  "Qual foi o impacto no desempenho?",
+                                  "Question":  "What was the performance impact?",
                                   "Status":  "VALID",
-                                  "Answer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                                  "Answer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                                   "Basis":  "fixed-window resource usage",
                                   "ComparisonValid":  false,
                                   "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
@@ -702,12 +702,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -735,12 +735,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -768,12 +768,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -801,12 +801,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -834,12 +834,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -867,12 +867,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -900,12 +900,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -933,12 +933,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -966,12 +966,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -999,12 +999,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1032,12 +1032,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1065,12 +1065,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1098,12 +1098,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1131,12 +1131,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1164,12 +1164,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1197,12 +1197,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1230,12 +1230,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1263,12 +1263,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1296,12 +1296,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  },
                  {
@@ -1329,12 +1329,12 @@
                      "ComparisonValid":  false,
                      "ComparisonReason":  "fixed observation window used; total runtime is not a valid performance metric",
                      "FunctionalStatus":  "INCONCLUSIVE",
-                     "FunctionalAnswer":  "Inconclusivo: o PoC nao produziu evidencias suficientes para validar baseline e -do.",
-                     "FunctionalEvidence":  "baseline: Sleep invocado | Ticks + Latencia: 2678.78, Limite: 3000 | OK - nenhuma anomalia; -do: Sleep invocado | Ticks + Latencia: 2134.98, Limite: 3000 | OK - nenhuma anomalia",
+                     "FunctionalAnswer":  "Inconclusive: the PoC did not produce enough evidence to validate the baseline and -do.",
+                     "FunctionalEvidence":  "baseline: Sleep invoked | Ticks + Latency: 2678.78, Limit: 3000 | OK - no anomaly; -do: Sleep invoked | Ticks + Latency: 2134.98, Limit: 3000 | OK - no anomaly",
                      "PocBaselineOutcome":  "complete",
                      "PocCountermeasureOutcome":  "complete",
                      "PerformanceStatus":  "VALID",
-                     "PerformanceAnswer":  "Recursos na janela: CPU mediana 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); pico de memoria 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). O tempo total permanece invalido: fixed observation window used; total runtime is not a valid performance metric.",
+                     "PerformanceAnswer":  "Resources in the window: median CPU 3.915 -\u003e 6.375 s (delta 2.804 s; 72.917%); peak memory 135.459 -\u003e 71.596 MB (delta -64.26 MB; -47.434%). Total time remains invalid: fixed observation window used; total runtime is not a valid performance metric.",
                      "ResourceComparisonValid":  true
                  }
              ]

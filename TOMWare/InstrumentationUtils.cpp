@@ -29,10 +29,10 @@ ADDRINT GetRtnAddr(ADDRINT instAddress) {
 VOID PauseAtAddress(ADDRINT address) {
     PIN_LockClient();
     std::cout << "[TOMWARE] O TOMWare pausou no endere�o " << std::hex << address << std::endl;
-    std::cout << "[TOMWARE] Anexe o depurador ao processo agora." << std::endl;
-    std::cout << "[TOMWARE] Pressione Enter para continuar a execucao..." << std::endl;
+    std::cout << "[TOMWARE] Attach the debugger to the process now." << std::endl;
+    std::cout << "[TOMWARE] Press Enter to continue execution..." << std::endl;
 
-    std::cin.get(); // Aguarda entrada do usu�rio para continuar
+    std::cin.get(); // Wait for user input to continue
     PIN_UnlockClient();
     PIN_Detach();
 }

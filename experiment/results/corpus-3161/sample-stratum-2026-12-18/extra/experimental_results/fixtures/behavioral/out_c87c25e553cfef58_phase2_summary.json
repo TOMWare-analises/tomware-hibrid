@@ -1,0 +1,12 @@
+{
+  "l1_leaves": [
+    "debug_flag",
+    "execution_time"
+  ],
+  "tier_a": [],
+  "countermeasures_applied": [
+    "AntiDebugMask",
+    "SkewMask"
+  ],
+  "heuristic_tier_original_terminal": "MODERATE_DUAL_USE (TierA=0,TierB=2)"
+}

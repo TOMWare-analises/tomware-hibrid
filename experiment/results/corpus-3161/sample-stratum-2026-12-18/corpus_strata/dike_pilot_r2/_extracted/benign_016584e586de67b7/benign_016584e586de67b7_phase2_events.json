@@ -1,0 +1,110 @@
+{
+  "schema_version": 2,
+  "pid": 9208,
+  "counters_enabled": true,
+  "antidebug": {
+    "initializations": 1,
+    "sanitizations": 2,
+    "being_debugged_before": 0,
+    "being_debugged_after": 0,
+    "ntglobalflag_before": 0,
+    "ntglobalflag_after": 0,
+    "access_faults": 0,
+    "syscalls_masked": 0,
+    "traps_neutralized": 0
+  },
+  "process_enum": {
+    "calls_intercepted": 0,
+    "processes_examined": 0,
+    "processes_filtered": 0,
+    "modules_examined": 0,
+    "modules_filtered": 0,
+    "unmodified_calls": 0,
+    "parent_spoofed": 4,
+    "handles_filtered": 0,
+    "events_filtered": 0,
+    "handle_count_adjusted": 0
+  },
+  "sanitize_env": {
+    "entries_examined": 43,
+    "pin_entries_found": 1,
+    "entries_sanitized": 1,
+    "access_faults": 0,
+    "cmdline_sanitized": 0
+  },
+  "memcmp_mask": {
+    "comparisons_intercepted": 894,
+    "signatures_matched": 0,
+    "responses_modified": 0,
+    "forwarded_to_original": 894,
+    "virtual_query_masked": 0,
+    "page_guard_preserved": 0
+  },
+  "skew_mask": {
+    "sleep_calls_intercepted": 0,
+    "time_queries_intercepted": 0,
+    "requested_delay_ms_total": 0,
+    "observed_delay_ms_total": 0,
+    "accumulated_skew_ticks": 0,
+    "corrections_applied": 0,
+    "regressions_detected": 0,
+    "rdtsc_virtualized": 2,
+    "jit_compile_ticks_total": 3875635,
+    "image_load_ticks_total": 26983730,
+    "cpu_time_compensated": 0,
+    "ram_compensated": 0,
+    "jit_ns_per_ins": 1394.49,
+    "qpc_freq_hz": 1e+07,
+    "traces_compiled": 32797,
+    "jit_calibration_samples": 30030
+  },
+  "taxonomy_coverage": {
+    "transparency_structural": {
+      "cache_signature": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "code_patterns": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "command_line_arguments": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "dbi_fingerprints": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "debug_flag": { "intercepted": 2, "mitigated": 2, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "environment_variables": { "intercepted": 1, "mitigated": 1, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "event_handles": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "parent_process": { "intercepted": 8, "mitigated": 8, "target_calls": 4, "system_calls": 0, "direct_syscalls": 4 },
+      "process_handles": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "system_library_hooks": { "intercepted": 1, "mitigated": 1, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "thread_local_storage": { "intercepted": 13, "mitigated": 13, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 }
+    },
+    "transparency_temporal": {
+      "unsupported_behaviors": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "maximum_handles": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "memory_page_guard": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "ram_usage": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 }
+    },
+    "overhead": {
+      "compiling_time": { "intercepted": 32798, "mitigated": 32798, "target_calls": 0, "system_calls": 1, "direct_syscalls": 0 },
+      "cpu_time": { "intercepted": 0, "mitigated": 0, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 },
+      "execution_time": { "intercepted": 6, "mitigated": 4, "target_calls": 2, "system_calls": 2, "direct_syscalls": 0 },
+      "loading_time": { "intercepted": 23, "mitigated": 23, "target_calls": 0, "system_calls": 0, "direct_syscalls": 0 }
+    }
+  },
+  "evasion_verdict": {
+    "evasion_detected": true,
+    "distinct_target_techniques": 2,
+    "total_target_evasion_calls": 6,
+    "total_system_noise_calls": 3,
+    "direct_syscalls_detected": 209
+  },
+  "detection_timing": {
+    "has_first_detect": true,
+    "first_detect_ms": 2380.58,
+    "avg_contain_us": 5.38333,
+    "total_contain_us": 32.3,
+    "contain_events": 6
+  },
+  "evasion_events": [
+    { "timestamp_ms": 2380.58, "leaf": "parent_process", "hook": "OnNtQueryInformationProcessExit", "mechanism": "asm:syscall (direct)", "origin": "DYNAMIC_CODE", "caller_ip": "0x75a38ce9", "caller_rva": "+0x0", "direct_syscall": true, "mitigated": true },
+    { "timestamp_ms": 2385.51, "leaf": "parent_process", "hook": "OnNtQueryInformationProcessExit", "mechanism": "asm:syscall (direct)", "origin": "DYNAMIC_CODE", "caller_ip": "0x75a32a64", "caller_rva": "+0x0", "direct_syscall": true, "mitigated": true },
+    { "timestamp_ms": 2451.01, "leaf": "parent_process", "hook": "OnNtQueryInformationProcessExit", "mechanism": "asm:syscall (direct)", "origin": "DYNAMIC_CODE", "caller_ip": "0x75a32a64", "caller_rva": "+0x0", "direct_syscall": true, "mitigated": true },
+    { "timestamp_ms": 2460.98, "leaf": "parent_process", "hook": "OnNtQueryInformationProcessExit", "mechanism": "asm:syscall (direct)", "origin": "DYNAMIC_CODE", "caller_ip": "0x75a32a64", "caller_rva": "+0x0", "direct_syscall": true, "mitigated": true },
+    { "timestamp_ms": 2681.34, "leaf": "execution_time", "hook": "OnKuserDirectReadObserved", "mechanism": "asm:mov [KUSER_SHARED_DATA]", "origin": "DYNAMIC_CODE", "caller_ip": "0x76845776", "caller_rva": "+0x0", "direct_syscall": false, "mitigated": false },
+    { "timestamp_ms": 32741.1, "leaf": "execution_time", "hook": "OnKuserDirectReadObserved", "mechanism": "asm:mov [KUSER_SHARED_DATA]", "origin": "DYNAMIC_CODE", "caller_ip": "0x76840dd8", "caller_rva": "+0x0", "direct_syscall": false, "mitigated": false }
+  ]
+}

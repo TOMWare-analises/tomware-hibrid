@@ -1,0 +1,34 @@
+[
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:02.000",
+    "RecordID": 100026,
+    "ProcessId": 4200,
+    "ParentProcessId": 4000,
+    "Image": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c ping 127.0.0.1 -n 3 > nul & del /f /q \"C:\\TOMWare\\sample_in\\sample.exe\""
+  },
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:02.100",
+    "RecordID": 100027,
+    "ProcessId": 4201,
+    "ParentProcessId": 4200,
+    "Image": "C:\\Windows\\System32\\PING.EXE",
+    "CommandLine": "ping 127.0.0.1 -n 3"
+  },
+  {
+    "EventID": 5,
+    "UtcTime": "2026-12-11 20:00:05.000",
+    "RecordID": 100028,
+    "ProcessId": 4201,
+    "Image": "?"
+  },
+  {
+    "EventID": 5,
+    "UtcTime": "2026-12-11 20:00:05.100",
+    "RecordID": 100029,
+    "ProcessId": 4200,
+    "Image": "?"
+  }
+]

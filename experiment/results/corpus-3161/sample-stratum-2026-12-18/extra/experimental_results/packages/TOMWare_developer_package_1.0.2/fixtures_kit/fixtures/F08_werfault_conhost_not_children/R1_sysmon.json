@@ -1,0 +1,20 @@
+[
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:00.100",
+    "RecordID": 100010,
+    "ProcessId": 5001,
+    "ParentProcessId": 4000,
+    "Image": "C:\\Windows\\System32\\conhost.exe",
+    "CommandLine": "\\??\\C:\\Windows\\system32\\conhost.exe 0xffffffff -ForceV1"
+  },
+  {
+    "EventID": 1,
+    "UtcTime": "2026-12-11 20:00:01.700",
+    "RecordID": 100011,
+    "ProcessId": 5000,
+    "ParentProcessId": 4000,
+    "Image": "C:\\Windows\\System32\\WerFault.exe",
+    "CommandLine": "C:\\Windows\\System32\\WerFault.exe -u -p 4000 -s 312"
+  }
+]

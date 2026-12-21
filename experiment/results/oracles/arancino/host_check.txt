@@ -1,6 +1,6 @@
 etapa8_host_check 2026-10-23
 workspace=d:\MMB\workspace\tomware-melhorias
-decisao=bloqueio
+decision=block
 glob_Arancino_count=0
 glob_COBAI_count=0
 glob_Peekaboo_count=0

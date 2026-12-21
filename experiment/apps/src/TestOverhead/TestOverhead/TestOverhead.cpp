@@ -1,4 +1,4 @@
-/* TestOverhead.cpp — oracle stdout: Resumo then Alerta (baseline) / OK (with knob) */
+/* TestOverhead.cpp — oracle stdout: Summary then Alert (baseline) / OK (with knob) */
 
 #include <windows.h>
 #include <iostream>
@@ -23,7 +23,7 @@ static void TestOverheadOnce(double* elapsedOut, DWORD* thresholdOut, bool verbo
     const DWORD THRESHOLD = static_cast<DWORD>((SLEEP_MS * SCALE_FACTOR) * 1.5);
 
     if (verbose)
-        std::cout << "Sleep invocado\n";
+        std::cout << "Sleep invoked\n";
 
     uint64_t t0 = KernelClockNs();
     Sleep(SLEEP_MS);
@@ -58,14 +58,14 @@ int main()
         (TOMWARE_LOOP_COUNT > 1) ? (sumElapsed / TOMWARE_LOOP_COUNT) : lastElapsed;
 
     if (TOMWARE_LOOP_COUNT > 1)
-        std::cout << "Sleep invocado\n";
+        std::cout << "Sleep invoked\n";
 
-    std::cout << "Ticks + Latencia: " << reportElapsed << ", Limite: " << threshold << "\n";
+    std::cout << "Ticks + Latency: " << reportElapsed << ", Limit: " << threshold << "\n";
 
     if (reportElapsed > threshold)
-        std::cout << "*** Overhead anomalo / possivel DBI ***\n";
+        std::cout << "*** Anomalous overhead / possible DBI ***\n";
     else
-        std::cout << "OK - nenhuma anomalia\n";
+        std::cout << "OK - no anomaly\n";
 
     std::cout << "-------------------------------\n";
     TomwarePrintLoopFooter(t0);

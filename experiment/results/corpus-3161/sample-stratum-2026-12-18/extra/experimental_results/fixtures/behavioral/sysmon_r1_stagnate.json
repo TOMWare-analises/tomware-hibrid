@@ -1,0 +1,44 @@
+{
+  "schema": "tomware_sysmon_normalized_v1",
+  "behavior_collection": "OK",
+  "note": "SYNTHETIC fixture: R1 inactive (no payload STRONG/MEDIUM). For pipeline test only.",
+  "event_count": 3,
+  "events": [
+    {
+      "eid": 1,
+      "utc": "2026-12-11T20:00:00Z",
+      "t_ms": 0,
+      "pid": 640,
+      "ppid": 4,
+      "source_pid": 0,
+      "target_pid": 0,
+      "image": "C:\\TOMWare\\sample_in\\malware_00d3f42dc0c6527d.exe",
+      "cmdline": "malware_00d3f42dc0c6527d.exe",
+      "target_filename": null,
+      "target_object": null,
+      "destination_hostname": null,
+      "destination_ip": null,
+      "granted_access": 0,
+      "pipe_name": null,
+      "hashes": null
+    },
+    {
+      "eid": 5,
+      "utc": "2026-12-11T20:00:08Z",
+      "t_ms": 8000,
+      "pid": 640,
+      "ppid": 0,
+      "source_pid": 0,
+      "target_pid": 0,
+      "image": "C:\\TOMWare\\sample_in\\malware_00d3f42dc0c6527d.exe",
+      "cmdline": null,
+      "target_filename": null,
+      "target_object": null,
+      "destination_hostname": null,
+      "destination_ip": null,
+      "granted_access": 0,
+      "pipe_name": null,
+      "hashes": null
+    }
+  ]
+}

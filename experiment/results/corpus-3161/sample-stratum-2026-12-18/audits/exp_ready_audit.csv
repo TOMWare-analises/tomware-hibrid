@@ -1,0 +1,4 @@
+﻿"dataset","category","label","sha256_prefix","arch_packer","exit_r1_r2","overhead_comparable","l3","wall_r1_ms","wall_r2_ms","zip_bytes","observation_validity","comparison_validity"
+"DikeDataset","benign","selfexit_probe","SELFEXIT_PROBE","x64 / none","NORMAL_EXIT / NORMAL_EXIT","True","NOT_EVALUATED","1129,4","12717,9","14788","",""
+"DikeDataset","malware","0e3e95ee66492381_0e3e95e","0E3E95EE66492381_0E3E95E","x64 / none","NORMAL_EXIT / NORMAL_EXIT","True","NOT_EVALUATED","1638,1","13461,3","14848","",""
+"DikeDataset","malware","a0aeb837cb5e762f_a0aeb83","A0AEB837CB5E762F_A0AEB83","x64 / none","NORMAL_EXIT / NORMAL_EXIT","True","NOT_EVALUATED","4012,7","15709,7","15135","",""

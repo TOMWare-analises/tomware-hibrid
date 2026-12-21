@@ -1,0 +1,14 @@
+[
+  {
+    "EventID": 22,
+    "target": "wpad"
+  },
+  {
+    "EventID": 22,
+    "target": "settings-win.data.microsoft.com"
+  },
+  {
+    "EventID": 3,
+    "target": "13.107.4.50"
+  }
+]

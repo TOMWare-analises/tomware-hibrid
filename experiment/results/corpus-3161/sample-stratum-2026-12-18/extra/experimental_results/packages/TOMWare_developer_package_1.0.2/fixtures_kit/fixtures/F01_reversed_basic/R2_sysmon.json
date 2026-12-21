@@ -1,0 +1,19 @@
+[
+  {
+    "EventID": 13,
+    "UtcTime": "2026-12-11 20:00:02.000",
+    "RecordID": 100001,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "EventType": "SetValue",
+    "TargetObject": "HKU\\S-1-5-21-1000\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\updater"
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-12-11 20:00:02.500",
+    "RecordID": 100002,
+    "ProcessId": 4000,
+    "Image": "C:\\TOMWare\\sample_in\\sample.exe",
+    "TargetFilename": "C:\\Users\\analyst\\AppData\\Roaming\\updater.exe"
+  }
+]

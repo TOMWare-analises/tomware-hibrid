@@ -1,0 +1,56 @@
+[ISOLATED RUN] progress=988/3161  category=malware  sample=c87c25e553cfef58  max_timeout=600s  idle_stop=30s
+[ISOLATED RUN] snapshot=tomware_v3_ready  sample=C:\TOMWare\sample_in\malware_c87c25e553cfef58.exe
+
+==============================================================================
+  TOMWare.M - Hybrid Analysis Monitor | Sample: malware_c87c25e553cfef58.exe
+==============================================================================
+
+[1/8] Experiment Pre-Flight & Environment Validation
+  [OK] Target Binary (--sample): C:\TOMWare\sample_in\malware_c87c25e553cfef58.exe
+  [OK] Intel Pin (--pin): C:\TOMWare\pin\pin.exe
+  [OK] TOMWare Pintool (--tomware-dll): C:\TOMWare\x64\Release\TOMWare.dll
+  [OK] Provenance | RunID=run-c1708984bfde | Protocol=3.2.0-scientific | SampleSHA256=C87C25E553CFEF58...
+
+[2/8] Static Analysis & Taxonomy-Based Identification
+  (UNCHANGED)
+
+[3/8] Adaptive Planner & Configuration Selection
+  (UNCHANGED)
+
+[4/8] Experimental Baseline Execution (Round 1/2: Pin Baseline x64)
+  [X] Round 1 ExitCode=2 | time=1508.3ms | peak_mem=3.73MB
+
+[5/8] TOMWare.M Dynamic Analysis (Round 2/2: x64 | -ms -mt -mo -mc | -smc_strict)
+  [X] Round 2 ExitCode=2 | time=4508.6ms | peak_mem=3.74MB
+  [WALL-CLOCK OVERHEAD]
+    - Time   : Pin=1508.3ms | TOMWare.M=4508.6ms | Delta=+3000.3ms (2.99x)
+
+[6/8] Dynamic Telemetry & Forensic Evidence
+  (UNCHANGED - tables A/B, MODULE, L1/L2 TIMING, ARTIFACTS)
+  TELEMETRY SUMMARY : [OBSERVED/L1] -> [APPLIED/L2] (L3: NOT_VERIFIED)
+  Heuristic Tier    : MODERATE_DUAL_USE (TierA=0, TierB=2)
+
+[7/8] Scientific Outcome Validation
+  (UNCHANGED - 10 dimensions + epistemic separation)
+  4. Efficacy (L3)  : NOT_VERIFIED
+
+  [7.1 BEHAVIORAL OUTCOME (Sysmon) - R1 Pin Baseline vs R2 TOMWare.M | behavioral_efficacy_metric@1.0.2-draft]
+   R1: NOT_AVAILABLE   R2: NOT_AVAILABLE   (protocol without Sysmon collection)
+  [7.2 PAYLOAD EVIDENCE] NOT_AVAILABLE
+
+[8/8] Reproducibility, Integrity & Dataset Export
+  (UNCHANGED - keep exactly as it is today)
+====================================================
+ FINAL SCIENTIFIC VERDICT
+====================================================
+ Evidence Levels:       L1_obs=2 | L2_interv=2 | L3_verified=0
+ Efficacy (L3 only):    NOT_VERIFIED
+ Heuristic Confidence:  MODERATE_DUAL_USE
+ Comparison Validity:   VALID
+ Behavior Eligibility:  EXCLUDED_NO_TELEMETRY
+ Signal Tier Gate:      DUAL_USE_ONLY (only dual-use leaves; reversal counts only in sensitivity analysis) -> no rerun priority
+ Pairwise Class:        NOT_APPLICABLE
+ L3 Status:             NOT_VERIFIED
+ Allowed Claim:         "no behavioral claim (reason: EXCLUDED_NO_TELEMETRY)"
+====================================================
+[ISOLATED RUN] finished

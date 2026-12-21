@@ -1,0 +1,2 @@
+﻿dataset,category,label,path,why
+oracle,benign,selfexit_probe,C:\Users\laert\TOMWare\sample_downloads\oracles\selfexit_probe\selfexit_probe.exe,native_cui_pathcheck

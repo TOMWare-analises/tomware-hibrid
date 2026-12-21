@@ -1,0 +1,15 @@
+﻿{
+    "total_estimated_unlogged_events":  4418126,
+    "with_hybrid_report":  948,
+    "generated_utc":  "2026-12-11T01:00:12Z",
+    "stratum_v3_forensic":  229,
+    "x86_zero_target_direct_syscall_anomalies":  36,
+    "invalid_json_count":  0,
+    "dynamic_code_zero_rva_events":  798,
+    "with_phase2_events":  866,
+    "missing_hybrid_report":  17,
+    "stratum_v2_pre_kuser":  719,
+    "source_root":  "C:\\Users\\laert\\TOMWare\\vm_results\\corpus_isolated",
+    "total_sample_dirs":  965,
+    "truncated_at_32_count":  243
+}

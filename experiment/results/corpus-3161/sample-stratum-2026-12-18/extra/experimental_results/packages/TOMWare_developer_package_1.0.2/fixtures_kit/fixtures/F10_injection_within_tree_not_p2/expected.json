@@ -1,0 +1,15 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "pairwise_class": "OTHER",
+  "rounds": {
+    "R2": {
+      "state": "INCONCLUSIVE",
+      "strong_classes": [],
+      "medium_score": 1,
+      "counts": {
+        "inj": 0,
+        "child": 1
+      }
+    }
+  }
+}

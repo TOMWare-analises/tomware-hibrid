@@ -1,0 +1,12 @@
+check,result,detail
+freeze_3133_comparable_pairs,818,"benign=536 malware=282; dual NORMAL_EXIT historically proven"
+freeze_comparable_subsystem_hint,WINDOWS_CUI,"benign 0244aa... was CUI; malware mix GUI/CUI"
+dike_malware_CUI_count,0,"full scan 8970 malware: zero WINDOWS_CUI EXECUTABLE"
+dike_pilot_prior_issue,GUI_resident,"prior pilots picked WINDOWS_GUI → IDLE/TIMEOUT/CRASH"
+pathcheck_smoke5_dike_cui_local,0_of_5,"deps missing (STATUS_DLL_NOT_FOUND) or interactive (pafish)"
+pafish_downloaded,true,"sample_downloads/oracles/pafish/pafish.exe (interactive timeout)"
+al_khaser_downloaded,partial,"x86.7z password-protected; not extracted"
+selfexit_smoke_NAT_EMPTY_TMW0,PASS,"all NORMAL_EXIT; overhead_candidate=true"
+selfexit_scientific_R1_R2,PASS,"NORMAL/NORMAL; overhead_comparable=true; ratio=10.98"
+path_validated,YES,"instrumentation+overhead gate works; need self-exiting corpus samples"
+next_for_dike_stratum,"prefer CUI or short-lived self-exit PEs with deps satisfied; avoid resident GUI"

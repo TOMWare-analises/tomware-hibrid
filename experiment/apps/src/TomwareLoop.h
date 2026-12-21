@@ -1,5 +1,5 @@
 #pragma once
-// Controle de repeticoes para evidencia de tempo (Loop_X_1000).
+// Repetition control for time evidence (Loop_X_1000).
 #ifndef TOMWARE_LOOP_COUNT
 #define TOMWARE_LOOP_COUNT 1
 #endif
@@ -25,7 +25,7 @@ static inline void TomwarePrintLoopFooter(ULONGLONG t0Ms)
     if (TOMWARE_LOOP_COUNT > 1) {
         const ULONGLONG elapsed = TomwareNowMs() - t0Ms;
         printf("Iteracoes : %d\n", TOMWARE_LOOP_COUNT);
-        printf("Tempo total (ms): %llu\n", static_cast<unsigned long long>(elapsed));
+        printf("Total time (ms): %llu\n", static_cast<unsigned long long>(elapsed));
         printf("-------------------------------\n");
     }
 }

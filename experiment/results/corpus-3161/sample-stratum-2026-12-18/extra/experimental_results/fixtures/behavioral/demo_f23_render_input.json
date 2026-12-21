@@ -1,0 +1,42 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "sample_id": "F23_reported_case_lolbin",
+  "eligibility": "ELIGIBLE",
+  "signal_tier_gate": "PASS",
+  "pairwise_class": "REVERSED",
+  "L3": "NOT_VERIFIED",
+  "metric_version": "behavioral_efficacy_metric@1.0.1",
+  "jaccard_events": 0.1667,
+  "rounds": {
+    "R1": {
+      "behavior_collection": "OK",
+      "termination": "EXIT",
+      "t_end_ms": 3009.5,
+      "exit_code": 0,
+      "crash_attribution": "NOT_APPLICABLE",
+      "self_delete": true,
+      "strong_classes": [],
+      "medium_score": 0,
+      "counts": { "child": 0, "file": 0, "reg": 0, "net": 0, "inj": 0, "pipe": 0 },
+      "state": "EARLY_EXIT"
+    },
+    "R2": {
+      "behavior_collection": "OK",
+      "termination": "EXIT",
+      "t_end_ms": 9120.4,
+      "exit_code": 0,
+      "crash_attribution": "NOT_APPLICABLE",
+      "self_delete": false,
+      "strong_classes": ["P1_persistence", "P3_executable_drop"],
+      "medium_score": 3,
+      "counts": { "child": 1, "file": 1, "reg": 1, "net": 1, "inj": 0, "pipe": 0 },
+      "state": "ACTIVE",
+      "evidence": [
+        { "t_ms": 1012.3, "class": "P1_persistence", "eid": 13, "detail": "HKU\\...\\CurrentVersion\\Run\\updater" },
+        { "t_ms": 1104.8, "class": "P3_executable_drop", "eid": 11, "detail": "C:\\Users\\analyst\\AppData\\Roaming\\svc.exe" },
+        { "t_ms": 1210.0, "class": "M1_network", "eid": 22, "detail": "c2.example.invalid" },
+        { "t_ms": 1302.6, "class": "M2_child (LOLBin)", "eid": 1, "detail": "cmd.exe /c whoami" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "sample_id": "F15_no_telemetry_3_2_0",
+  "rule_tested": "corpus 3.2.0 without Sysmon -> NOT_AVAILABLE (not INCONCLUSIVE), gate still calculated",
+  "category": "malware",
+  "comparison_validity": "VALID",
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "noise_profile": "../noise_profile.json",
+  "decoys": "../decoys.json",
+  "rounds": {
+    "R1": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 0,
+      "termination": "EXIT",
+      "t_end_ms": 3009,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "parent_process",
+          "tier": "A",
+          "target_calls": 3,
+          "countermeasure_applied": false
+        }
+      ],
+      "sysmon": null
+    },
+    "R2": {
+      "root_pid": 4000,
+      "root_image": "C:\\TOMWare\\sample_in\\sample.exe",
+      "t_launch_utc": "2026-12-11 20:00:00.000",
+      "observation_validity": "VALID",
+      "exit_code": 0,
+      "termination": "EXIT",
+      "t_end_ms": 9000,
+      "stderr_tail": "",
+      "leaves": [
+        {
+          "leaf": "parent_process",
+          "tier": "A",
+          "target_calls": 3,
+          "countermeasure_applied": true
+        }
+      ],
+      "sysmon": null
+    }
+  }
+}

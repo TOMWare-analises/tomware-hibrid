@@ -1,0 +1,11 @@
+{
+  "telemetry_provenance": "SYNTHETIC_FIXTURE",
+  "eligibility": "EXCLUDED_PIN_CRASH",
+  "pairwise_class": "NOT_APPLICABLE",
+  "rounds": {
+    "R1": {
+      "state": "CRASH",
+      "crash_attribution": "PIN_CRASH"
+    }
+  }
+}
