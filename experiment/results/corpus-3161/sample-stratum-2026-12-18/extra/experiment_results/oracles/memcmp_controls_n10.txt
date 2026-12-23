@@ -1,5 +1,5 @@
 MC3 _memicmp_l controls — t2_n10_v7b — DLL 4BBC6270
-Source: C:\Users\marge\Downloads\jcvht_t2_n10_v7b\ev_MC3_*\stdout.txt
+Source: C:\Users\marge\Downloads\pack31_t2_n10_v7b\ev_MC3_*\stdout.txt
 
 MC3_NAT exit 0
   memicmp_l_PIN=PASS detail=ret=0;locale=0

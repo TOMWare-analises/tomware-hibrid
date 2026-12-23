@@ -4,5 +4,5 @@
 "EmptyPinTool.dll","C:\TOMWare\x64\Release\EmptyPinTool.dll","True"
 "TestAntiDebug","C:\TOMWare\Resultados\Apps-Teste\TestAntiDebug.exe","True"
 "timeout_sec_declared","90","True"
-"TestModule32","C:\TOMWare\experiment\jcvht_revision\TestModule32.exe","True"
-"TestConcurrentWaits","C:\TOMWare\experiment\jcvht_revision\TestConcurrentWaits.exe","True"
+"TestModule32","C:\TOMWare\experiment\pack31_revision\TestModule32.exe","True"
+"TestConcurrentWaits","C:\TOMWare\experiment\pack31_revision\TestConcurrentWaits.exe","True"

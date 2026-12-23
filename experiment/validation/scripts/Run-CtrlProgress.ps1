@@ -1,5 +1,5 @@
 ﻿#Requires -Version 5.1
-# JCVHT c05a1271 — controlled recovery (1) + benign progress (5).
+# revision c05a1271 — controlled recovery (1) + benign progress (5).
 # Does NOT mark identified=true. Does NOT restore snapshots.
 # TMW0 = Pin + TOMWare.dll knobs off (-q). Campaign DLL prefix 4BBC6270.
 # Restore tomware_go BETWEEN arms, after copying OutDir to the host.
@@ -40,7 +40,7 @@ function Find-HashExe([string]$Sha, [string]$Root) {
     $dirs = New-Object System.Collections.Generic.List[string]
     foreach ($d in @(
             (Join-Path $Root "samples\benign"),
-            (Join-Path $Root "samples\benign\JCVHT_PROG5_BENIGN"),
+            (Join-Path $Root "samples\benign\PROG5_BENIGN"),
             (Join-Path $Root "malwares\benign"),
             (Join-Path $Root "samples\infected"),
             (Join-Path $Root "malwares\infected"),
@@ -96,7 +96,7 @@ $appsDir = Join-Path $RepoRoot "experiment\apps\oracles"
 
 if ($Job -eq "Prepare") {
     Assert-Dll $RepoRoot $ExpectedDllSha256
-    $bytes = [Text.Encoding]::ASCII.GetBytes("JCVHT-CTRL-PE-payload-v1`n")
+    $bytes = [Text.Encoding]::ASCII.GetBytes("CTRL-PE-payload-v1`n")
     $pad = New-Object byte[] 256
     for ($i = 0; $i -lt 256; $i++) { $pad[$i] = 0xA5 }
     [IO.File]::WriteAllBytes($payload, ($bytes + $pad))
@@ -129,7 +129,7 @@ if ($Job -eq "Prepare") {
         Copy-IfDifferent $p $stagedBen
         Write-Host ("OK {0} {1}" -f $k, $stagedBen)
     }
-    if ($missing -gt 0) { Write-Host "Copy the five SHA-named benign PEs into samples\benign (or samples\benign\JCVHT_PROG5_BENIGN) before PROG." }
+    if ($missing -gt 0) { Write-Host "Copy the five SHA-named benign PEs into samples\benign (or samples\benign\PROG5_BENIGN) before PROG." }
     Write-Host "---- next (restore tomware_go before each arm after Prepare's first CTRL) ----"
     Write-Host ".\Run-CtrlProgress.ps1 -Job CTRL -Mode Native"
     Write-Host "copy OutDir to host, restore tomware_go, re-run Prepare if the exe/payload vanished, then TMW0, then DP"

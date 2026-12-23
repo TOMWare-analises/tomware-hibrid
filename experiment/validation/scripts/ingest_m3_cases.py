@@ -140,7 +140,7 @@ Longer duration under `-do` is cost/wait until there is extra artifact versus TM
 
 ## 4. SkewMask temporal coherence
 
-**Not run. Limitation.** Timeouts under Pin on concurrent/overlapping/alertable waits remain inconclusive. Do not change `SkewMask.cpp` (invalidates Table 6 / N=30). Do not copy JCVHT cells (TickCount 4/10, SleepEx 0/10).
+**Not run. Limitation.** Timeouts under Pin on concurrent/overlapping/alertable waits remain inconclusive. Do not change `SkewMask.cpp` (invalidates Table 6 / N=30). Do not copy 31-PE cells (TickCount 4/10, SleepEx 0/10).
 
 ## 5. Pin without Pintool on the corpus
 

@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # T1 helper -- NOT a case study by itself.
-# 10 s window matches JCVHT Table 9. Follows named children after the parent exits.
+# 10 s window matches Table 9. Follows named children after the parent exits.
 # Do not mark Major 3 DONE from this file.
 param(
     [Parameter(Mandatory = $true)][int]$PidTarget,

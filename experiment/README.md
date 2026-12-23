@@ -13,7 +13,7 @@ Two campaigns in this tree — **do not mix cells**:
 
 | Campaign | Samples | Window | Tables | DLL |
 |----------|---------|--------|--------|-----|
-| JCVHT 31-PE | 17 benign + 14 infected | 10 s | `experiment/results/corpus/` and `oracles/` | `4BBC6270` |
+| 31-PE | 17 benign + 14 infected | 10 s | `experiment/results/corpus/` and `oracles/` | `4BBC6270` |
 | Access 9 000 | 100 PE (50+50) × 9 × 10 | 120 s short / 60 s persistent | `experiment/results/campaign/corpus_aligned_10k/` | `4BBC6270` |
 
 Access identities (SHA-256 + manifest fields): `experiment/corpus/access_100_hashes.csv`.
@@ -31,7 +31,7 @@ Full catalog: `experiment/corpus/corpus.csv`. Software identity: root README,
    figures in Python** (host). Split: PowerShell launches/collects; Python
    plans/validates/analyzes.
 3. **Corpus:** `experiment/corpus/corpus.csv` is the catalog of the **100 PE**
-   in the 9 000-run campaign. The JCVHT 17+14 pack is a different cut (10 s);
+   in the 9 000-run campaign. The 17+14 pack is a different cut (10 s);
    do not substitute one for the other.
 4. **PIN condition:** the probe tries `pin.exe` with no tool and records the
    error; if invalid, `EMPTY` is the minimum Pin baseline (⇒ 9 conditions).

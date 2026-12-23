@@ -18,7 +18,7 @@
     "input_files":  [
                         {
                             "path": "C:\\TOMWare\\m3_ctrl_progress\\payload.bin",
-                            "sha256":  "DAD7D83B37A9992EA6CCD6A513DCE44873EA04C1548570E87DFE0DD6F3E44EFC"
+                            "sha256":  "CD6A14B9EACF23286C62126E72DFAC3C54762DE4C96D6A0E22BB6278E987CBC2"
                         }
                     ],
     "working_directory":  "C:\\TOMWare\\m3_ctrl_progress\\CTRL_PE_Native_56c3df9c9faf449a9831870c04d2e2d1\\drop",

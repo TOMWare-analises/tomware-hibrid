@@ -3,7 +3,7 @@
 # Does NOT set identified=true. A human must flip that after reading the extract.
 # SkewMask/AntiDebug "fired" is not identification.
 param(
-    [string]$OutRoot = "C:\TOMWare\jcvht_identify",
+    [string]$OutRoot = "C:\TOMWare\pack31_identify",
     [switch]$All31
 )
 $ErrorActionPreference = "Continue"
@@ -47,7 +47,7 @@ $p0 = @(
     @{ id = "MAL_10"; sha = "1b5a4745d994e662ce897ae63f48f465cce8498c3605119ac9d8979318e43a71" }
 )
 
-$all31Path = Join-Path $PSScriptRoot "catalog_jcvht_31pe.csv"
+$all31Path = Join-Path $PSScriptRoot "catalog_31pe.csv"
 $targets = @($p0)
 if ($All31 -and (Test-Path $all31Path)) {
     $targets = Import-Csv $all31Path | ForEach-Object {

@@ -3,7 +3,7 @@ sha256: 0cd6ef1c6fe1438ae173b70ded86ffbf634eaec341b788e23ae74e0e2f3323da
 observed_sha256: 0CD6EF1C6FE1438AE173B70DED86FFBF634EAEC341B788E23AE74E0E2F3323DA
 pe_path: C:\TOMWare\malwares\infected\0cd6ef1c6fe1438ae173b70ded86ffbf634eaec341b788e23ae74e0e2f3323da.exe
 api_or_rva:
-extract_path: C:\TOMWare\jcvht_identify\cases\MAL_04\imports.txt
+extract_path: C:\TOMWare\pack31_identify\cases\MAL_04\imports.txt
 identified: false
 why_not_just_counter: string or IAT hit is a lead, not a case study. identified stays false until a human cites API or RVA and an extract.
 comment_ids: M3, M2

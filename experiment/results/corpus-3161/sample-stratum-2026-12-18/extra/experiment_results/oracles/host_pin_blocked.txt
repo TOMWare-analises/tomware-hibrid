@@ -10,8 +10,8 @@ from an earlier overlapping run. Named pipes list has no Pin IPC entry.
 
 The IEEE campaign guest currently has pin.exe + a malware sample running
 (VMX D:\VMware\Windows 10 x64-tomware.vmx). Do not reboot the host and do not
-inject JCVHT jobs into that guest until the block finishes.
+inject 31-PE jobs into that guest until the block finishes.
 
 Matched N=30 and Pin-instrumented Module32/waits must run either:
-  (a) inside the JCVHT clone guest (see CLONE_VM.md), or
+  (a) inside the 31-PE clone guest (see CLONE_VM.md), or
   (b) on this host after a reboot once the IEEE orchestrator is idle.

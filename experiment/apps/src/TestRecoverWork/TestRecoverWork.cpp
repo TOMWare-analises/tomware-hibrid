@@ -1,5 +1,5 @@
 // TestRecoverWork.cpp
-// Controlled demonstrator for JCVHT c05a1271 (NOT a malware case).
+// Controlled demonstrator for revision c05a1271 (NOT a malware case).
 // Check: Tool Help Process32W basename == L"pin.exe" (TOMWare ProcessEnum surface).
 // WORK branch (pin_count==0): copy input -> output (output SHA-256 == input SHA-256).
 // EVASIVE branch (pin_count>0): do not write output; exit 2.

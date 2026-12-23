@@ -5,7 +5,7 @@
 **Project:** TOMWare.M — rigorous, auditable experimental evaluation
 
 > **Scope:** this document is the protocol of the **100 PE / 9 000-run** campaign.
-> The JCVHT 17+14 / 10 s pack and the N=30 oracles are a different campaign (same DLL
+> The 17+14 / 10 s pack and the N=30 oracles are a different campaign (same DLL
 > `4BBC6270`). Identity and hashes: repository-root README, **Reproduce**. Do not mix cells.
 
 ---
