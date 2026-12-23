@@ -70,4 +70,4 @@ Map of principal claims → command → expected result. Numbers below are **CI 
 
 ## Legacy campaigns
 
-Published JCVHT / Access tables live under `experiment/results/` and were measured with campaign DLL SHA-256 prefix **`4BBC6270`**. That binary is not in git. Do **not** mix 31-PE / 10 s cells with the 100-PE / 9 000-run campaign. Do **not** change `SkewMask.cpp`. Protocol pointers: [`experiment/README.md`](../experiment/README.md), [`experiment/results/oracles/build_id.json`](../experiment/results/oracles/build_id.json).
+Published 31-PE / Access tables live under `experiment/results/` and were measured with campaign DLL SHA-256 prefix **`4BBC6270`**. That binary is not in git. Do **not** mix 31-PE / 10 s cells with the 100-PE / 9 000-run campaign. Do **not** change `SkewMask.cpp`. Protocol pointers: [`experiment/README.md`](../experiment/README.md), [`experiment/results/oracles/build_id.json`](../experiment/results/oracles/build_id.json).

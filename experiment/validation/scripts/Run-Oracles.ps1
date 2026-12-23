@@ -113,8 +113,8 @@ function Invoke-Arm {
     if (-not $KeepDir) { throw "KeepDir required" }
     New-Item -ItemType Directory -Force -Path $KeepDir | Out-Null
     Stop-Leftovers
-    $outF = Join-Path $env:TEMP "jcvhtp_out_$RunId.txt"
-    $errF = Join-Path $env:TEMP "jcvhtp_err_$RunId.txt"
+    $outF = Join-Path $env:TEMP "pack31p_out_$RunId.txt"
+    $errF = Join-Path $env:TEMP "pack31p_err_$RunId.txt"
     $file = $ExePath
     $args = @()
     if ($Mode -eq "empty") {

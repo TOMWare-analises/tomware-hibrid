@@ -4,4 +4,4 @@ Pin 3.28.98749. Snapshot tomware_go. Window 60 s. N=1 per arm.
 Selection: persistent benign, TMW0 n_ok=0, TMW_DO n_ok>=6 in corpus_aligned_10k.
 BEN_28 / BEN_46 / BEN_47. identified=false.
 process_tree.txt failed ($pid is a read-only automatic variable). Use resources.csv n_tree.
-Not Arancino. Not JCVHT. Alive at 60 s is not application progress.
+Not Arancino. Not the 31-PE pack. Alive at 60 s is not application progress.

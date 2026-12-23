@@ -3,7 +3,7 @@ sha256: 005d8b80ed17c1b374ad8d4dd121cd240506da55cae4977a8b9eae42436034a3
 observed_sha256: 005D8B80ED17C1B374AD8D4DD121CD240506DA55CAE4977A8B9EAE42436034A3
 pe_path: C:\TOMWare\samples\benign\005d8b80ed17c1b374ad8d4dd121cd240506da55cae4977a8b9eae42436034a3.exe
 api_or_rva:
-extract_path: C:\TOMWare\jcvht_identify\cases\BEN_01\imports.txt
+extract_path: C:\TOMWare\pack31_identify\cases\BEN_01\imports.txt
 identified: false
 why_not_just_counter: string or IAT hit is a lead, not a case study. identified stays false until a human cites API or RVA and an extract.
 comment_ids: M3, M2

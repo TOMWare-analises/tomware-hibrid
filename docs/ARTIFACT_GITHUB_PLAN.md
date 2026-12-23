@@ -51,7 +51,7 @@ The details are in the *User Manual*, not on the first screen. Scientists should
 
 ## 3. Current diagnosis (do not change now)
 
-- The root `README.md` already has many sections in the artifact spirit, but it is **heavy with legacy campaign material** (hashes `4BBC6270`, JCVHT/Access, “do not change SkewMask” warnings, two worlds mixed together).
+- The root `README.md` already has many sections in the artifact spirit, but it is **heavy with legacy campaign material** (hashes `4BBC6270`, 31-PE/Access, “do not change SkewMask” warnings, two worlds mixed together).
 - This discourages new users and confuses a new reader.
 - The live state in `phd-v2-framework` (hybrid, `-ms` / `-mt` / `-mo`, dual-arch x64/x86, orchestrator, partial anti-VM) is still **not** the happy entry path of the README.
 
@@ -75,7 +75,7 @@ framework/README.md       ← orchestrator + static triage
 experiment/README.md      ← live protocol; old campaigns marked as legacy
 ```
 
-JCVHT / Access campaigns: keep the evidence, but **outside** the happy path (e.g. `docs/legacy/` or a “Historical results” section).
+31-PE / Access campaigns: keep the evidence, but **outside** the happy path (e.g. `docs/legacy/` or a “Historical results” section).
 
 ---
 

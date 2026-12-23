@@ -12,7 +12,7 @@ Two binaries. Do not mix them. Identity is the SHA-256, not a git hash.
    EmptyPinTool:
                804BE19BF7924B641FE25F07EA89DEC26DC9DAA36C49638F407FF96E2AB153C8
    candidate source (NOT bit-reproducible):
-               git tag jcvht-dll-4bbc6270-candidate
+               git tag pack31-dll-4bbc6270-candidate
                commit a22e01d96ed81e75356c6bb0d92c4adc5e54dd29
    3040df7 / main / 242f800 do not produce this DLL.
    Tag created without rebuilding.
@@ -28,6 +28,6 @@ x64/Release/*.dll is gitignored. Copy 4BBC6270 from guest tomware_go or Drive TO
 Do not rebuild TOMWare.dll to "make a release".
 A new binary changes the SHA and invalidates N=30 / Table 6.
 
-31 PE of the JCVHT pack: 17 benign + 14 malicious, window 10 s (Table 9).
+31 PE of the 31-PE pack: 17 benign + 14 malicious, window 10 s (Table 9).
 100 PE of the 9 000-run: experiment/corpus/corpus.csv, windows 120 s / 60 s.
 Do not mix those cells. Do not invent VirusTotal families.

@@ -8,10 +8,10 @@ The infected sample ZIPs remain password-protected. The password is in `samples\
 
 | File | Contents |
 |------|----------|
-| `samples/benign-17-jcvht.zip` | 17 benign `.exe` files from the JCVHT package, the same files as in `samples/benign/` |
-| `samples/infected-jcvht-part1.zip` | 2 infected ZIPs, the largest ones |
-| `samples/infected-jcvht-part2.zip` | the other 13 infected ZIPs and `password.txt` |
-| `results/jcvht-corpus-17-14.zip` | tables and PDFs from `experiment/results/corpus/` (17 benign + 14 infected), in English |
+| `samples/benign-17.zip` | 17 benign `.exe` files from the 31-PE package, the same files as in `samples/benign/` |
+| `samples/infected-part1.zip` | 2 infected ZIPs, the largest ones |
+| `samples/infected-part2.zip` | the other 13 infected ZIPs and `password.txt` |
+| `results/corpus-17-14.zip` | tables and PDFs from `experiment/results/corpus/` (17 benign + 14 infected), in English |
 | `results/oracles.zip` | `experiment/results/oracles/`, in English |
 | `results/campaign-9000.zip` | `experiment/results/campaign/`, in English |
 | `results/sample-stratum-2026-12-18.zip` | sample stratum copied from the host named Malware on 2026-12-18, in English. It does **not** include the individual raw logs of the N=3133 freeze or the SPEC ladder |
@@ -36,8 +36,8 @@ At the repository root, in PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path .\archive\extracted | Out-Null
-Expand-Archive -Force .\archive\samples\benign-17-jcvht.zip .\archive\extracted\benign
-Expand-Archive -Force .\archive\results\jcvht-corpus-17-14.zip .\archive\extracted\results
+Expand-Archive -Force .\archive\samples\benign-17.zip .\archive\extracted\benign
+Expand-Archive -Force .\archive\results\corpus-17-14.zip .\archive\extracted\results
 Expand-Archive -Force .\archive\results\oracles.zip .\archive\extracted\results
 Expand-Archive -Force .\archive\results\campaign-9000.zip .\archive\extracted\results
 Expand-Archive -Force .\archive\results\sample-stratum-2026-12-18.zip .\archive\extracted\sample-stratum
@@ -46,8 +46,8 @@ Expand-Archive -Force .\archive\results\sample-stratum-2026-12-18.zip .\archive\
 The two infected volumes:
 
 ```powershell
-Expand-Archive -Force .\archive\samples\infected-jcvht-part1.zip .\archive\extracted\infected-pack
-Expand-Archive -Force .\archive\samples\infected-jcvht-part2.zip .\archive\extracted\infected-pack
+Expand-Archive -Force .\archive\samples\infected-part1.zip .\archive\extracted\infected-pack
+Expand-Archive -Force .\archive\samples\infected-part2.zip .\archive\extracted\infected-pack
 ```
 
 Each inner `.zip` remains protected. In the VM, with no network, extract it with 7-Zip and the password from `password.txt`.

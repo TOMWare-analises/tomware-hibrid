@@ -346,13 +346,13 @@ py -3 .\framework\tomware_orchestrator.py `
   --out-dir .\hybrid_results
 ```
 
-The tables already published for the JCVHT and Access campaigns remain in `experiment\results\`. They are not the output of this orchestrator. Do not mix those cells with a new `*_hybrid_report.json`.
+The tables already published for the 31-PE and Access campaigns remain in `experiment\results\`. They are not the output of this orchestrator. Do not mix those cells with a new `*_hybrid_report.json`.
 
 ### ZIP packages
 
 The samples and results in this checkout are organized in [`archive/`](archive/README.md):
 
-* `archive/samples/` — JCVHT benign samples and the infected ZIPs, in two volumes
+* `archive/samples/` — 31-PE benign samples and the infected ZIPs, in two volumes
 * `archive/results/` — the 17+14 corpus, oracles, the 9,000-run campaign, and the sample stratum of 2026-12-18
 * `archive/corpus/freeze_3133_hashes.csv` — list of freeze hashes
 * `archive/SHA256SUMS.txt` — hashes of the packages
@@ -375,7 +375,7 @@ The consolidated scientific execution summary covers **948** samples. Including 
 
 ### Legacy campaigns
 
-Historical JCVHT / Access measured tables remain under [`experiment/results/`](experiment/results/). Campaign DLL SHA-256 prefix **`4BBC6270`** (not in git). **Do not change** `SkewMask.cpp`. Do not mix 31-PE / 10 s cells with the 100-PE / 9 000-run campaign. See [`experiment/README.md`](experiment/README.md).
+Historical 31-PE / Access measured tables remain under [`experiment/results/`](experiment/results/). Campaign DLL SHA-256 prefix **`4BBC6270`** (not in git). **Do not change** `SkewMask.cpp`. Do not mix 31-PE / 10 s cells with the 100-PE / 9 000-run campaign. See [`experiment/README.md`](experiment/README.md).
 
 ---
 
