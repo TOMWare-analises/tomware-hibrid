@@ -19,7 +19,7 @@ Research and execution are **Windows only**. The MSVC build of Pin, Visual Studi
 | `TOMWare/` | Pintool C++ sources (`TOMWare.vcxproj`) — [TOMWare/README.md](TOMWare/README.md) |
 | `framework/` | Hybrid orchestrator + static triage — [framework/README.md](framework/README.md) |
 | `pin/` | Unpack Intel Pin 3.28 here — [pin/README.md](pin/README.md) |
-| `docs/` | SBSeg docs (getting started, claims, architecture, modules, security, related work) |
+| `docs/` | Artifact docs (getting started, claims, architecture, modules, security, related work) |
 | `experiment/` | Oracles, protocol, **published** tables under `experiment/results/` |
 | `samples/` | Benign / infected corpus (infected: VM only) |
 | `archive/` | Organized ZIP packages of samples and results — [archive/README.md](archive/README.md) |
@@ -29,14 +29,14 @@ Nested `TOMWare/TOMWare` is the VS project, not a second clone.
 
 ---
 
-## 2. Seals considered (SBSeg CTA)
+## 2. Documentation checks
 
-| Seal | Scope in this artifact |
+| Check | Scope in this repository |
 |------|-------------------------|
-| **D** | Stable repo + this README section order |
-| **F** | Dependencies, install, [minimal test](#7-minimal-test) |
-| **S** | Modular sources + [TOMWare/README.md](TOMWare/README.md), [docs/MODULES.md](docs/MODULES.md) |
-| **R** | Claims ↔ commands in [docs/CLAIMS.md](docs/CLAIMS.md) |
+| **Available** | Stable repo + this README section order |
+| **Runnable** | Dependencies, install, [minimal test](#7-minimal-test) |
+| **Documented sources** | Modular sources + [TOMWare/README.md](TOMWare/README.md), [docs/MODULES.md](docs/MODULES.md) |
+| **Claims** | Claims and commands in [docs/CLAIMS.md](docs/CLAIMS.md) |
 
 ---
 

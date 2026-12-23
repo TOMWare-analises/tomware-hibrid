@@ -241,7 +241,7 @@ jobs:
             Get-Content "$out\taxonomy_module_events.json" -Raw
           }
 
-          Write-Host "`n================ [11] HARD GATES (SeloR / taxonomy + dual-arch) ================" -ForegroundColor Magenta
+          Write-Host "`n================ [11] HARD GATES (taxonomy + dual-arch) ================" -ForegroundColor Magenta
           $failures = New-Object System.Collections.Generic.List[string]
           foreach ($h in $hybridHarnessFails) {
             $failures.Add("hybrid harness $h")

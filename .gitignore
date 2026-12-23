@@ -48,7 +48,7 @@ malwares/
 *.env
 !*.env.example
 
-# Local documentation drafts / videos stay out of git — but SBSeg public docs are tracked.
+# Local documentation drafts / videos stay out of git — but public artifact docs are tracked.
 docs/**
 !docs/*.md
 !docs/figures/

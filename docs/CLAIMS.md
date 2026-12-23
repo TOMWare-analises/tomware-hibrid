@@ -1,4 +1,4 @@
-# Claims (SeloR)
+# Claims
 
 Map of principal claims → command → expected result. Numbers below are **CI / protocol gates**, not invented manuscript cells. Full workflow: `.github/workflows/build-and-validate-v2.yml`.
 

@@ -1,10 +1,10 @@
-# TOMWare.M — Future plan: Pin-style documentation + 4 SBSeg CTA badges
+# TOMWare.M — Future plan: Pin-style documentation + 4 documentation badges
 
-**Status:** **APPLIED** (user authorized 2026-12-06). Landing + `docs/` SBSeg set written; experiment evidence retained.
+**Status:** **APPLIED** (user authorized 2026-12-06). Landing + `docs/` artifact set written; experiment evidence retained.
 
-**Objective:** make the repository usable by other scientists (clear entry, little bureaucracy), in the spirit of the [Intel Pin page](https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-dynamic-binary-instrumentation-tool.html), and aligned with the requirements of CTA SBSeg (SeloD / SeloF / SeloS / SeloR).
+**Objective:** make the repository usable by other scientists (clear entry, little bureaucracy), in the spirit of the [Intel Pin page](https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-dynamic-binary-instrumentation-tool.html), and aligned with the requirements of documentation (available / runnable / documented / claims).
 
-**CTA reference:** [SBSeg’25 submission instructions](https://doc-artefatos.github.io/sbseg2025/subinstrucoes.html).
+**Reference:** [artifact’25 submission instructions](https://doc-artefatos.github.io/sbseg2025/subinstrucoes.html).
 
 ---
 
@@ -23,7 +23,7 @@ The details are in the *User Manual*, not on the first screen. Scientists should
 
 ---
 
-## 2. SBSeg CTA requirements (4 badges)
+## 2. documentation requirements (4 badges)
 
 | Badge | Name | Requires |
 | :--- | :--- | :--- |
@@ -45,14 +45,14 @@ The details are in the *User Manual*, not on the first screen. Scientists should
 9. Experiments (one subsection per claim)
 10. LICENSE
 
-**CTA note:** validate on a clean VM following *only* the README before submitting.
+**Note:** validate on a clean VM following *only* the README before submitting.
 
 ---
 
 ## 3. Current diagnosis (do not change now)
 
-- The root `README.md` already has many sections in the SBSeg spirit, but it is **heavy with legacy campaign material** (hashes `4BBC6270`, JCVHT/Access, “do not change SkewMask” warnings, two worlds mixed together).
-- This discourages new users and confuses the CTA.
+- The root `README.md` already has many sections in the artifact spirit, but it is **heavy with legacy campaign material** (hashes `4BBC6270`, JCVHT/Access, “do not change SkewMask” warnings, two worlds mixed together).
+- This discourages new users and confuses a new reader.
 - The live state in `phd-v2-framework` (hybrid, `-ms` / `-mt` / `-mo`, dual-arch x64/x86, orchestrator, partial anti-VM) is still **not** the happy entry path of the README.
 
 ---
@@ -60,17 +60,17 @@ The details are in the *User Manual*, not on the first screen. Scientists should
 ## 4. Target file organization (when authorized)
 
 ```
-README.md                 ← short, SBSeg template, 1 happy path (Windows VM + Pin 3.28)
+README.md                 ← short, artifact template, 1 happy path (Windows VM + Pin 3.28)
 docs/
-  SBSEG_GITHUB_PLAN.md    ← this file (plan)
+  ARTIFACT_GITHUB_PLAN.md    ← this file (plan)
   GETTING_STARTED.md      ← Pin style: ~15 min to the first [✓]
   ARCHITECTURE.md         ← Pin engine vs TOMWare.M policy layer
   MODULES.md              ← -ms / -mt / -mo, knobs, coverage
   EXPERIMENT_PROTOCOL.md  ← A/B native Pin vs Pin+policy; time/memory; channel checklist
-  CLAIMS.md               ← article claims ↔ command ↔ expected result (SeloR)
+  CLAIMS.md               ← article claims ↔ command ↔ expected result (claims)
   RELATED_WORK.md         ← pinVMShield, Arancino, Park & Park
   SECURITY.md             ← isolated VM, AV, AMSI ≠ anti-DBI, infected samples
-TOMWare/README.md         ← map of the .cpp files (SeloS), without repeating the root
+TOMWare/README.md         ← map of the .cpp files (documented sources), without repeating the root
 framework/README.md       ← orchestrator + static triage
 experiment/README.md      ← live protocol; old campaigns marked as legacy
 ```
@@ -84,8 +84,8 @@ JCVHT / Access campaigns: keep the evidence, but **outside** the happy path (e.g
 1. **One sentence:** pintool + hybrid orchestrator on Intel Pin for anti-DBI transparency (19 techniques) and partial anti-VM, Windows x64/x86.
 2. **Badges:** D+F+S+R (when requested).
 3. **Installation:** Pin 3.28 + `TOMWare.dll` / `TOMWare32.dll` (CI or build) + Python 3 — without a campaign SHA at the top.
-4. **Minimum test (SeloF):** `tomware_orchestrator.py` on `EvasiveMalwareSim` / `EvasiveMalwareSim32` → A/B + overhead in the terminal.
-5. **Experiments (SeloR):** 3–5 claims, each with a command, time, and expected result. Candidate examples:
+4. **Minimum test (runnable):** `tomware_orchestrator.py` on `EvasiveMalwareSim` / `EvasiveMalwareSim32` → A/B + overhead in the terminal.
+5. **Experiments (claims):** 3–5 claims, each with a command, time, and expected result. Candidate examples:
    - `19/19` transparent with `-da` (x64 and x86)
    - orthogonality of `-ms` / `-mt` / `-mo`
    - `0%` false positives on benign samples (`CallerAttribution`)
@@ -109,12 +109,12 @@ JCVHT / Access campaigns: keep the evidence, but **outside** the happy path (e.g
 
 ## 7. Execution order (only when authorized)
 
-1. Draft the README in the SBSeg template (replace the legacy “Reproduce” block at the top).
+1. Draft the README in the artifact template (replace the legacy “Reproduce” block at the top).
 2. Write `docs/GETTING_STARTED.md` + `docs/CLAIMS.md`.
-3. Maps in `TOMWare/README.md` + `framework/README.md` (SeloS).
+3. Maps in `TOMWare/README.md` + `framework/README.md` (documented sources).
 4. Archive/reference old campaigns without erasing evidence.
 5. Tag/release on GitHub + test on a **clean VM using only the README**.
-6. (Optional) CTA appendix if there is a private resource (VM snapshot, Drive, etc.).
+6. (Optional) documentation appendix if there is a private resource (VM snapshot, Drive, etc.).
 
 ---
 
@@ -129,4 +129,4 @@ JCVHT / Access campaigns: keep the evidence, but **outside** the happy path (e.g
 
 ## 9. Contact / trigger
 
-**Applied** under explicit user authorization. SBSeg landing page + `docs/*` created; evidence in `experiment/results/` preserved.
+**Applied** under explicit user authorization. artifact landing page + `docs/*` created; evidence in `experiment/results/` preserved.
