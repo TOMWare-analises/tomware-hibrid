@@ -16,7 +16,7 @@ TOMWare.M is a research pintool. It does **not** ship malware payloads. Risk com
 
 - The 19-leaf taxonomy measures Pin transparency / overhead under TOMWare policy.  
 - AV or AMSI killing a process is an **external** interference channel — annotate it; do not score it as one of the 19 techniques.  
-- Paper / CTA protocols that disable AV do so for measurement hygiene, not because TOMWare claims to bypass AV.
+- Paper protocols that disable AV do so for measurement hygiene, not because TOMWare claims to bypass AV.
 
 ## Legal
 

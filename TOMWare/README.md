@@ -1,4 +1,4 @@
-# Pintool sources (SeloS)
+# Pintool sources
 
 Visual Studio project `TOMWare.vcxproj`, included from repository-root `../TOMWare.sln`. **Not** a nested git clone.
 
