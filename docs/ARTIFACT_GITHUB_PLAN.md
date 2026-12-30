@@ -4,7 +4,7 @@
 
 **Objective:** make the repository usable by other scientists (clear entry, little bureaucracy), in the spirit of the [Intel Pin page](https://www.intel.com/content/www/us/en/developer/articles/tool/pin-a-dynamic-binary-instrumentation-tool.html), and aligned with the requirements of documentation (available / runnable / documented / claims).
 
-**Reference:** [artifact’25 submission instructions](https://doc-artefatos.github.io/sbseg2025/subinstrucoes.html).
+**Reference:** artifact documentation checks: available, runnable, documented sources, and claims.
 
 ---
 
