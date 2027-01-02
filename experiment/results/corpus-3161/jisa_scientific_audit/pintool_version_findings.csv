@@ -1,0 +1,15 @@
+item_id,item,finding,evidence,classification
+4.1,sha256_binario_A,D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C,7796 reports; local TOMWare32.dll,CONFIRMED
+4.1,sha256_binario_B,F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5,1879 reports; local TOMWare.dll,CONFIRMED
+4.2,commit,0b7baa47848141da5e054f92ae6e56dcb2d6128e recorded in freeze; not stored in Dike reports,protocol_freeze_3.2.0-scientific.json,PARTIALLY_CONFIRMED
+4.3,compilacao,DLL file timestamps 2026-12-10; campaign build log NA,local DLL LastWriteTime,PARTIALLY_CONFIRMED
+4.4,troca_de_versao_durante_campanha,no; both hashes appear from 2026-12-17 through 2026-12-26,zip_extract experiment_start_utc,CONFIRMED
+4.5,mesma_especificacao_funcional,freeze treats them as x86 and x64 builds of the same scientific campaign; bit-level functional equivalence not verified,freeze JSON,PARTIALLY_CONFIRMED
+4.6,alteracao_compilador_dependencia_protocolo,no documented change during the Dike campaign; protocol 3.2.0-scientific on all reports,9675 reports,CONFIRMED
+4.7,periodo_hash_x86,2026-12-17T02:11:14.588Z to 2026-12-26T15:48:48.639Z,7796,CONFIRMED
+4.7,periodo_hash_x64,2026-12-17T02:08:26.866Z to 2026-12-26T15:24:48.104Z,1879,CONFIRMED
+4.8,hash_x86_todos_arch_x86,7796,pintool_version_audit.csv,CONFIRMED
+4.8,hash_x64_arch_x64,522,pintool_version_audit.csv,CONFIRMED
+4.8,hash_x64_em_relatorio_x86,1348; all SAMPLE_NOT_EXECUTABLE; Phase 2 skipped so x86 DLL was not selected,orchestrator DLL selection rule,CONFIRMED
+4.9,agregar,only with architecture stratification and the note that 1348 x86 rows did not execute the x86 Pintool,distribution above,CONFIRMED
+4.10,limitacao,pintool hash alone does not identify executed architecture when Phase 2 was skipped,orchestrator,CONFIRMED

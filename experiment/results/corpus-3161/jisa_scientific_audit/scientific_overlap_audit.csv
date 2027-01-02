@@ -1,0 +1,8 @@
+artifact,dataset,n,shared_with_dike_labels,experiment_id_note,tool_version,reused_metrics,classification
+docs/manuscripts/TOMWare_M_JISA_full_draft.md,corpus_isolated freeze,3133,0,distinct corpus,protocol 3.2.0-scientific freeze,not reusable as Dike results,CONFIRMED
+docs/manuscripts/JISA_sections_1_3_prose.md,corpus_isolated freeze,3133,0,distinct corpus,freeze,not reusable as Dike results,CONFIRMED
+docs/manuscripts/article_tables_csv,corpus_isolated freeze,3133,0,distinct corpus,freeze,818 comparable pairs belong to freeze,CONFIRMED
+docs/manuscripts/TOMWare_JISA_dike9675.tex,DikeDataset collected packages,9675,9675,local draft; no submission record,same Pin campaign,draft of this campaign,CONFIRMED
+experiment/protocol/protocol.md legacy campaign,100 PE,9000 runs,NA,protocol document says do not mix,legacy DLL,not Dike,CONFIRMED
+SPEC CPU2006 stratum,SPEC not Dike,partial,0,DUAL_STRATUM.md,separate runner,not Dike,CONFIRMED
+external editorial history,NA,NA,NA,no local submission receipt,NA,comparison pending,NOT_AVAILABLE

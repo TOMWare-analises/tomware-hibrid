@@ -1,0 +1,20 @@
+item_id,item,finding,evidence,classification
+8.1,phase2_events,internal Pintool observation L1 and intervention L2,zip members,CONFIRMED
+8.2,sysmon,not present in any of 9675 zip member names,zip_extract has_sysmon_name,CONFIRMED
+8.3,fontes_habilitadas,"internal telemetry, ui_events.csv, terminal_output.txt enabled; Sysmon not collected",zip contents,CONFIRMED
+8.4,telemetria_independente_outro_diretorio,no separate Sysmon package found for this campaign,local search of campaign outputs,CONFIRMED
+8.5,sysmon_historico,behavioral files state Sysmon not collected,8123 behavioral files,CONFIRMED
+8.6,diferenca,"internal telemetry is tool observation; independent behavioral evidence requires Sysmon, which is absent",behavioral evaluator note,CONFIRMED
+8.7,L1_L2_L3,"L1 observation; L2 recorded intervention; L3 independently verified effect, default NOT_VERIFIED",protocol freeze and scientific model,CONFIRMED
+8.8,evidencia_comportamental_disponivel,would require Sysmon behavior_collection; all available behavioral files record NOT_AVAILABLE,behavioral_eval,CONFIRMED
+8.9,EXCLUDED_NO_TELEMETRY,7294; classifier excludes when round state is NOT_AVAILABLE because Sysmon is absent; not evidence that behavior was absent,tomware_behavioral_spec.py,CONFIRMED
+8.10,truncamento,455 reports; detail event log capped at 32,telemetry_integrity,CONFIRMED
+8.11,agregados,"when truncated and telemetry collected, reports mark aggregate_counters_complete=true; 1549 COLLECTION_FAILED mark aggregates incomplete",telemetry_integrity,CONFIRMED
+8.12,conclusoes_permitidas,internal observation recorded; L2 recorded in part of the corpus; telemetry collection failed on 1549 packages,counts,CONFIRMED
+8.13,conclusoes_nao_sustentadas,normal exit is not behavioral preservation; missing telemetry is not absence of behavior; L3 efficacy including any rate above 90 percent is unsupported,l3=0 on 9675,CONFIRMED
+8,telemetry_OK,4749,9675,CONFIRMED
+8,telemetry_OK_WITH_CAVEATS,3377,9675,CONFIRMED
+8,telemetry_COLLECTION_FAILED,1549,9675,CONFIRMED
+8,behavioral_files,8123,9675,CONFIRMED
+8,behavioral_absent,1552,9675,CONFIRMED
+8,L3_verified,0,9675,CONFIRMED

@@ -1,0 +1,19 @@
+item_id,item,finding,evidence,classification
+5.1,unidade_experimental,one manifest sample; one R1/R2 pair,one zip per label; 0 duplicate labels,CONFIRMED
+5.2,rodadas_previstas,2; R1 Pin knobs off; R2 selected flags plus -mc -mcf,hybrid report blocks,CONFIRMED
+5.3,rodadas_realizadas,9675 reports contain both blocks; 1359 skipped Phase 2 as SAMPLE_NOT_EXECUTABLE,zip_extract.csv,CONFIRMED
+5.4,repeticoes,1 pair per sample; no independent repetition,one zip per label,CONFIRMED
+5.5,ordem,always R1 then R2,report structure and orchestrator,CONFIRMED
+5.6,randomizacao,none recorded; manifest order fixed,manifest and runner,CONFIRMED
+5.7,restauracao_entre_amostras,"stop, revert tomware_v3_ready, start",run_dike_pilot_isolated.ps1,CONFIRMED
+5.8,restauracao_entre_R1_R2,none,"run_one.ps1 calls orchestrator once; revert is outside, per sample",CONFIRMED
+5.9,persistencia_entre_rodadas,possible; same VM session; effect not measured,same script,CONFIRMED
+5.10,interrupcao,lock dike_pilot.lock; later closure summary,dike_full_closure_summary.txt,PARTIALLY_CONFIRMED
+5.11,resultado_incompleto,zip still collected when guest produced a package; partial states stored in the report,6696 VALID_PARTIAL_OBSERVATION,CONFIRMED
+5.12,retomada,runner skips label if zip exists unless -ForceRerun,campaign script,CONFIRMED
+5.13,registro_final,"preserved zip; zero duplicate labels in dike_full; discarded attempts, if any, are not in that directory",dike_full,CONFIRMED
+5.14,controle_qualidade,2026-12-26 audit plus this re-read of 9675 zips,results/audits/dike_full_*,CONFIRMED
+5.15,protocolo_congelado,protocol_freeze_3.2.0-scientific.json dated 2026-12-11,freeze file,CONFIRMED
+5.15,idle_stop,reports record 45 s; freeze records 30 s; campaign script passes 45,"reports, freeze, runner",INCONSISTENT
+5.15,timeout,600 s on all 9675 reports,zip_extract.csv,CONFIRMED
+5.1,experiment_id,"all reports use TOMWare-Corpus-3161, the orchestrator default",run_provenance,INCONSISTENT

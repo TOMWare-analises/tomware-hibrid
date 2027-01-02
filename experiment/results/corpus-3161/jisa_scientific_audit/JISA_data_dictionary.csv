@@ -1,0 +1,36 @@
+variable,definition,unit,missing
+sample_id,"First 16 hexadecimal characters of the sample SHA-256, as used by the campaign manifest and result zip name.",identifier,NA
+sha256,"SHA-256 of the catalogued file bytes, computed during this audit. The campaign manifest sha256 column is empty.",hex,NA
+category,DikeDataset folder label: benign or malware.,category,NA
+architecture,Architecture recorded in the hybrid report when a report exists; otherwise the static PE machine class computed in this audit.,category,NA
+dataset,Dataset name.,constant,NA
+manifest_status,Eligibility field recorded in dike_full_manifest.csv.,category,NA
+report_available,yes if a result zip exists for the manifest label.,yes/no,NA
+experiment_id,run_provenance.experiment_id from the hybrid report.,identifier,NA
+run_id,run_provenance.run_id from the hybrid report.,identifier,NA
+protocol_version,Protocol version recorded in the hybrid report.,identifier,NA
+pin_sha256,SHA-256 of pin.exe recorded in the hybrid report.,hex,NA
+pintool_sha256,"SHA-256 of the Pintool path selected by the orchestrator. When Phase 2 is skipped, the default x64 DLL hash is recorded even for some x86 labels.",hex,NA
+experiment_date,experiment_start_utc from the hybrid report.,UTC timestamp,NA
+r1_exit_reason,Round 1 exit_classification.exit_reason.,category,NA
+r2_exit_reason,Round 2 exit_classification.exit_reason.,category,NA
+r1_exit_code,Round 1 process return code as recorded.,integer,NA
+r2_exit_code,Round 2 process return code as recorded.,integer,NA
+r1_elapsed_ms,Round 1 elapsed_ms used by the hybrid report. For launched rounds the recorded timing_source is kernel_GetProcessTimes.,milliseconds,NA
+r2_elapsed_ms,Round 2 elapsed_ms.,milliseconds,NA
+r1_peak_memory_mb,Round 1 peak_mem_mb as recorded.,megabytes,NA
+r2_peak_memory_mb,Round 2 peak_mem_mb as recorded.,megabytes,NA
+r1_observation_validity,Per-round observation validity for Round 1.,category,NA
+r2_observation_validity,Per-round observation validity for Round 2.,category,NA
+comparison_validity,Paired comparison validity.,category,NA
+timing_comparable,"yes only when overhead_wall_clock.comparable is true, which the protocol grants only for NORMAL_EXIT/NORMAL_EXIT.",yes/no,NA if no report
+delta_ms,T_R2 - T_R1 using the comparable overhead times. Computed only for timing-comparable pairs.,milliseconds,NA
+runtime_ratio,T_R2 / T_R1 for timing-comparable pairs.,ratio,NA
+overhead_percent,((T_R2 - T_R1) / T_R1) * 100 for timing-comparable pairs.,percent,NA
+telemetry_status,telemetry_integrity.telemetry_status.,category,NA
+telemetry_available,yes when telemetry_status is OK or OK_WITH_CAVEATS.,yes/no,NA
+event_truncated,detail_event_log_truncated from telemetry integrity.,boolean or NOT_AVAILABLE,NA
+behavioral_evidence_available,Independent behavioral evidence. Set to no for every collected report because Sysmon was not collected. Absence of telemetry is not treated as absence of behavior.,yes/no,NA if no report
+behavioral_evaluation_status,behavioral_eval eligibility when that file exists; otherwise BEHAVIORAL_FILE_ABSENT.,category,NA
+experimental_notes,Audit flags derived from the report. NA means no audit flag.,text,NA
+manifest_index,1-based row order in dike_full_manifest.csv.,integer,NA

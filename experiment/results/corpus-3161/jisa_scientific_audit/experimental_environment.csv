@@ -1,0 +1,29 @@
+component,item,value,classification,evidence
+HOST,sistema_operacional,NA,NOT_AVAILABLE,no Dike campaign record of the host OS
+HOST,versao_build,NA,NOT_AVAILABLE,not recorded
+HOST,processador,NA,NOT_AVAILABLE,not recorded
+HOST,nucleos,NA,NOT_AVAILABLE,not recorded
+HOST,memoria_ram,NA,NOT_AVAILABLE,not recorded
+HOST,armazenamento,NA,NOT_AVAILABLE,not recorded
+HOST,virtualizacao,VMware Workstation; vmrun path recorded in campaign script,PARTIALLY_CONFIRMED,TOMWare-SPEC2006/scripts/run_dike_pilot_isolated.ps1
+HOST,versao_virtualizacao,NA,NOT_AVAILABLE,version not recorded
+VM,sistema_operacional,Windows; guestOS windows9-64,CONFIRMED,TOMWare-Win10-x64.vmx
+VM,versao_build,Microsoft Windows NT 10.0.19045.0,CONFIRMED,terminal_output.txt of benign/002ce0d28ec990aa
+VM,arquitetura,x64,CONFIRMED,VMX guestOS and VM name
+VM,memoria_ram,8192 MB,CONFIRMED,VMX memsize
+VM,vcpu,4,CONFIRMED,VMX numvcpus
+VM,snapshot,tomware_v3_ready,CONFIRMED,campaign script and run_one.ps1
+VM,restauracao,stop hard; revertToSnapshot; start; before each sample,CONFIRMED,run_dike_pilot_isolated.ps1
+VM,isolamento,ethernet0.present=FALSE; no sharedFolder enabled in the VMX read during audit,CONFIRMED,current VMX and script isolation gate
+SOFTWARE,pin,Pin 3.28; pin.exe SHA-256 920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819,CONFIRMED,all 9675 reports and current pin.exe hash; pin/README
+SOFTWARE,pin_build_completa,local package name pinadx-vsextension-3.28.98749-g6643ecee5,PARTIALLY_CONFIRMED,filename in pin directory; reports store hash not build number
+SOFTWARE,tomware_x64,F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5,CONFIRMED,freeze JSON and current DLL hash
+SOFTWARE,tomware_x86,D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C,CONFIRMED,freeze JSON and current DLL hash
+SOFTWARE,compilador,project PlatformToolset v142,PARTIALLY_CONFIRMED,TOMWare.vcxproj; exact compiler version used on 2026-12-10 not in a build log
+SOFTWARE,visual_studio,NA,NOT_AVAILABLE,only toolset recorded
+SOFTWARE,python_campanha,NA,NOT_AVAILABLE,guest transcript does not record Python version
+SOFTWARE,dependencias,NA,NOT_AVAILABLE,not recorded in campaign reports
+SOFTWARE,commit,0b7baa47848141da5e054f92ae6e56dcb2d6128e,PARTIALLY_CONFIRMED,protocol freeze JSON; absent from Dike reports
+SOFTWARE,protocolo,3.2.0-scientific,CONFIRMED,9675 reports
+SOFTWARE,remoto_local,https://github.com/TOMWare-analises/TOMWare.git,CONFIRMED,git remote -v
+SOFTWARE,url_citada_no_pedido,https://github.com/TOMWare-analises/tomware-hibrid-Pin,REQUIRES_AUTHOR_CLARIFICATION,not the local remote

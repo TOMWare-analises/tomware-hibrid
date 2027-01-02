@@ -1,0 +1,36 @@
+item_id,item,finding,n_records,evidence,classification
+2.1,origem_oficial,DikeDataset local README: PE and OLE labeled dataset; PE from Figshare 6635642; malicious OLE from MalwareBazaar; benign OLE from search,11923,sample_downloads/benign/DikeDataset/README.md,CONFIRMED
+2.2,data_obtencao,2026-12-11 recorded in sample_downloads/README_QUARANTINE.txt; dataset README creation date 2026-12-11,11923,sample_downloads/README_QUARANTINE.txt,CONFIRMED
+2.2,versao_clone,NA,11923,clone commit not recorded,NOT_AVAILABLE
+2.3,arquivos_catalogados,11923,11923,dataset_files.csv,CONFIRMED
+2.3,benignos_catalogados,1082,11923,dataset_files.csv,CONFIRMED
+2.3,malware_catalogado,10841,11923,dataset_files.csv,CONFIRMED
+2.4,inclusao,all .exe in benign and malware folders; manifest why=dike_full_stratum_all_exe; eligibility=EXECUTABLE,9952,dike_full_manifest.csv,CONFIRMED
+2.4,exclusao,1971 .ole files excluded from the executable manifest,11923,dataset_files.csv,CONFIRMED
+2.5,manifesto_benigno,982,9952,dike_full_manifest.csv,CONFIRMED
+2.5,manifesto_malware,8970,9952,dike_full_manifest.csv,CONFIRMED
+2.5,coletados_benigno,968,9675,zip_extract.csv,CONFIRMED
+2.5,coletados_malware,8707,9675,zip_extract.csv,CONFIRMED
+2.6,arch_exe_malware_x86,8967,9952,static PE header,CONFIRMED
+2.6,arch_exe_malware_x64,3,9952,static PE header,CONFIRMED
+2.6,arch_exe_benign_x64,520,9952,static PE header,CONFIRMED
+2.6,arch_exe_benign_x86,441,9952,static PE header,CONFIRMED
+2.6,arch_exe_benign_not_pe_or_mz,20,9952,static PE header,CONFIRMED
+2.6,arch_exe_benign_ia64,1,9952,static PE header,CONFIRMED
+2.6,manifest_arch_recorded,empty on all 9952 manifest rows,9952,dike_full_manifest.csv,CONFIRMED
+2.7,sha256_unicos_catalogo,11923,11923,dataset_files.csv,CONFIRMED
+2.8,duplicatas_sha256,0,11923,dataset_files.csv,CONFIRMED
+2.9,classificacao_pasta_vs_label,0,11923,labels/*.csv vs folder,CONFIRMED
+2.10,metadados_familia,"scores present: generic,trojan,ransomware,worm,backdoor,spyware,rootkit,encrypter,downloader; not a single family name",11923,labels/malware.csv,CONFIRMED
+2.11,formatos,.exe=9952; .ole=1971; dll_bit=925,11923,dataset_files.csv,CONFIRMED
+2.12,ausentes,277,9952,missing_samples_277.csv,CONFIRMED
+2.13,explicacao_historica,12 non-MZ benign holes; 3 PE holes without recovered failure log; 262 malware after index 9690,277,dike_full_closure_summary.txt; runner skip rule,PARTIALLY_CONFIRMED
+2.14,catalogadas,11923,11923,dataset files,CONFIRMED
+2.14,selecionadas,9952,9952,manifest,CONFIRMED
+2.14,com_relatorio,9675,9675,dike_full zips,CONFIRMED
+2.14,sem_relatorio,277,9952,manifest minus zips,CONFIRMED
+2.14,fase2_pulada_SAMPLE_NOT_EXECUTABLE,1359,9675,hybrid reports,CONFIRMED
+2.14,observacao_parcial,6696,9675,hybrid reports,CONFIRMED
+2.14,execucao_completa_dual_NORMAL_EXIT,1430,9675,hybrid reports,CONFIRMED
+2.14,submetidas,reports prove submission for 9675; 12 non-MZ and 262 tail were not submitted by runner rules; 3 PE holes remain NA,9952,runner rules and closure,PARTIALLY_CONFIRMED
+2.14,efetivamente_iniciadas,round1_started is false for 1590 IDLE_STOP rows; that flag is not proof the process did not start,9675,run_lifecycle.round1_started,INCONSISTENT

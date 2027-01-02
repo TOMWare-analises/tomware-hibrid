@@ -1,0 +1,189 @@
+section,item,finding,n_records,evidence,classification,limitations
+1_executive_summary,relatorios,9675,9675,zip_extract.csv,CONFIRMED,collected packages only
+1_executive_summary,benignos_coletados,968,9675,zip_extract.csv,CONFIRMED,NA
+1_executive_summary,malware_coletado,8707,9675,zip_extract.csv,CONFIRMED,NA
+1_executive_summary,ausentes,277,9952,manifest minus zips,CONFIRMED,NA
+1_executive_summary,valid,1430,9675,comparison_validity,CONFIRMED,timing metrics only on these pairs
+1_executive_summary,partial,6696,9675,comparison_validity,CONFIRMED,NA
+1_executive_summary,not_executable,1359,9675,comparison_validity,CONFIRMED,NA
+1_executive_summary,not_launched,189,9675,comparison_validity,CONFIRMED,NA
+1_executive_summary,telemetry_missing,1,9675,comparison_validity,CONFIRMED,NA
+1_executive_summary,timeout_s,600,9675,all reports,CONFIRMED,NA
+1_executive_summary,idle_s,45,9675,all reports; freeze says 30,INCONSISTENT,NA
+1_executive_summary,median_ratio,4.014696,1430,comparable pairs,CONFIRMED,preliminary 4.01 is the same value rounded to two decimals
+1_executive_summary,l3_verified,0,9675,effects_verified_l3,CONFIRMED,efficacy above 90 percent not supported
+2_dataset,origem_oficial,DikeDataset local README: PE and OLE labeled dataset; PE from Figshare 6635642; malicious OLE from MalwareBazaar; benign OLE from search,11923,sample_downloads/benign/DikeDataset/README.md,CONFIRMED,NA
+2_dataset,data_obtencao,2026-12-11 recorded in sample_downloads/README_QUARANTINE.txt; dataset README creation date 2026-12-11,11923,sample_downloads/README_QUARANTINE.txt,CONFIRMED,NA
+2_dataset,versao_clone,NA,11923,clone commit not recorded,NOT_AVAILABLE,NA
+2_dataset,arquivos_catalogados,11923,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,benignos_catalogados,1082,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,malware_catalogado,10841,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,inclusao,all .exe in benign and malware folders; manifest why=dike_full_stratum_all_exe; eligibility=EXECUTABLE,9952,dike_full_manifest.csv,CONFIRMED,NA
+2_dataset,exclusao,1971 .ole files excluded from the executable manifest,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,manifesto_benigno,982,9952,dike_full_manifest.csv,CONFIRMED,NA
+2_dataset,manifesto_malware,8970,9952,dike_full_manifest.csv,CONFIRMED,NA
+2_dataset,coletados_benigno,968,9675,zip_extract.csv,CONFIRMED,NA
+2_dataset,coletados_malware,8707,9675,zip_extract.csv,CONFIRMED,NA
+2_dataset,arch_exe_malware_x86,8967,9952,static PE header,CONFIRMED,NA
+2_dataset,arch_exe_malware_x64,3,9952,static PE header,CONFIRMED,NA
+2_dataset,arch_exe_benign_x64,520,9952,static PE header,CONFIRMED,NA
+2_dataset,arch_exe_benign_x86,441,9952,static PE header,CONFIRMED,NA
+2_dataset,arch_exe_benign_not_pe_or_mz,20,9952,static PE header,CONFIRMED,NA
+2_dataset,arch_exe_benign_ia64,1,9952,static PE header,CONFIRMED,NA
+2_dataset,manifest_arch_recorded,empty on all 9952 manifest rows,9952,dike_full_manifest.csv,CONFIRMED,NA
+2_dataset,sha256_unicos_catalogo,11923,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,duplicatas_sha256,0,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,classificacao_pasta_vs_label,0,11923,labels/*.csv vs folder,CONFIRMED,NA
+2_dataset,metadados_familia,"scores present: generic,trojan,ransomware,worm,backdoor,spyware,rootkit,encrypter,downloader; not a single family name",11923,labels/malware.csv,CONFIRMED,NA
+2_dataset,formatos,.exe=9952; .ole=1971; dll_bit=925,11923,dataset_files.csv,CONFIRMED,NA
+2_dataset,ausentes,277,9952,missing_samples_277.csv,CONFIRMED,NA
+2_dataset,explicacao_historica,12 non-MZ benign holes; 3 PE holes without recovered failure log; 262 malware after index 9690,277,dike_full_closure_summary.txt; runner skip rule,PARTIALLY_CONFIRMED,NA
+2_dataset,catalogadas,11923,11923,dataset files,CONFIRMED,NA
+2_dataset,selecionadas,9952,9952,manifest,CONFIRMED,NA
+2_dataset,com_relatorio,9675,9675,dike_full zips,CONFIRMED,NA
+2_dataset,sem_relatorio,277,9952,manifest minus zips,CONFIRMED,NA
+2_dataset,fase2_pulada_SAMPLE_NOT_EXECUTABLE,1359,9675,hybrid reports,CONFIRMED,NA
+2_dataset,observacao_parcial,6696,9675,hybrid reports,CONFIRMED,NA
+2_dataset,execucao_completa_dual_NORMAL_EXIT,1430,9675,hybrid reports,CONFIRMED,NA
+2_dataset,submetidas,reports prove submission for 9675; 12 non-MZ and 262 tail were not submitted by runner rules; 3 PE holes remain NA,9952,runner rules and closure,PARTIALLY_CONFIRMED,NA
+2_dataset,efetivamente_iniciadas,round1_started is false for 1590 IDLE_STOP rows; that flag is not proof the process did not start,9675,run_lifecycle.round1_started,INCONSISTENT,NA
+3_environment,sistema_operacional,NA,NA,no Dike campaign record of the host OS,NOT_AVAILABLE,HOST
+3_environment,versao_build,NA,NA,not recorded,NOT_AVAILABLE,HOST
+3_environment,processador,NA,NA,not recorded,NOT_AVAILABLE,HOST
+3_environment,nucleos,NA,NA,not recorded,NOT_AVAILABLE,HOST
+3_environment,memoria_ram,NA,NA,not recorded,NOT_AVAILABLE,HOST
+3_environment,armazenamento,NA,NA,not recorded,NOT_AVAILABLE,HOST
+3_environment,virtualizacao,VMware Workstation; vmrun path recorded in campaign script,NA,TOMWare-SPEC2006/scripts/run_dike_pilot_isolated.ps1,PARTIALLY_CONFIRMED,HOST
+3_environment,versao_virtualizacao,NA,NA,version not recorded,NOT_AVAILABLE,HOST
+3_environment,sistema_operacional,Windows; guestOS windows9-64,NA,TOMWare-Win10-x64.vmx,CONFIRMED,VM
+3_environment,versao_build,Microsoft Windows NT 10.0.19045.0,NA,terminal_output.txt of benign/002ce0d28ec990aa,CONFIRMED,VM
+3_environment,arquitetura,x64,NA,VMX guestOS and VM name,CONFIRMED,VM
+3_environment,memoria_ram,8192 MB,NA,VMX memsize,CONFIRMED,VM
+3_environment,vcpu,4,NA,VMX numvcpus,CONFIRMED,VM
+3_environment,snapshot,tomware_v3_ready,NA,campaign script and run_one.ps1,CONFIRMED,VM
+3_environment,restauracao,stop hard; revertToSnapshot; start; before each sample,NA,run_dike_pilot_isolated.ps1,CONFIRMED,VM
+3_environment,isolamento,ethernet0.present=FALSE; no sharedFolder enabled in the VMX read during audit,NA,current VMX and script isolation gate,CONFIRMED,VM
+3_environment,pin,Pin 3.28; pin.exe SHA-256 920A730ABAC4E30D13F2ED75C92F0538FB53FD85273C40B64991A89DCE0BB819,NA,all 9675 reports and current pin.exe hash; pin/README,CONFIRMED,SOFTWARE
+3_environment,pin_build_completa,local package name pinadx-vsextension-3.28.98749-g6643ecee5,NA,filename in pin directory; reports store hash not build number,PARTIALLY_CONFIRMED,SOFTWARE
+3_environment,tomware_x64,F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5,NA,freeze JSON and current DLL hash,CONFIRMED,SOFTWARE
+3_environment,tomware_x86,D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C,NA,freeze JSON and current DLL hash,CONFIRMED,SOFTWARE
+3_environment,compilador,project PlatformToolset v142,NA,TOMWare.vcxproj; exact compiler version used on 2026-12-10 not in a build log,PARTIALLY_CONFIRMED,SOFTWARE
+3_environment,visual_studio,NA,NA,only toolset recorded,NOT_AVAILABLE,SOFTWARE
+3_environment,python_campanha,NA,NA,guest transcript does not record Python version,NOT_AVAILABLE,SOFTWARE
+3_environment,dependencias,NA,NA,not recorded in campaign reports,NOT_AVAILABLE,SOFTWARE
+3_environment,commit,0b7baa47848141da5e054f92ae6e56dcb2d6128e,NA,protocol freeze JSON; absent from Dike reports,PARTIALLY_CONFIRMED,SOFTWARE
+3_environment,protocolo,3.2.0-scientific,NA,9675 reports,CONFIRMED,SOFTWARE
+3_environment,remoto_local,https://github.com/TOMWare-analises/TOMWare.git,NA,git remote -v,CONFIRMED,SOFTWARE
+3_environment,url_citada_no_pedido,https://github.com/TOMWare-analises/tomware-hibrid-Pin,NA,not the local remote,REQUIRES_AUTHOR_CLARIFICATION,SOFTWARE
+4_pintool,sha256_binario_A,D8EA43EA009E284F017948C52489CB9EEB2AE07CA12CA7A937DFBF0802C89A4C,7796 reports; local TOMWare32.dll,7796 reports; local TOMWare32.dll,CONFIRMED,NA
+4_pintool,sha256_binario_B,F06BCC27645757F8C223057C22838110DCD0C738332EB6850235F2736939C1E5,1879 reports; local TOMWare.dll,1879 reports; local TOMWare.dll,CONFIRMED,NA
+4_pintool,commit,0b7baa47848141da5e054f92ae6e56dcb2d6128e recorded in freeze; not stored in Dike reports,protocol_freeze_3.2.0-scientific.json,protocol_freeze_3.2.0-scientific.json,PARTIALLY_CONFIRMED,NA
+4_pintool,compilacao,DLL file timestamps 2026-12-10; campaign build log NA,local DLL LastWriteTime,local DLL LastWriteTime,PARTIALLY_CONFIRMED,NA
+4_pintool,troca_de_versao_durante_campanha,no; both hashes appear from 2026-12-17 through 2026-12-26,zip_extract experiment_start_utc,zip_extract experiment_start_utc,CONFIRMED,NA
+4_pintool,mesma_especificacao_funcional,freeze treats them as x86 and x64 builds of the same scientific campaign; bit-level functional equivalence not verified,freeze JSON,freeze JSON,PARTIALLY_CONFIRMED,NA
+4_pintool,alteracao_compilador_dependencia_protocolo,no documented change during the Dike campaign; protocol 3.2.0-scientific on all reports,9675 reports,9675 reports,CONFIRMED,NA
+4_pintool,periodo_hash_x86,2026-12-17T02:11:14.588Z to 2026-12-26T15:48:48.639Z,7796,7796,CONFIRMED,NA
+4_pintool,periodo_hash_x64,2026-12-17T02:08:26.866Z to 2026-12-26T15:24:48.104Z,1879,1879,CONFIRMED,NA
+4_pintool,hash_x86_todos_arch_x86,7796,pintool_version_audit.csv,pintool_version_audit.csv,CONFIRMED,NA
+4_pintool,hash_x64_arch_x64,522,pintool_version_audit.csv,pintool_version_audit.csv,CONFIRMED,NA
+4_pintool,hash_x64_em_relatorio_x86,1348; all SAMPLE_NOT_EXECUTABLE; Phase 2 skipped so x86 DLL was not selected,orchestrator DLL selection rule,orchestrator DLL selection rule,CONFIRMED,NA
+4_pintool,agregar,only with architecture stratification and the note that 1348 x86 rows did not execute the x86 Pintool,distribution above,distribution above,CONFIRMED,NA
+4_pintool,limitacao,pintool hash alone does not identify executed architecture when Phase 2 was skipped,orchestrator,orchestrator,CONFIRMED,NA
+5_protocol,unidade_experimental,one manifest sample; one R1/R2 pair,NA,one zip per label; 0 duplicate labels,CONFIRMED,NA
+5_protocol,rodadas_previstas,2; R1 Pin knobs off; R2 selected flags plus -mc -mcf,NA,hybrid report blocks,CONFIRMED,NA
+5_protocol,rodadas_realizadas,9675 reports contain both blocks; 1359 skipped Phase 2 as SAMPLE_NOT_EXECUTABLE,NA,zip_extract.csv,CONFIRMED,NA
+5_protocol,repeticoes,1 pair per sample; no independent repetition,NA,one zip per label,CONFIRMED,NA
+5_protocol,ordem,always R1 then R2,NA,report structure and orchestrator,CONFIRMED,NA
+5_protocol,randomizacao,none recorded; manifest order fixed,NA,manifest and runner,CONFIRMED,NA
+5_protocol,restauracao_entre_amostras,"stop, revert tomware_v3_ready, start",NA,run_dike_pilot_isolated.ps1,CONFIRMED,NA
+5_protocol,restauracao_entre_R1_R2,none,NA,"run_one.ps1 calls orchestrator once; revert is outside, per sample",CONFIRMED,NA
+5_protocol,persistencia_entre_rodadas,possible; same VM session; effect not measured,NA,same script,CONFIRMED,NA
+5_protocol,interrupcao,lock dike_pilot.lock; later closure summary,NA,dike_full_closure_summary.txt,PARTIALLY_CONFIRMED,NA
+5_protocol,resultado_incompleto,zip still collected when guest produced a package; partial states stored in the report,NA,6696 VALID_PARTIAL_OBSERVATION,CONFIRMED,NA
+5_protocol,retomada,runner skips label if zip exists unless -ForceRerun,NA,campaign script,CONFIRMED,NA
+5_protocol,registro_final,"preserved zip; zero duplicate labels in dike_full; discarded attempts, if any, are not in that directory",NA,dike_full,CONFIRMED,NA
+5_protocol,controle_qualidade,2026-12-26 audit plus this re-read of 9675 zips,NA,results/audits/dike_full_*,CONFIRMED,NA
+5_protocol,protocolo_congelado,protocol_freeze_3.2.0-scientific.json dated 2026-12-11,NA,freeze file,CONFIRMED,NA
+5_protocol,idle_stop,reports record 45 s; freeze records 30 s; campaign script passes 45,NA,"reports, freeze, runner",INCONSISTENT,NA
+5_protocol,timeout,600 s on all 9675 reports,NA,zip_extract.csv,CONFIRMED,NA
+5_protocol,experiment_id,"all reports use TOMWare-Corpus-3161, the orchestrator default",NA,run_provenance,INCONSISTENT,NA
+6_execution_states,NORMAL_EXIT_requires_zero,no; codes 1 to 255 without crash NTSTATUS are NORMAL_EXIT,9675,tomware_scientific_model.py,CONFIRMED,NA
+6_execution_states,r1_normal_nonzero,429,9675,zip_extract,CONFIRMED,NA
+6_execution_states,r2_normal_nonzero,382,9675,zip_extract,CONFIRMED,NA
+6_execution_states,states_mutually_exclusive,one exit_reason per round,9675,classifier,CONFIRMED,NA
+6_execution_states,priority,"SAMPLE_NOT_EXECUTABLE, then NOT_LAUNCHED, then instrumentation crash, idle, timeout, crash codes, normal, then telemetry failure",9675,classify_exit_reason,CONFIRMED,NA
+7_validity,VALID,1430,9675,framework/tomware_scientific_model.py and hybrid reports,CONFIRMED,"both rounds VALID, which in this campaign matches NORMAL_EXIT/NORMAL_EXIT"
+7_validity,VALID_PARTIAL_OBSERVATION,6696,9675,framework/tomware_scientific_model.py and hybrid reports,CONFIRMED,at least one round usable but incomplete; pair is not VALID
+7_validity,INVALID_SAMPLE_NOT_EXECUTABLE,1359,9675,framework/tomware_scientific_model.py and hybrid reports,CONFIRMED,Phase 1 marked the sample not executable; Phase 2 skipped
+7_validity,INVALID_NOT_LAUNCHED,189,9675,framework/tomware_scientific_model.py and hybrid reports,CONFIRMED,a round failed to launch and determines comparison validity
+7_validity,INVALID_TELEMETRY_MISSING,1,9675,framework/tomware_scientific_model.py and hybrid reports,CONFIRMED,required Round 2 telemetry absent
+8_telemetry,phase2_events,internal Pintool observation L1 and intervention L2,zip members,zip members,CONFIRMED,NA
+8_telemetry,sysmon,not present in any of 9675 zip member names,zip_extract has_sysmon_name,zip_extract has_sysmon_name,CONFIRMED,NA
+8_telemetry,fontes_habilitadas,"internal telemetry, ui_events.csv, terminal_output.txt enabled; Sysmon not collected",zip contents,zip contents,CONFIRMED,NA
+8_telemetry,telemetria_independente_outro_diretorio,no separate Sysmon package found for this campaign,local search of campaign outputs,local search of campaign outputs,CONFIRMED,NA
+8_telemetry,sysmon_historico,behavioral files state Sysmon not collected,8123 behavioral files,8123 behavioral files,CONFIRMED,NA
+8_telemetry,diferenca,"internal telemetry is tool observation; independent behavioral evidence requires Sysmon, which is absent",behavioral evaluator note,behavioral evaluator note,CONFIRMED,NA
+8_telemetry,L1_L2_L3,"L1 observation; L2 recorded intervention; L3 independently verified effect, default NOT_VERIFIED",protocol freeze and scientific model,protocol freeze and scientific model,CONFIRMED,NA
+8_telemetry,evidencia_comportamental_disponivel,would require Sysmon behavior_collection; all available behavioral files record NOT_AVAILABLE,behavioral_eval,behavioral_eval,CONFIRMED,NA
+8_telemetry,EXCLUDED_NO_TELEMETRY,7294; classifier excludes when round state is NOT_AVAILABLE because Sysmon is absent; not evidence that behavior was absent,tomware_behavioral_spec.py,tomware_behavioral_spec.py,CONFIRMED,NA
+8_telemetry,truncamento,455 reports; detail event log capped at 32,telemetry_integrity,telemetry_integrity,CONFIRMED,NA
+8_telemetry,agregados,"when truncated and telemetry collected, reports mark aggregate_counters_complete=true; 1549 COLLECTION_FAILED mark aggregates incomplete",telemetry_integrity,telemetry_integrity,CONFIRMED,NA
+8_telemetry,conclusoes_permitidas,internal observation recorded; L2 recorded in part of the corpus; telemetry collection failed on 1549 packages,counts,counts,CONFIRMED,NA
+8_telemetry,conclusoes_nao_sustentadas,normal exit is not behavioral preservation; missing telemetry is not absence of behavior; L3 efficacy including any rate above 90 percent is unsupported,l3=0 on 9675,l3=0 on 9675,CONFIRMED,NA
+8_telemetry,telemetry_OK,4749,9675,9675,CONFIRMED,NA
+8_telemetry,telemetry_OK_WITH_CAVEATS,3377,9675,9675,CONFIRMED,NA
+8_telemetry,telemetry_COLLECTION_FAILED,1549,9675,9675,CONFIRMED,NA
+8_telemetry,behavioral_files,8123,9675,9675,CONFIRMED,NA
+8_telemetry,behavioral_absent,1552,9675,9675,CONFIRMED,NA
+8_telemetry,L3_verified,0,9675,9675,CONFIRMED,NA
+9_timing,fonte,elapsed_ms; launched rounds record timing_source=kernel_GetProcessTimes,hybrid report,hybrid report,CONFIRMED,NA
+9_timing,unidade,milliseconds,hybrid report,hybrid report,CONFIRMED,NA
+9_timing,resolucao,recorded to 0.1 ms,elapsed_ms values,elapsed_ms values,CONFIRMED,NA
+9_timing,inicio_termino,kernel CreationTime to ExitTime when GetProcessTimes succeeds,tomware_orchestrator.py,tomware_orchestrator.py,CONFIRMED,NA
+9_timing,componentes,process lifetime of the instrumented round as recorded; poll times retained as diagnostics,elapsed_wall_ms and elapsed_poll_ms,elapsed_wall_ms and elapsed_poll_ms,CONFIRMED,NA
+9_timing,custo_inicializacao,included insofar as process creation is inside GetProcessTimes bounds; separate Pin startup cost is not isolated,orchestrator timing fields,orchestrator timing fields,PARTIALLY_CONFIRMED,NA
+9_timing,criterio_comparacao,only NORMAL_EXIT on both rounds,overhead_is_comparable,overhead_is_comparable,CONFIRMED,NA
+9_timing,ausentes,NA; not replaced by zero,JISA_master_results.csv,JISA_master_results.csv,CONFIRMED,NA
+9_timing,censura,IDLE_STOP and HARD_TIMEOUT retained as censored observations and excluded from ratio metrics,timing_audit.csv,timing_audit.csv,CONFIRMED,NA
+9_timing,tempos_invalidos,skipped rounds record timing_source=skipped; ratios computed only for comparable pairs,zip_extract,zip_extract,CONFIRMED,NA
+9_timing,arredondamento,elapsed_ms rounded to 1 decimal; ratio stored unrounded in descriptive tables,orchestrator and statistics,orchestrator and statistics,CONFIRMED,NA
+9_timing,dominios,elapsed_ms process time; elapsed_wall_ms wall; elapsed_poll_ms poll; temporal_domains also stores lab wall clock,hybrid report,hybrid report,CONFIRMED,NA
+9_timing,pares_comparaveis,1430,timing_audit.csv,timing_audit.csv,CONFIRMED,NA
+9_timing,mediana_razao,4.014696,descriptive_statistics.csv,descriptive_statistics.csv,CONFIRMED,NA
+10_statistics,comparable_n,1430,1430,descriptive_statistics.csv,CONFIRMED,"139 benign, 1291 malware"
+10_statistics,median_ratio,4.014696,1430,bootstrap CI 3.911744 to 4.095294,CONFIRMED,not corpus-wide overhead
+10_statistics,wilcoxon,not applied,1430,delta skewness -7.5243,CONFIRMED,symmetry assumption failed
+10_statistics,outliers_removed,0,1430,two ratios below 1 retained,CONFIRMED,NA
+11_overlap,docs/manuscripts/TOMWare_M_JISA_full_draft.md,corpus_isolated freeze; n=3133,0,not reusable as Dike results,CONFIRMED,NA
+11_overlap,docs/manuscripts/JISA_sections_1_3_prose.md,corpus_isolated freeze; n=3133,0,not reusable as Dike results,CONFIRMED,NA
+11_overlap,docs/manuscripts/article_tables_csv,corpus_isolated freeze; n=3133,0,818 comparable pairs belong to freeze,CONFIRMED,NA
+11_overlap,docs/manuscripts/TOMWare_JISA_dike9675.tex,DikeDataset collected packages; n=9675,9675,draft of this campaign,CONFIRMED,NA
+11_overlap,experiment/protocol/protocol.md legacy campaign,100 PE; n=9000 runs,NA,not Dike,CONFIRMED,NA
+11_overlap,SPEC CPU2006 stratum,SPEC not Dike; n=partial,0,not Dike,CONFIRMED,NA
+11_overlap,external editorial history,NA; n=NA,NA,comparison pending,NOT_AVAILABLE,NA
+12_integrity,zips_read,9675,9675,static zip inspection,CONFIRMED,NA
+12_integrity,crc_ok,9675,9675,static zip inspection,CONFIRMED,NA
+12_integrity,hybrid_present,9675,9675,static zip inspection,CONFIRMED,NA
+12_integrity,duplicate_labels,0,9675,static zip inspection,CONFIRMED,NA
+12_integrity,zips_not_in_manifest,0,9675,static zip inspection,CONFIRMED,NA
+12_integrity,manifest_without_zip,277,9675,static zip inspection,CONFIRMED,NA
+12_integrity,unusual_ecc,3372c1edab46837f; member phase1_static.json.ecc; not JSON; hybrid remains readable,9675,static zip inspection,CONFIRMED,NA
+12_integrity,unusual_ezz,7bdc23cc435305da; member phase1_static.json.ezz; package also contains HELP_TO_SAVE_FILES.txt; ransom note not reproduced,9675,static zip inspection,CONFIRMED,NA
+12_integrity,manifest_sha256_column,empty on all 9952 rows; audit recomputed SHA-256 from catalog files,9675,static zip inspection,CONFIRMED,NA
+12_integrity,local_paths,reports and manifest contain laboratory local paths,9675,static zip inspection,CONFIRMED,NA
+12_integrity,credentials_in_audit_package,guest password not copied into audit CSVs,9675,static zip inspection,CONFIRMED,NA
+12_integrity,sample_executable_inside_result_zip,"result zips contain JSON, transcript and CSV; not the sample executable",9675,static zip inspection,CONFIRMED,NA
+12_integrity,published_remote,local remote TOMWare.git; requested URL tomware-hibrid-Pin is not that remote,9675,static zip inspection,REQUIRES_AUTHOR_CLARIFICATION,NA
+12_integrity,dike_results_in_git,no,9675,static zip inspection,CONFIRMED,NA
+13_master,JISA_master_results_rows,9952,9952,JISA_master_results.csv,CONFIRMED,missing values are NA
+14_unresolved,hole_04720bfdcf208646,cause NA,1,no failure log recovered,NOT_AVAILABLE,NA
+14_unresolved,hole_077a5c96cfd86444,cause NA,1,no failure log recovered,NOT_AVAILABLE,NA
+14_unresolved,hole_29ac2e0d0a5ced71,cause NA,1,no failure log recovered,NOT_AVAILABLE,NA
+14_unresolved,stop_reason_beyond_closure,closure records stop at 9690/9952; further cause NA,262,dike_full_closure_summary.txt,PARTIALLY_CONFIRMED,NA
+14_unresolved,dataset_clone_version,NA,11923,not recorded,NOT_AVAILABLE,NA
+14_unresolved,host_environment,NA,NA,not recorded,NOT_AVAILABLE,NA
+14_unresolved,compiler_visual_studio_python,NA,NA,not recorded,NOT_AVAILABLE,NA
+14_unresolved,repository_url,requested URL differs from local remote,NA,git remote,REQUIRES_AUTHOR_CLARIFICATION,NA
+14_unresolved,prior_submission,no local receipt,NA,manuscripts folder,NOT_AVAILABLE,NA
+15_publication,may_publish_with_limits,dataset characterization; coverage 9675/9952; exit and validity distributions; overhead on 1430 pairs; L3 unverified; Pin and DLL hashes,9675,this audit,CONFIRMED,NA
+15_publication,must_not_publish_as_result,efficacy above 90 percent; behavioral equivalence; corpus-wide overhead; mixture with freeze N=3133; filled values for 277 missing samples,9952,this audit,CONFIRMED,NA

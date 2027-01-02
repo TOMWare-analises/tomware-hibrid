@@ -1,0 +1,6 @@
+test,applied,assumption,n,statistic,df,p_value,discordant_r1_normal_r2_not,discordant_r1_not_r2_normal,interpretation_limit
+McNemar,yes,paired binary outcome NORMAL_EXIT vs other; fixed R1 then R2 order,8316,644.4548762736536,1,3.589832655398927e-142,216,1158,measures marginal asymmetry; does not prove causation; order was not randomized
+Stuart-Maxwell,yes,paired multinomial margins; SAMPLE_NOT_EXECUTABLE omitted because absent from launched pairs; TELEMETRY_FAILURE cell count is 1,8316,1399.725995288994,5,1.5782502403042594e-300,NA,NA,sparse TELEMETRY_FAILURE cell limits chi-square approximation; not causal
+Wilcoxon_signed_rank,no,symmetry of paired differences not met; delta skewness -7.524287234088299,1430,NA,NA,NA,NA,NA,paired comparison reported as median difference and bootstrap interval
+paired_bootstrap,yes,resample pairs; 4000 reps; seed 20270101,1430,4.014696173357262,NA,NA,NA,NA,95 percent percentile interval for the median ratio
+effect_size,yes,median ratio and median difference on comparable pairs; outliers retained,1430,4.014696173357262,NA,NA,NA,NA,applies only to 1430 dual NORMAL_EXIT pairs

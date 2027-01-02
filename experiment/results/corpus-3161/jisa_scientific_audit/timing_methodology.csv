@@ -1,0 +1,15 @@
+item_id,item,finding,evidence,classification
+9.1,fonte,elapsed_ms; launched rounds record timing_source=kernel_GetProcessTimes,hybrid report,CONFIRMED
+9.2,unidade,milliseconds,hybrid report,CONFIRMED
+9.3,resolucao,recorded to 0.1 ms,elapsed_ms values,CONFIRMED
+9.4,inicio_termino,kernel CreationTime to ExitTime when GetProcessTimes succeeds,tomware_orchestrator.py,CONFIRMED
+9.5,componentes,process lifetime of the instrumented round as recorded; poll times retained as diagnostics,elapsed_wall_ms and elapsed_poll_ms,CONFIRMED
+9.6,custo_inicializacao,included insofar as process creation is inside GetProcessTimes bounds; separate Pin startup cost is not isolated,orchestrator timing fields,PARTIALLY_CONFIRMED
+9.7,criterio_comparacao,only NORMAL_EXIT on both rounds,overhead_is_comparable,CONFIRMED
+9.8,ausentes,NA; not replaced by zero,JISA_master_results.csv,CONFIRMED
+9.9,censura,IDLE_STOP and HARD_TIMEOUT retained as censored observations and excluded from ratio metrics,timing_audit.csv,CONFIRMED
+9.10,tempos_invalidos,skipped rounds record timing_source=skipped; ratios computed only for comparable pairs,zip_extract,CONFIRMED
+9.11,arredondamento,elapsed_ms rounded to 1 decimal; ratio stored unrounded in descriptive tables,orchestrator and statistics,CONFIRMED
+9.12,dominios,elapsed_ms process time; elapsed_wall_ms wall; elapsed_poll_ms poll; temporal_domains also stores lab wall clock,hybrid report,CONFIRMED
+9,pares_comparaveis,1430,timing_audit.csv,CONFIRMED
+9,mediana_razao,4.014696,descriptive_statistics.csv,CONFIRMED

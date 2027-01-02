@@ -1,0 +1,8 @@
+category,arch_static,n_exe,source
+benign,MZ_NOT_PE,8,static PE header computed in audit
+benign,NOT_PE,12,static PE header computed in audit
+benign,ia64,1,static PE header computed in audit
+benign,x64,520,static PE header computed in audit
+benign,x86,441,static PE header computed in audit
+malware,x64,3,static PE header computed in audit
+malware,x86,8967,static PE header computed in audit

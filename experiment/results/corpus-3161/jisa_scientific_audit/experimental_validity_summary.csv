@@ -1,0 +1,6 @@
+classification,definition,n,denominator,timing_eligible,source
+VALID,"both rounds VALID, which in this campaign matches NORMAL_EXIT/NORMAL_EXIT",1430,9675,yes,framework/tomware_scientific_model.py and hybrid reports
+VALID_PARTIAL_OBSERVATION,at least one round usable but incomplete; pair is not VALID,6696,9675,no,framework/tomware_scientific_model.py and hybrid reports
+INVALID_SAMPLE_NOT_EXECUTABLE,Phase 1 marked the sample not executable; Phase 2 skipped,1359,9675,no,framework/tomware_scientific_model.py and hybrid reports
+INVALID_NOT_LAUNCHED,a round failed to launch and determines comparison validity,189,9675,no,framework/tomware_scientific_model.py and hybrid reports
+INVALID_TELEMETRY_MISSING,required Round 2 telemetry absent,1,9675,no,framework/tomware_scientific_model.py and hybrid reports

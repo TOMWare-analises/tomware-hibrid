@@ -1,0 +1,15 @@
+item,finding,classification
+zips_read,9675,CONFIRMED
+crc_ok,9675,CONFIRMED
+hybrid_present,9675,CONFIRMED
+duplicate_labels,0,CONFIRMED
+zips_not_in_manifest,0,CONFIRMED
+manifest_without_zip,277,CONFIRMED
+unusual_ecc,3372c1edab46837f; member phase1_static.json.ecc; not JSON; hybrid remains readable,CONFIRMED
+unusual_ezz,7bdc23cc435305da; member phase1_static.json.ezz; package also contains HELP_TO_SAVE_FILES.txt; ransom note not reproduced,CONFIRMED
+manifest_sha256_column,empty on all 9952 rows; audit recomputed SHA-256 from catalog files,CONFIRMED
+local_paths,reports and manifest contain laboratory local paths,CONFIRMED
+credentials_in_audit_package,guest password not copied into audit CSVs,CONFIRMED
+sample_executable_inside_result_zip,"result zips contain JSON, transcript and CSV; not the sample executable",CONFIRMED
+published_remote,local remote TOMWare.git; requested URL tomware-hibrid-Pin is not that remote,REQUIRES_AUTHOR_CLARIFICATION
+dike_results_in_git,no,CONFIRMED
